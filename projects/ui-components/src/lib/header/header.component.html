@@ -40,13 +40,23 @@
       </button>
     </div>
 
-    <!-- Right side -->
-    <div class="ms-auto" *ngIf="showLogout || user">
-      <div class="badge bg-white text-primary py-2 me-2" *ngIf="user">
+    <!-- Right-side actions share one layout container so they cannot overlap. -->
+    <div class="header-actions ms-auto d-flex align-items-center gap-2 flex-nowrap"
+         *ngIf="secondaryActionLabel || showLogout || user">
+      <div class="badge bg-white text-primary py-2" *ngIf="user">
         {{user}}
       </div>
+      <button
+        *ngIf="secondaryActionLabel"
+        type="button"
+        class="btn btn-link btn-sm text-white-50 text-decoration-none text-nowrap"
+        (click)="secondaryAction.emit()"
+      >
+        {{ secondaryActionLabel }}
+      </button>
       <!-- Logout button -->
-      <button *ngIf="showLogout"
+      <button
+        *ngIf="showLogout"
         class="btn btn-outline-light btn-sm"
         (click)="onLogout()"
         [disabled]="loggingOut"

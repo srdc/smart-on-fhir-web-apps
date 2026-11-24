@@ -7,7 +7,7 @@ import { FormComponent } from './form/form.component';
 import {SmartCdsCommonModule} from "common";
 import {FormsModule} from "@angular/forms";
 import {environment} from "../environments/environment";
-import {HttpClient, HttpClientModule} from "@angular/common/http";
+import {HTTP_INTERCEPTORS, HttpClient, HttpClientModule} from "@angular/common/http";
 import {QuestionComponent} from "./question/question.component";
 import { ResultsComponent } from './results/results.component';
 import {ProgressCircleModule, SidebarModule, SummaryPanelModule, HeaderModule} from "ui-components";
@@ -28,6 +28,17 @@ import {AddMeasurementDialogComponent} from './care-plan/add-measurement-dialog.
 import {SharedLinksComponent} from './shared-links/shared-links.component';
 import {DiseaseSelectionComponent} from './diseases/disease-selection.component';
 import {ChartjsModule} from '@coreui/angular-chartjs';
+import {StudyCaseInspectionComponent} from './study/case-inspection/study-case-inspection.component';
+import {StudyAssessmentComponent} from './study/assessment/study-assessment.component';
+import {StudyAuthInterceptor} from './study/auth/study-auth.interceptor';
+import {ModeEntryComponent} from './mode-entry/mode-entry.component';
+import {StudyEntryComponent} from './study/entry/study-entry.component';
+import {SmartResumeComponent} from './study/smart/smart-resume.component';
+import {ResearcherAuthInterceptor} from './research/researcher-auth.interceptor';
+import {StudyCaseProgressIndicatorComponent} from './study/progress/study-case-progress-indicator.component';
+import {StudySectionOrientationComponent} from './study/section/study-section-orientation.component';
+import {StudyComparisonOrientationComponent} from './study/comparison/study-comparison-orientation.component';
+import {StudyInterviewComponent} from './study/interview/study-interview.component';
 
 @NgModule({
   declarations: [
@@ -45,7 +56,16 @@ import {ChartjsModule} from '@coreui/angular-chartjs';
     ObservationRowChartComponent,
     AddMeasurementDialogComponent,
     SharedLinksComponent,
-    DiseaseSelectionComponent
+    DiseaseSelectionComponent,
+    StudyCaseInspectionComponent,
+    StudyAssessmentComponent,
+    ModeEntryComponent,
+    StudyEntryComponent,
+    SmartResumeComponent,
+    StudyCaseProgressIndicatorComponent,
+    StudySectionOrientationComponent,
+    StudyComparisonOrientationComponent,
+    StudyInterviewComponent
   ],
   imports: [
     BrowserModule,
@@ -61,10 +81,22 @@ import {ChartjsModule} from '@coreui/angular-chartjs';
     SummaryPanelModule,
     ChartjsModule,
   ],
-  providers: [MenuService, provideCharts(withDefaultRegisterables())],
+  providers: [
+    MenuService,
+    provideCharts(withDefaultRegisterables()),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: StudyAuthInterceptor,
+      multi: true
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ResearcherAuthInterceptor,
+      multi: true
+    }
+  ],
   bootstrap: [AppComponent],
 
 })
 export class AppModule {
 }
-

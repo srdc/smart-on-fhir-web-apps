@@ -1,13 +1,24 @@
+<app-study-case-progress-indicator
+  *ngIf="isStudyCaseSummary && studyCaseId"
+  [caseId]="studyCaseId">
+</app-study-case-progress-indicator>
+
 <div class="d-flex flex-wrap gap-2 align-items-start">
   <h2 class="h4 mb-3 flex-grow-1">Patient Summary</h2>
-  <button class="btn btn-outline-dark btn-sm mb-2" (click)="downloadIPS()" [disabled]="!patient || ipsLoading">
-    <span *ngIf="ipsLoading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-    <i *ngIf="!ipsLoading" class="bi bi-file-earmark-medical"></i> Download IPS
+  <ng-container *ngIf="!isStudyCaseSummary">
+    <button class="btn btn-outline-dark btn-sm mb-2" (click)="downloadIPS()" [disabled]="!patient || ipsLoading">
+      <span *ngIf="ipsLoading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      <i *ngIf="!ipsLoading" class="bi bi-file-earmark-medical"></i> Download IPS
+    </button>
+    <button *ngIf="healthCardProfiles.length" class="btn btn-outline-dark btn-sm mb-2" (click)="shareDialogOpen = true" [disabled]="!patient">
+      <i class="bi bi-qr-code"></i> Create Smart Health Card
+    </button>
+    <button class="btn btn-dark btn-sm mb-2" [routerLink]="continueRoute"><i class="bi bi-clipboard2-pulse"></i> Calculate Multi-morbidity Risks</button>
+  </ng-container>
+  <button *ngIf="isStudyCaseSummary" class="btn btn-dark btn-sm mb-2" type="button"
+      [disabled]="studyContinuePending" (click)="continueStudyCase()">
+    <i class="bi bi-clipboard2-pulse"></i> Continue to Patient Information
   </button>
-  <button *ngIf="healthCardProfiles.length" class="btn btn-outline-dark btn-sm mb-2" (click)="shareDialogOpen = true" [disabled]="!patient">
-    <i class="bi bi-qr-code"></i> Create Smart Health Card
-  </button>
-  <button class="btn btn-dark btn-sm mb-2" routerLink="/form"><i class="bi bi-clipboard2-pulse"></i> Calculate Multi-morbidity Risks</button>
 </div>
 
 <div *ngIf="sharingError" class="alert alert-danger alert-dismissible small py-2" role="alert">
@@ -18,6 +29,8 @@
 <!-- Create Smart Health Card dialog -->
 <app-share-health-card-dialog *ngIf="shareDialogOpen && patient?.id" [patientId]="patient!.id!" [profiles]="healthCardProfiles"
                               sharedLinksUrl="/shared-links" (closed)="shareDialogOpen = false"></app-share-health-card-dialog>
+
+<div *ngIf="studyContinueError" class="alert alert-danger">{{ studyContinueError }}</div>
 
 <div class="d-flex justify-content-end mb-2">
   <label class="me-2 small text-muted">Items per page</label>
@@ -155,7 +168,7 @@
 
 <div class="row mt-3">
   <div class="col-12">
-    <rp-patient-history [patientId]="patient?.id"></rp-patient-history>
+    <rp-patient-history [patientId]="patient?.id" [frozenEvents]="historyEvents"></rp-patient-history>
   </div>
 </div>
 

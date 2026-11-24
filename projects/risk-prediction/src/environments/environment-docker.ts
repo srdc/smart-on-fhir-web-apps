@@ -101,5 +101,8 @@ export const environment = {
     savedResponseMaxAgeDays: 7,
     // The app's page in the dashboard (description and how well the models predict), opened from the results
     dashboardDetailsUrl: host + '/smart-apps/dashboard/app/stage-risk-prediction'
-  }
+  },
+  // Replace for the deployed Study API before using this build in a real study.
+  studyApiBaseUrl: 'http://127.0.0.1:8010',
+  studyPersistenceMode: <'http' | 'localStorage'>'http'
 }

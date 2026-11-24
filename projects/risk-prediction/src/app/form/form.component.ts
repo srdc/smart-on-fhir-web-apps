@@ -1,10 +1,13 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CdsHooksService } from 'cds-hooks';
 import { SmartOnFhirService } from "ng-smart-on-fhir";
 import {MenuService} from "../menu.service";
 import {environment} from "../../environments/environment";
+import {StudyProgressService} from "../study/services/study-progress.service";
+import {firstValueFrom} from 'rxjs';
+import {StudyCaseStimulusService} from '../study/services/study-case-stimulus.service';
 
 /** sessionStorage key of the response saved last; the disease selection page sends it to risk_prediction */
 export const SAVED_RESPONSE_KEY = 'risk_prediction_qr';
@@ -32,13 +35,20 @@ export class FormComponent implements OnInit, OnDestroy {
   /** The shown answers come from this saved response (instead of a new EHR extraction) */
   savedResponse: fhir4.QuestionnaireResponse | undefined;
   readonly savedResponseMaxAgeDays: number = environment.riskPrediction?.savedResponseMaxAgeDays ?? 7;
+  studyCaseMode: boolean = false;
+  private studyCaseId: string | null = null;
+
+  get studyCaseIdentifier(): string | null { return this.studyCaseId; }
 
   constructor(
     private http: HttpClient,
     private cdsHooksService: CdsHooksService<any>,
     private router: Router,
+    private route: ActivatedRoute,
     private sof: SmartOnFhirService,
-    private menuService: MenuService
+    private menuService: MenuService,
+    private studyProgressService: StudyProgressService,
+    private studyCaseStimulusService: StudyCaseStimulusService
   ) {}
 
   ngOnDestroy() {
@@ -49,22 +59,17 @@ export class FormComponent implements OnInit, OnDestroy {
     this.loading = true;
 
     try {
+      this.studyCaseMode = this.route.snapshot.data['studyCaseForm'] === true;
+      if (this.studyCaseMode) {
+        await this.initializeStudyCaseForm();
+        return;
+      }
+
       this.patient = await this.sof.getPatient();
 
       // Load questionnaire
       await this.loadQuestionnaire();
-      setTimeout(() => {
-        this.menuService.menuItems.splice(0, this.menuService.menuItems.length, ...this.groups.map(group => ({
-          label: group.text || group.linkId,
-          callback: () => {
-            const accordionBtn = document.getElementById('accordion-btn-' + group.linkId)
-            accordionBtn?.scrollIntoView({ behavior: 'smooth' });
-            if (accordionBtn?.classList.contains('collapsed')) {
-              accordionBtn?.click()
-            }
-          }
-        })))
-      })
+      this.configureMenu();
 
       // Show the last saved response when it is recent enough; otherwise collect the data from the EHR
       // (feature extraction via the risk_prediction_form CDS service)
@@ -86,23 +91,63 @@ export class FormComponent implements OnInit, OnDestroy {
     }
   }
 
+  private async initializeStudyCaseForm(): Promise<void> {
+    this.studyCaseId = this.route.snapshot.paramMap.get('caseId');
+    if (!this.studyCaseId) {
+      throw new Error('A study case ID is required for the study questionnaire.');
+    }
+
+    await this.loadQuestionnaire();
+    await firstValueFrom(this.studyProgressService.loadCase(this.studyCaseId));
+    const stimulus = await firstValueFrom(this.studyCaseStimulusService.getCase(this.studyCaseId));
+    this.patient = stimulus.case.patientProfile;
+    this.answers = {...stimulus.case.questionnaireAnswers};
+    this.prefilledAnswers = Object.keys(this.answers).reduce<Record<string, boolean>>((result, linkId) => {
+      result[linkId] = true;
+      return result;
+    }, {});
+    this.configureMenu();
+  }
+
+  private configureMenu(): void {
+    setTimeout(() => {
+      this.menuService.menuItems.splice(0, this.menuService.menuItems.length, ...this.groups.map(group => ({
+        label: group.text || group.linkId,
+        callback: () => {
+          const accordionBtn = document.getElementById('accordion-btn-' + group.linkId);
+          accordionBtn?.scrollIntoView({behavior: 'smooth'});
+          if (accordionBtn?.classList.contains('collapsed')) {
+            accordionBtn.click();
+          }
+        }
+      })));
+    });
+  }
+
   /**
    * The risk questionnaire, from the FHIR server the user is logged in to (stage-fhir-repository stores it from
    * fhir-conf/questionnaire/stage-wp6-features.json: onfhir-feast's $as-questionnaire of the stage_wp6_features FeatureSet)
    */
   private async loadQuestionnaire(): Promise<void> {
+    // Study cases: the frozen study questionnaire from the assets (route data questionnaireAsset)
+    const questionnaireAsset: string | undefined = this.studyCaseMode ? this.route.snapshot.data['questionnaireAsset'] : undefined;
     try {
-      const client = await this.sof.getClient();
-      if (!client) {
-        throw new Error('Not logged in to a FHIR server');
-      }
-      // by its canonical URL: its id (stage_wp6_features, referenced by the saved responses and onfhir-feast's
-      // stage_wp6_model_features) is not a valid FHIR id, so the server does not serve it at Questionnaire/<id>
-      const bundle = await client.request<fhir4.Bundle>('Questionnaire?url=' +
-        encodeURIComponent('https://stage-healthy-aging.eu/feature-sets/stage_wp6_features'));
-      const q = <fhir4.Questionnaire | undefined>bundle.entry?.[0]?.resource;
-      if (!q) {
-        throw new Error('The risk questionnaire (stage_wp6_features) is not on the FHIR server');
+      let q: fhir4.Questionnaire | undefined;
+      if (questionnaireAsset) {
+        q = await firstValueFrom(this.http.get<fhir4.Questionnaire>(questionnaireAsset));
+      } else {
+        const client = await this.sof.getClient();
+        if (!client) {
+          throw new Error('Not logged in to a FHIR server');
+        }
+        // by its canonical URL: its id (stage_wp6_features, referenced by the saved responses and onfhir-feast's
+        // stage_wp6_model_features) is not a valid FHIR id, so the server does not serve it at Questionnaire/<id>
+        const bundle = await client.request<fhir4.Bundle>('Questionnaire?url=' +
+          encodeURIComponent('https://stage-healthy-aging.eu/feature-sets/stage_wp6_features'));
+        q = <fhir4.Questionnaire | undefined>bundle.entry?.[0]?.resource;
+        if (!q) {
+          throw new Error('The risk questionnaire (stage_wp6_features) is not on the FHIR server');
+        }
       }
       this.questionnaire = q;
       this.groups = <any[]>(q.item ?? []);
@@ -388,6 +433,23 @@ export class FormComponent implements OnInit, OnDestroy {
     const age = this.calculateAge(this.patient?.birthDate);
     if (!this.patient?.id) return null;
 
+    const questionnaireLinkIds = (this.questionnaire?.item ?? [])
+      .flatMap((group: any) =>
+        (group.item ?? []).map((item: any) => item.linkId)
+      );
+
+    const answerLinkIds = Object.keys(this.answers);
+
+    console.log("Questionnaire ID:", this.questionnaire?.id);
+    console.log("Questionnaire linkIds:", questionnaireLinkIds);
+    console.log("Answer linkIds:", answerLinkIds);
+
+    console.log(
+      "Matching linkIds:",
+      questionnaireLinkIds.filter(id => id in this.answers)
+    );
+
+
     const groupItems = (this.questionnaire?.item ?? [])
       .map((group: any) => ({
         linkId: group.linkId,
@@ -410,7 +472,7 @@ export class FormComponent implements OnInit, OnDestroy {
 
     return {
       resourceType: "QuestionnaireResponse",
-      questionnaire: `Questionnaire/${this.questionnaire?.id}`,
+      questionnaire: "Questionnaire/stage_wp6_features",
       id: "risk-assessment-" + Date.now(),
       status: "completed",
       subject: { reference: `Patient/${this.patient.id}` },
@@ -423,6 +485,13 @@ export class FormComponent implements OnInit, OnDestroy {
   }
 
   async save() {
+    if (this.studyCaseMode) {
+      if (!this.studyCaseId) return;
+      await firstValueFrom(this.studyProgressService.beginInspection(this.studyCaseId));
+      await this.router.navigate(['/study/cases', this.studyCaseId, 'inspection']);
+      return;
+    }
+
     this.saving = true;
 
     try {
@@ -431,7 +500,9 @@ export class FormComponent implements OnInit, OnDestroy {
         alert("No patient/questionnaire context. Please launch with a patient.");
         return;
       }
-
+      console.log("Answers before QR:", this.answers);
+      console.log("Generated QuestionnaireResponse:", qr);
+      
       await this.sof.create<fhir4.QuestionnaireResponse>(qr, qr.id);
       this.savedResponse = qr;
       // The risks are calculated on the next page, for the diseases the user selects there
@@ -459,6 +530,3 @@ export class FormComponent implements OnInit, OnDestroy {
     return group.item.filter((q: any) => this.isPrefilled(q.linkId)).length;
   }
 }
-
-
-
