@@ -43,3 +43,8 @@ Thumbs.db
 
 # Demonstrator: the test practitioner account of a deployment (projects/demonstrator/demo-account.example.json)
 /projects/demonstrator/src/assets/config/demo-account.json
+
+# Local AI assistant files (Claude Code settings and skills)
+/.agents/
+/.claude/
+/skills-lock.json
