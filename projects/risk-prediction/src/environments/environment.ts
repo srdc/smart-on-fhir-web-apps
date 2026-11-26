@@ -101,5 +101,7 @@ export const environment = {
     dashboardDetailsUrl: 'https://stage.testing.eu/smart-apps/dashboard/app/stage-risk-prediction'
   },
   studyApiBaseUrl: 'http://127.0.0.1:8000',
-  studyPersistenceMode: <'http' | 'localStorage'>'http'
+  studyPersistenceMode: <'http' | 'localStorage'>'http',
+  // true only in the PPI study build (environment-study.ts): the Study alone, without the risk prediction mode
+  studyOnly: false
 }

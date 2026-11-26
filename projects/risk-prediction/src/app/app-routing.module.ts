@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Route, RouterModule, Routes } from '@angular/router';
 import {withSmartHandlerRoutes} from "ng-smart-on-fhir";
 import {FormComponent} from "./form/form.component";
 import {ResultsComponent} from "./results/results.component";
@@ -33,8 +33,8 @@ import {ResearchParticipantComponent} from './research/research-participant.comp
 import {researcherAuthGuard} from './research/researcher-auth.guard';
 
 //const routes: Routes = [{ path: '', component: FormComponent },];
-const routes: Routes = [
-  {path: '', component: ModeEntryComponent, pathMatch: 'full'},
+// the Study and the researchers' pages (both builds)
+const studyRoutes: Routes = [
   {path: 'research/login', component: ResearchLoginComponent},
   {path: 'research/dashboard', component: ResearchDashboardComponent, canActivate: [researcherAuthGuard]},
   {path: 'research/participants/:participantId', component: ResearchParticipantComponent, canActivate: [researcherAuthGuard]},
@@ -114,7 +114,18 @@ const routes: Routes = [
     component: StudyCompleteComponent,
     canActivate: [requireStudyMode, studyAuthGuard, studyStageGuard],
     data: {studyStage: 'COMPLETE'}
-  },
+  }
+]
+
+// any other /study/... page: the Study's entry (after the risk prediction routes, as before)
+const studyCatchRoute: Route = {
+  path: 'study',
+  canActivate: [requireStudyMode],
+  children: [{path: '**', component: StudyEntryComponent}]
+}
+
+// the risk prediction app (not in the study-only build)
+const clinicalRoutes: Routes = [
   // enableShc: /shc and /shl (opening Smart Health Cards/Links), whether or not the login page has the SHC button
   ...withSmartHandlerRoutes([
     {
@@ -164,17 +175,24 @@ const routes: Routes = [
       canActivate: [requireRiskPredictionMode],
       data: {openPatientUrl: 'summary'}
     }
-  ], '/auth/resume', 'both', true, true),
-  {
-    path: 'study',
-    canActivate: [requireStudyMode],
-    children: [{path: '**', component: StudyEntryComponent}]
-  },
-  {
-    path: '**',
-    redirectTo: '/'
-  }
+  ], '/auth/resume', 'both', true, true)
 ]
+
+const routes: Routes = environment.studyOnly
+  ? [
+    {path: '', redirectTo: 'study', pathMatch: 'full'},
+    ...studyRoutes,
+    studyCatchRoute,
+    {path: '**', redirectTo: '/study'}
+  ]
+  : [
+    {path: '', component: ModeEntryComponent, pathMatch: 'full'},
+    ...studyRoutes,
+    ...clinicalRoutes,
+    studyCatchRoute,
+    {path: '**', redirectTo: '/'}
+  ]
+
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]

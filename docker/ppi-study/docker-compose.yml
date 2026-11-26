@@ -1,0 +1,46 @@
+# PPI clinician study: its own stack, separate from the STAGE apps and services (README.md). Needs .env next to this
+# file with PPI_STUDY_JWT_SECRET (gitignored).
+#   docker compose up -d
+name: ppi-study
+
+services:
+  # the study-only app and the proxy of its API
+  ppi-study:
+    image: ${PPI_STUDY_IMAGE:-srdc/smart-apps:ppi-study}
+    container_name: ppi-study
+    depends_on:
+      - ppi-study-api
+    ports:
+      # the host's nginx: location /ppi-study/ -> 127.0.0.1:7720
+      - 127.0.0.1:${PPI_STUDY_PORT:-7720}:80
+    restart: unless-stopped
+
+  # Study API: fhir-rag-med of branch study/clinician-study (docker build -t fhir-rag-med:study . in its checkout);
+  # participants, progress and answers in SQLite on the study-db volume
+  ppi-study-api:
+    image: ${PPI_STUDY_API_IMAGE:-fhir-rag-med:study}
+    container_name: ppi-study-api
+    depends_on:
+      - ppi-study-redis
+    environment:
+      - PYTHONPATH=/app
+      - REDIS_URL=redis://ppi-study-redis:6379/0
+      - JWT_SECRET_KEY=${PPI_STUDY_JWT_SECRET:?set PPI_STUDY_JWT_SECRET in .env}
+    volumes:
+      - study-db:/app/runtime
+      - hf-cache:/root/.cache
+    restart: unless-stopped
+
+  # the LLM conversation sessions of the Study API
+  ppi-study-redis:
+    image: library/redis:7-alpine
+    container_name: ppi-study-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  study-db:
+  hf-cache:
+  redis-data:

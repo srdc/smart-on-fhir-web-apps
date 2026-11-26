@@ -104,5 +104,7 @@ export const environment = {
   },
   // Replace for the deployed Study API before using this build in a real study.
   studyApiBaseUrl: 'http://127.0.0.1:8000',
-  studyPersistenceMode: <'http' | 'localStorage'>'http'
+  studyPersistenceMode: <'http' | 'localStorage'>'http',
+  // true only in the PPI study build (environment-study.ts): the Study alone, without the risk prediction mode
+  studyOnly: false
 }

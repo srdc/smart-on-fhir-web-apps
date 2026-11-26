@@ -29,6 +29,8 @@ export class AppComponent extends CdsBaseComponent implements CDSInitializer {
   studySummaryRoute = false;
   private clinicalShellInitialized = false;
   readonly studyAuthenticated$ = this.studyAuth.isAuthenticated$;
+  // the study-only build (environment-study.ts): no mode to exit
+  readonly studyOnly = environment.studyOnly;
 
   get studyMode(): boolean {
     return this.appMode.mode === 'study';

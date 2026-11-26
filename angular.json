@@ -852,6 +852,14 @@
                 "fonts": true
               }
             },
+            "study": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/risk-prediction/src/environments/environment.ts",
+                  "with": "projects/risk-prediction/src/environments/environment-study.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

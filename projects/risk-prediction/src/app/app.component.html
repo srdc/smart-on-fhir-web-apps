@@ -5,7 +5,7 @@
     <a routerLink="/study" class="text-white text-decoration-none fw-bold fs-4">STAGE Clinician Study</a>
     <div class="d-flex gap-2">
       <button *ngIf="studyAuthenticated$ | async" type="button" class="btn btn-outline-light" (click)="studyLogout()">Log out of Study</button>
-      <button type="button" class="btn btn-light" (click)="exitStudy()">Exit Study Mode</button>
+      <button *ngIf="!studyOnly" type="button" class="btn btn-light" (click)="exitStudy()">Exit Study Mode</button>
     </div>
   </header>
 
