@@ -415,7 +415,7 @@ export class ChatbotComponent implements OnInit {
   private getExplaination(chart: string | undefined) {
     switch (chart) {
       case 'waterfall':
-        return `[Waterfall Chart, y-axis: SHAP feature names, x-axis: numeric SHAP values: negative values are shown as orange bars, positive values are shown as blue bars ]`
+        return `[Waterfall Chart, y-axis: SHAP feature names, x-axis: numeric SHAP values: negative values (decreasing the risk) are shown as blue bars, positive values (increasing the risk) are shown as red-orange bars ]`
       default:
         return chart;
     }
