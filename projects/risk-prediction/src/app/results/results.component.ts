@@ -143,6 +143,11 @@ function formatSignedPercentagePoints(
   return `${percentagePoints >= 0 ? '+' : '-'}${magnitude} percentage points`;
 }
 
+// Waterfall bars (and their legend): features that increase the predicted risk in red-orange, those that decrease it in
+// blue, as in SHAP's own plots. The chart description sent to the LLM (chatbot.component.ts) names these colors.
+export const WATERFALL_INCREASE_COLOR = '#e34a33';
+export const WATERFALL_DECREASE_COLOR = '#0d6efd';
+
 @Component({
   selector: 'app-results',
   templateUrl: './results.component.html',
@@ -265,13 +270,13 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
             return [
               {
                 text: 'Increases prediction',
-                fillStyle: '#0d6efd',
-                strokeStyle: '#0d6efd'
+                fillStyle: WATERFALL_INCREASE_COLOR,
+                strokeStyle: WATERFALL_INCREASE_COLOR
               },
               {
                 text: 'Decreases prediction',
-                fillStyle: '#fd7e14',
-                strokeStyle: '#fd7e14'
+                fillStyle: WATERFALL_DECREASE_COLOR,
+                strokeStyle: WATERFALL_DECREASE_COLOR
               },
               {
                 text: 'Other features',
@@ -362,8 +367,8 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
       }
 
       return contribution >= 0
-        ? '#0d6efd'
-        : '#fd7e14';
+        ? WATERFALL_INCREASE_COLOR
+        : WATERFALL_DECREASE_COLOR;
     },
 
     borderColor: (ctx: any) => {
@@ -380,8 +385,8 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
       }
 
       return contribution >= 0
-        ? '#0d6efd'
-        : '#fd7e14';
+        ? WATERFALL_INCREASE_COLOR
+        : WATERFALL_DECREASE_COLOR;
     },
 
     scales: {
