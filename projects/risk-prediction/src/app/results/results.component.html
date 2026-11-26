@@ -116,7 +116,7 @@
 
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h3 class="mb-0">Disease Risk Predictions & Details</h3>
-    <button class="btn btn-primary" (click)="manageInterventions()">Manage Intervention Plan<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+    <button *ngIf="!effectiveStudyMode" class="btn btn-primary" (click)="manageInterventions()">Manage Intervention Plan<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
   </div>
 
   <div class="accordion">
