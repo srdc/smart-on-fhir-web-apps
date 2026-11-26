@@ -35,7 +35,7 @@ export const environment = {
         isPublic: false,
         redirectUri: appBaseUrl + '/callback',
         clientId: 'smart-test',
-        scope: 'profile openid email roles offline_access user/*.* patient/*.*',
+        scope: 'profile openid email roles offline_access user/*.* patient/*.* demo/*.*',
         aud: 'fhir-repo',
         promptLogin: true,
         logoutUri: onAuth + '/logout?post_logout_redirect_uri=' + appBaseUrl + '/',
