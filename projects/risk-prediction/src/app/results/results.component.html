@@ -220,28 +220,28 @@
             </div>
           </div>
         </div>
-        <div class="row accordion" *ngIf="!effectiveStudyMode">
-          <details class="accordion-item">
-            <summary>See top factors in population</summary>
-            <div class="row">
-              <div class="col-sm-12 col-md-6 d-flex align-items-center justify-content-center">
-                <div>
-                  <img [src]="beeswarmImageFor(disease.disease)" style="cursor:pointer;width: 100%; max-width: 600px"
-                       (click)="imageDisplay.src = beeswarmImageFor(disease.disease)"
-                       data-bs-toggle="modal" data-bs-target="#imageModal">
-                  <p class="text-light-emphasis text-center" style="font-size: .6em">Click on image to enlarge</p>
-                </div>
-              </div>
-              <div class="col-sm-12 col-md-6">
-                <!-- explanations are requested disease by disease by the results component (runExplanationQueue) -->
-                <rp-chatbot #chatbot [sessionId]="llmSessionId" [disease]="disease.disease" [stratum]="resolvedStratum" chart="beeswarm" [runOnInit]="false"
-                            [riskPredictionObservation]="riskObservations[disease.disease]" [localPlotResponse]="localPlotResponse"
-                            [plotPayload]="beeswarmData[disease.disease]"></rp-chatbot>
-              </div>
-            </div>
-          </details>
-        </div>
-
+        <!-- "See top factors in population" (beeswarm plot of the population and its explanation): hidden for now -->
+<!--        <div class="row accordion" *ngIf="!effectiveStudyMode">-->
+<!--          <details class="accordion-item">-->
+<!--            <summary>See top factors in population</summary>-->
+<!--            <div class="row">-->
+<!--              <div class="col-sm-12 col-md-6 d-flex align-items-center justify-content-center">-->
+<!--                <div>-->
+<!--                  <img [src]="beeswarmImageFor(disease.disease)" style="cursor:pointer;width: 100%; max-width: 600px"-->
+<!--                       (click)="imageDisplay.src = beeswarmImageFor(disease.disease)"-->
+<!--                       data-bs-toggle="modal" data-bs-target="#imageModal">-->
+<!--                  <p class="text-light-emphasis text-center" style="font-size: .6em">Click on image to enlarge</p>-->
+<!--                </div>-->
+<!--              </div>-->
+<!--              <div class="col-sm-12 col-md-6">-->
+<!--                explanations are requested disease by disease by the results component (runExplanationQueue)-->
+<!--                <rp-chatbot #chatbot [sessionId]="llmSessionId" [disease]="disease.disease" [stratum]="resolvedStratum" chart="beeswarm" [runOnInit]="false"-->
+<!--                            [riskPredictionObservation]="riskObservations[disease.disease]" [localPlotResponse]="localPlotResponse"-->
+<!--                            [plotPayload]="beeswarmData[disease.disease]"></rp-chatbot>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </details>-->
+<!--        </div>-->
       </div>
     </div>
   </div>

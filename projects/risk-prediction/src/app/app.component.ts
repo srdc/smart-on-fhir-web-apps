@@ -1,4 +1,4 @@
-import {Component, Injector} from '@angular/core';
+import {Component, ElementRef, Injector, ViewChild} from '@angular/core';
 import {NavigationEnd, Router} from '@angular/router';
 import { CdsBaseComponent, CDSInitializer, CdsDataService, StatefulCdsService } from "common";
 import { environment } from "../environments/environment";
@@ -21,6 +21,9 @@ export class AppComponent extends CdsBaseComponent implements CDSInitializer {
   override serviceName = environment.cds.serviceName;
   sidebarRows: any[] = [];
   loadingError?: string;
+  // the scrolling container of the pages (not the window: the layout is the height of the viewport)
+  @ViewChild('mainContent') mainContent?: ElementRef<HTMLElement>;
+  private lastPath?: string;
 
   user = this.sof.getUser()
   userName = this.user.then(user => user?.name?.flatMap(name => [...(name.given || []), name.family || '']).join(' '));
@@ -157,7 +160,10 @@ export class AppComponent extends CdsBaseComponent implements CDSInitializer {
     console.log('Environment:', environment.cds);
     // without a patient, there is nothing to show but the import page (also after the login callback redirects)
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe(event => this.redirectToImport(event.urlAfterRedirects));
+      .subscribe(event => {
+        this.redirectToImport(event.urlAfterRedirects);
+        this.scrollToTopOnPageChange(event.urlAfterRedirects);
+      });
 
     this.appMode.modeChanges.subscribe(mode => {
       if (mode === 'risk_prediction' && !this.clinicalShellInitialized) {
@@ -189,6 +195,17 @@ export class AppComponent extends CdsBaseComponent implements CDSInitializer {
   private redirectToImport(url: string) {
     if (this.noPatient && !/^\/(import|login|callback|launch|shc|shl)\b/.test(url)) {
       this.router.navigate(['/import']);
+    }
+  }
+
+  /** A new page (e.g. after "Save Answers and Continue", "Calculate risks", "Manage Intervention Plan") opens at its top,
+   *  with the header visible; changes of the query or fragment only keep the position */
+  private scrollToTopOnPageChange(url: string) {
+    const path = url.split(/[?#]/)[0];
+    if (path !== this.lastPath) {
+      this.lastPath = path;
+      this.mainContent?.nativeElement.scrollTo({top: 0});
+      window.scrollTo({top: 0});
     }
   }
 
