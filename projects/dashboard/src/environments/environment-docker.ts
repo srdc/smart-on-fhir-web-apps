@@ -15,6 +15,8 @@ export const environment = {
         title: 'STAGE Multi-morbidity Risk Prediction',
         description: 'Person-centred digital health platform developed within the European Commission-funded STAGE Project. It predicts the risk of multimorbidity and chronic diseases by integrating data from electronic health records, patient-reported outcomes, and monitoring devices',
         url: host + '/smart-apps/risk-prediction/',
+        // the storyboard demonstrator (smart-apps projects/demonstrator), with its demo practitioner account
+        demoUrl: host + '/smart-apps/demonstrator/',
         img: 'assets/stage-circle-blue-text.png',
         metadata: {
           smartAppId: '0000-0000-0000-0001',

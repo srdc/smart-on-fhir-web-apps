@@ -248,6 +248,8 @@ export interface AppMetadata {
   title: string,
   description: string,
   url: string,
+  // a public demonstration of the app (its own test account and patients): a "Demo" button next to the app's
+  demoUrl?: string,
   icon?: string,
   img?: string,
   // the app works on a patient of the session only (no patient selection of its own): not opened from a session

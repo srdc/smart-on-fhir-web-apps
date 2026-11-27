@@ -10,6 +10,7 @@ export const environment = {
         title: 'STAGE Multi-morbidity Risk Prediction',
         description: 'Person-centred digital health platform developed within the European Commission-funded STAGE Project. It predicts the risk of multimorbidity and chronic diseases by integrating data from electronic health records, patient-reported outcomes, and monitoring devices',
         url: 'http://localhost:4202/',
+        demoUrl: 'https://kroniq.srdc.com.tr/smart-apps/demonstrator/',
         img: 'assets/stage-circle-blue-text.png',
         metadata: {
           smartAppId: '0000-0000-0000-0001',

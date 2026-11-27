@@ -11,6 +11,7 @@
         </div>
       </div>
       <button routerLink="/" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</button>
+      <a *ngIf="app?.demoUrl" [href]="app?.demoUrl" target="_blank" class="btn btn-outline-primary">Demo <i class="bi bi-play-circle"></i></a>
       <a *ngIf="!(noPatient && app?.requiresPatient); else selectPatient" [href]="app?.url" class="btn btn-dark text-light">Launch <i class="bi bi-box-arrow-right"></i></a>
       <ng-template #selectPatient>
         <span class="text-muted small">Needs a patient: select one in STAGE Multi-morbidity Risk Prediction</span>

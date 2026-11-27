@@ -32,10 +32,13 @@
         </div>
         <div class="d-flex flex-row justify-content-between gap-2">
           <b>Go to app</b>
-          <a *ngIf="!(noPatient && app.requiresPatient); else selectPatient" class="icon-link icon-link-hover" [href]="app.url" target="_blank">Open <i class="bi bi-arrow-right-circle"></i></a>
-          <ng-template #selectPatient>
-            <span class="text-muted small text-end">Needs a patient: select one in STAGE Multi-morbidity Risk Prediction</span>
-          </ng-template>
+          <div class="d-flex gap-3 align-items-center">
+            <a *ngIf="app.demoUrl" class="icon-link icon-link-hover" [href]="app.demoUrl" target="_blank">Demo <i class="bi bi-play-circle"></i></a>
+            <a *ngIf="!(noPatient && app.requiresPatient); else selectPatient" class="icon-link icon-link-hover" [href]="app.url" target="_blank">Open <i class="bi bi-arrow-right-circle"></i></a>
+            <ng-template #selectPatient>
+              <span class="text-muted small text-end">Needs a patient: select one in STAGE Multi-morbidity Risk Prediction</span>
+            </ng-template>
+          </div>
         </div>
       </div>
     </div>
