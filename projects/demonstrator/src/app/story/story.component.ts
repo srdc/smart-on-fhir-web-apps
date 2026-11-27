@@ -78,6 +78,11 @@ export class StoryComponent implements OnInit {
       this.frameLoaded = true;
     } catch (err: any) {
       console.error(err);
+      if (DemoPatientService.isSessionEnded(err)) {
+        // the login expired (or onAuth was reset): log in again with the test account, then come back to this story
+        this.loginAgain();
+        return;
+      }
       this.error = err?.message || String(err);
     }
   }

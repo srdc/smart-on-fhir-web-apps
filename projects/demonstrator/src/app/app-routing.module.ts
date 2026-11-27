@@ -1,6 +1,6 @@
 import {inject, NgModule} from '@angular/core';
 import {CanActivateFn, Router, RouterModule, Routes} from '@angular/router';
-import {withSmartHandlerRoutes} from 'ng-smart-on-fhir';
+import {SmartAuthService, withSmartHandlerRoutes} from 'ng-smart-on-fhir';
 import {HomeComponent} from './home/home.component';
 import {StartComponent} from './start/start.component';
 import {StoryComponent} from './story/story.component';
@@ -18,11 +18,24 @@ const rememberTarget: CanActivateFn = (route, state) => {
   try {
     saved = !!(sessionStorage.getItem('SMART_APPS_SESSION') || localStorage.getItem('SMART_APPS_SESSION'));
   } catch { /* storage unavailable */ }
+  // also with a saved session: if it has ended, the login guard sends to /login (toSignIn), which comes back here
+  ResumeComponent.remember(state.url);
   if (!saved) {
-    ResumeComponent.remember(state.url);
     return inject(Router).createUrlTree(['/sign-in']);
   }
   return true;
+};
+
+/**
+ * /login (where ng-smart-on-fhir's login guard sends when the saved session cannot be restored, e.g. after the login
+ * expired) is the sign-in page with the test account, not the library's login page: drop the ended session first
+ * (clearSession keeps the demonstrator's own data, keepOnLogout: STAGE_DEMONSTRATOR_*, e.g. the page to open after
+ * the login)
+ */
+const toSignIn: CanActivateFn = () => {
+  // clearSession is not public in ng-smart-on-fhir 1.3.1
+  (<any>inject(SmartAuthService)).clearSession();
+  return inject(Router).createUrlTree(['/sign-in']);
 };
 
 const routes: Routes = [
@@ -32,6 +45,8 @@ const routes: Routes = [
   {path: 'resume', component: ResumeComponent},
   // before the login: the test practitioner account, and the login button
   {path: 'sign-in', component: SignInComponent},
+  // before the login route of withSmartHandlerRoutes (the first matching route is taken)
+  {path: 'login', canActivate: [toSignIn], component: SignInComponent},
   ...withSmartHandlerRoutes([
     // copy a storyboard patient (or reuse this browser's copy) and open its story
     {path: 'start/:storyId', component: StartComponent, canActivate: [rememberTarget]},

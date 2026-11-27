@@ -69,10 +69,28 @@ export class DemoPatientService {
     this.saveCopies(this.copies().filter(c => c.patientId !== patientId));
   }
 
-  /** The copy of the patient, if it still exists on the server (copies are deleted after a while) */
+  /**
+   * The copy of the patient, if it still exists on the server (copies are deleted after a while). An ended login is
+   * thrown (isSessionEnded), not taken for a deleted copy.
+   */
   async read(copy: DemoCopy): Promise<fhir4.Patient | undefined> {
     const client = await this.sof.getClient();
-    return client?.request<fhir4.Patient>('Patient/' + copy.patientId).catch(() => undefined);
+    return client?.request<fhir4.Patient>('Patient/' + copy.patientId).catch(err => {
+      if (DemoPatientService.isSessionEnded(err)) {
+        throw err;
+      }
+      return undefined;
+    });
+  }
+
+  /**
+   * The login has ended: the token is refused (401), or fhirclient could not refresh it ("Session expired! ...",
+   * "Unable to refresh ..."), e.g. after the refresh token expired or onAuth was reset. 403 is not one: the demo account
+   * is refused what it may not do (DemoAccess of the repository).
+   */
+  static isSessionEnded(err: any): boolean {
+    const status = err?.status ?? err?.statusCode;
+    return status === 401 || /session expired|unable to refresh|invalid_grant|invalid_token/i.test(String(err?.message ?? err));
   }
 
   /**

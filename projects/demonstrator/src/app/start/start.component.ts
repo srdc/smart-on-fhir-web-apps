@@ -68,6 +68,11 @@ export class StartComponent implements OnInit {
       await this.router.navigate(['/story', copy.patientId], {replaceUrl: true});
     } catch (err: any) {
       console.error(err);
+      if (DemoPatientService.isSessionEnded(err)) {
+        // the login expired (or onAuth was reset): log in again with the test account, then come back here
+        this.loginAgain();
+        return;
+      }
       this.error = this.error || err?.message || String(err);
     }
   }
@@ -92,6 +97,6 @@ export class StartComponent implements OnInit {
     ResumeComponent.remember(this.router.url);
     // clearSession is not public in ng-smart-on-fhir 1.3.1; logout() needs a started session
     (<any>this.auth).clearSession();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/sign-in']);
   }
 }
