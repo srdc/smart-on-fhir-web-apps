@@ -52,7 +52,7 @@
     </div>
 
     <!-- MAIN CONTENT (router-outlet) -->
-    <div [ngClass]="patient ? 'col-12 col-lg-10' : 'col-12'" class="p-3 h-100 overflow-auto">
+    <div #mainContent [ngClass]="patient ? 'col-12 col-lg-10' : 'col-12'" class="p-3 h-100 overflow-auto">
       @if (loadingError) {
         <div class="alert alert-danger">{{loadingError}}</div>
       }
