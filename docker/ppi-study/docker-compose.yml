@@ -6,19 +6,19 @@ name: ppi-study
 services:
   # the study-only app and the proxy of its API
   ppi-study:
-    image: ${PPI_STUDY_IMAGE:-srdc/smart-apps:ppi-study}
+    image: ${PPI_STUDY_IMAGE:-nexus.srdc.com.tr:18445/stage/smart-apps:study}
     container_name: ppi-study
     depends_on:
       - ppi-study-api
     ports:
-      # the host's nginx: location /ppi-study/ -> 127.0.0.1:7720
+      # the host's nginx: location /study/ -> 127.0.0.1:7720
       - 127.0.0.1:${PPI_STUDY_PORT:-7720}:80
     restart: unless-stopped
 
   # Study API: fhir-rag-med of branch study/clinician-study (docker build -t fhir-rag-med:study . in its checkout);
   # participants, progress and answers in SQLite on the study-db volume
   ppi-study-api:
-    image: ${PPI_STUDY_API_IMAGE:-fhir-rag-med:study}
+    image: ${PPI_STUDY_API_IMAGE:-nexus.srdc.com.tr:18445/stage/fhir-rag-med:study}
     container_name: ppi-study-api
     depends_on:
       - ppi-study-redis

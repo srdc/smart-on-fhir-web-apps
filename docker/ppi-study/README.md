@@ -5,8 +5,8 @@ separate from the STAGE apps, and is removed after the study. It lives on the `p
 
 - **App**: a study-only build of risk-prediction (`environment-study.ts`, angular.json configuration `study`): no mode
   selection, no risk prediction mode, no SMART login, FHIR or CDS services. Participants log in with a participant ID
-  and PIN; researchers at `/ppi-study/research/login`.
-- **Study API**: fhir-rag-med of branch `study/clinician-study`, behind the app's nginx at `/ppi-study/api/` (same
+  and PIN; researchers at `/study/research/login`.
+- **Study API**: fhir-rag-med of branch `study/clinician-study`, behind the app's nginx at `/study/api/` (same
   host, no CORS). Participants, progress and answers in SQLite (volume `study-db`); condition B conversations call
   its LLM provider (OpenRouter) on the internet.
 
@@ -14,11 +14,11 @@ separate from the STAGE apps, and is removed after the study. It lives on the `p
 
 ```
 # smart-apps, branch ppi-study (Git Bash: export MSYS_NO_PATHCONV=1 first); libraries first if they changed
-npx ng build risk-prediction --configuration production,study --output-path dist/ppi-study --base-href /ppi-study/ --deploy-url /ppi-study/
-docker build -t srdc/smart-apps:ppi-study -f docker/ppi-study/Dockerfile .
+npx ng build risk-prediction --configuration production,study --output-path dist/ppi-study --base-href /study/ --deploy-url /study/
+docker build -t nexus.srdc.com.tr:18445/stage/smart-apps:study -f docker/ppi-study/Dockerfile .
 
 # fhir-rag-med, branch study/clinician-study
-docker build -t fhir-rag-med:study .
+docker build -t nexus.srdc.com.tr:18445/stage/fhir-rag-med:study .
 ```
 
 ## Run
@@ -32,13 +32,13 @@ docker compose up -d
 The host's nginx forwards the path to the app container (port 7720):
 
 ```
-location /ppi-study {
+location /study {
     proxy_pass http://127.0.0.1:7720;
 }
 ```
 
 Locally, stage.testing.eu has this location (stage-fhir-repository `deploy/testing/nginx`, to `host.docker.internal`):
-https://stage.testing.eu/ppi-study/
+https://stage.testing.eu/study/
 
 ## Participants and researchers
 
@@ -52,4 +52,4 @@ docker exec ppi-study-api python -m src.features.study.provision_researcher <use
 ## Remove after the study
 
 Export the data, then `docker compose down -v` (deletes the study database), remove the host nginx location and the
-images `srdc/smart-apps:ppi-study`, `fhir-rag-med:study`.
+images `stage/smart-apps:study`, `stage/fhir-rag-med:study`.
