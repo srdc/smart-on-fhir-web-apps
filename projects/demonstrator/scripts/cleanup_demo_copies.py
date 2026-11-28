@@ -7,7 +7,7 @@ http://stage-healthyaging.eu/fhir/demonstrator-session|<session>. What the visit
 questionnaire, results, care plan, goals, measurements) references the copy. This script deletes the copies older than
 the given age with everything that references them.
 
-    python cleanup_demo_copies.py https://kroniq.srdc.com.tr/stage-fhir --token <access token>
+    python cleanup_demo_copies.py https://stage.srdc.com.tr/fhir --token <access token>
     python cleanup_demo_copies.py <base> --token-url <onAuth>/token --client-id <id> --client-secret <secret>
     python cleanup_demo_copies.py <base> --older-than-hours 0 --dry-run        # list all copies, delete nothing
 

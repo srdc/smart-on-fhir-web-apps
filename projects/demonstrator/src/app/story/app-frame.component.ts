@@ -14,7 +14,7 @@ import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
   `]
 })
 export class AppFrameComponent implements OnInit, OnDestroy {
-  /** Base URL of the app, e.g. https://kroniq.srdc.com.tr/smart-apps/risk-prediction */
+  /** Base URL of the app, e.g. https://stage.srdc.com.tr/risk-prediction */
   @Input({required: true}) baseUrl!: string;
   /** First page of the app */
   @Input() initialRoute = '/summary';

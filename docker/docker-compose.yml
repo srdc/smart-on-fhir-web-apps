@@ -5,9 +5,9 @@ services:
     image: srdc/smart-apps
     container_name: smart-apps
     environment:
-      - SERVER_NAME=kroniq.srdc.com.tr
-      - SERVER_PATH=/smart-apps/
+      - SERVER_NAME=stage.srdc.com.tr
+      - SERVER_PATH=/
     ports:
-      # kroniq.srdc.com.tr nginx: location /smart-apps -> 127.0.0.1:7700 (4800 is another application)
+      # stage.srdc.com.tr nginx: location / -> 127.0.0.1:7700 (the dashboard at /, the apps at /<app>/)
       - "127.0.0.1:7700:80"
     restart: always

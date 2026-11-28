@@ -1,10 +1,10 @@
 import {AppMetadata} from "./AppMetadata";
-// Deployment on https://kroniq.srdc.com.tr (smart-apps image)
-// The host the apps are served from: https://kroniq.srdc.com.tr, or https://stage.testing.eu locally
+// Deployment on https://stage.srdc.com.tr (smart-apps image)
+// The host the apps are served from: https://stage.srdc.com.tr, or https://stage.testing.eu locally
 // (stage-fhir-repository/deploy/testing)
 const host = window.location.origin;
-const appBaseUrl = host + '/smart-apps/dashboard';
-const onAuth = host + '/stage-onauth/api/smart';
+const appBaseUrl = host;
+const onAuth = host + '/onauth/api/smart';
 
 export const environment = {
   appSections: <{title: string, apps: AppMetadata[]}[]>[{
@@ -14,9 +14,9 @@ export const environment = {
         id: 'stage-risk-prediction',
         title: 'STAGE Multi-morbidity Risk Prediction',
         description: 'Person-centred digital health platform developed within the European Commission-funded STAGE Project. It predicts the risk of multimorbidity and chronic diseases by integrating data from electronic health records, patient-reported outcomes, and monitoring devices',
-        url: host + '/smart-apps/risk-prediction/',
+        url: host + '/risk-prediction/',
         // the storyboard demonstrator (smart-apps projects/demonstrator), with its demo practitioner account
-        demoUrl: host + '/smart-apps/demonstrator/',
+        demoUrl: host + '/demonstrator/',
         img: 'assets/stage-circle-blue-text.png',
         metadata: {
           smartAppId: '0000-0000-0000-0001',
@@ -44,8 +44,8 @@ export const environment = {
           lastUpdatedBy: 'SRDC A.Ş.',
           fhirCompatibility: 'FHIR R4',
           landingPage: 'https://stage.healthyaging.eu',
-          smartLaunchURI: host + '/smart-apps/risk-prediction/launch',
-          redirectURIs: [host + '/smart-apps/risk-prediction/callback'],
+          smartLaunchURI: host + '/risk-prediction/launch',
+          redirectURIs: [host + '/risk-prediction/callback'],
         }
         // metadata: [{
         //   label: 'Project Home',
@@ -65,7 +65,7 @@ export const environment = {
         requiresPatient: true,
         title: 'ADVANCE',
         description: 'The ADVANCE risk model is derived from the ADVANCE trial and is specifically designed for individuals with type 2 diabetes. It predicts the risk of major cardiovascular events (such as myocardial infarction or stroke) and mortality using variables like age, duration of diabetes, HbA1c, blood pressure, lipid levels, and renal function.',
-        url: host + '/smart-apps/advance/',
+        url: host + '/advance/',
         // img: '/assets/cvd_diabetes.png',
         metadata: {
           category: ['Risk Calculation'],
@@ -84,7 +84,7 @@ export const environment = {
         requiresPatient: true,
         title: 'SCORE2',
         description: 'SCORE is a European risk estimation system used to calculate the 10-year risk of fatal cardiovascular disease. It is based on large European cohort data and uses factors such as age, sex, smoking status, systolic blood pressure, and total cholesterol. Variants exist for high- and low-risk European populations.',
-        url: host + '/smart-apps/score2/',
+        url: host + '/score2/',
         // img: '/assets/cvd_diabetes.png',
         metadata: {
           category: ['Risk Calculation'],
@@ -104,7 +104,7 @@ export const environment = {
         requiresPatient: true,
         title: 'ACC/AHA ASCVD Risk Calculator',
         description: 'Developed by the American College of Cardiology and American Heart Association, this algorithm estimates the 10-year and lifetime risk of atherosclerotic cardiovascular disease (ASCVD).',
-        url: host + '/smart-apps/acc_aha/',
+        url: host + '/acc_aha/',
         metadata: {
           category: ['Risk Calculation'],
           keywords: ['Disease Risk', 'CVD', 'ASCVD']
@@ -122,7 +122,7 @@ export const environment = {
         id: 'qrisk3',
         title: 'QRISK Score Calculator',
         description: 'This Smart App implements the QRISK®3-2018 calculator, a widely used tool in the NHS to estimate a patient’s 10-year risk of developing cardiovascular disease (CVD). It integrates with any EHR supporting SMART on FHIR, retrieves patient data, and generates risk scores along with CDS Hooks–based recommendations. The tool is designed to help identify high-risk individuals for further clinical assessment. It is open-source and intended for research use only.',
-        url: host + '/smart-apps/qrisk3/',
+        url: host + '/qrisk3/',
         img: 'assets/cvd.png',
         metadata: {
           smartAppId: '550e8400-e29b-41d4-a716-446655440000',
@@ -153,9 +153,9 @@ export const environment = {
           lastUpdatedAt: '2024-11-12',
           lastUpdatedBy: 'SRDC A.Ş.',
           fhirCompatibility: 'FHIR R4',
-          landingPage: host + '/smart-apps/qrisk3/',
-          smartLaunchURI: host + '/smart-apps/qrisk3/launch',
-          redirectURIs: [host + '/smart-apps/qrisk3/callback'],
+          landingPage: host + '/qrisk3/',
+          smartLaunchURI: host + '/qrisk3/launch',
+          redirectURIs: [host + '/qrisk3/callback'],
         }
         // metadata: [{
         //   label: 'Algorithm',
@@ -180,7 +180,7 @@ export const environment = {
         // STAGE: patients (and clinicians) log in with a patient context
         label: 'STAGE',
         image: 'assets/stage-x-repofyr.png',
-        iss: host + '/stage-fhir',
+        iss: host + '/fhir',
         isPublic: false,
         redirectUri: appBaseUrl + '/callback',
         clientId: 'smart-test',

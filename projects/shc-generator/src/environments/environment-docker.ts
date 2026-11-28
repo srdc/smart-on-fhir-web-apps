@@ -1,16 +1,16 @@
-// The host the apps are served from: https://kroniq.srdc.com.tr, or https://stage.testing.eu locally
+// The host the apps are served from: https://stage.srdc.com.tr, or https://stage.testing.eu locally
 // (stage-fhir-repository/deploy/testing)
 const host = window.location.origin;
-const appBaseUrl = host + '/smart-apps/shc-generator';
-// STAGE repository (stage-fhir-repository/deploy/kroniq)
-const stage = {fhir: host + '/stage-fhir'};
-const onAuth = host + '/stage-onauth/api/smart';
+const appBaseUrl = host + '/shc-generator';
+// STAGE repository (stage-fhir-repository/deploy/stage-srdc)
+const stage = {fhir: host + '/fhir'};
+const onAuth = host + '/onauth/api/smart';
 
 export const environment = {
   smart: {
     logo: 'assets/stage-outline-white-cropped.png',
     title: 'SMART HEALTH CARD GENERATOR',
-    shlServerBaseUrl: 'https://kroniq.srdc.com.tr/stage-shl',
+    shlServerBaseUrl: host,
     clientIds: {
       'https://lforms-smart-fhir.nlm.nih.gov/v/r4/fhir': 'srdc-qrisk',
       'http://launch.smarthealthit.org/v/r4/fhir': 'srdc-qrisk',

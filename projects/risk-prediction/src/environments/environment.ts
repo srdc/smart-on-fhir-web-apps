@@ -35,7 +35,7 @@ export const environment = {
         label: 'STAGE',
         image: 'assets/stage-x-repofyr.png',
         iss: 'http://localhost:8080/fhir',
-        // iss: 'https://kroniq.srdc.com.tr/stage-fhir',
+        // iss: 'https://stage.srdc.com.tr/fhir',
         // isPublic: true,
         redirectUri: appBaseUrl + '/callback',
         clientId: 'smart-test',
@@ -98,6 +98,6 @@ export const environment = {
     // again (20-30 s) when that response is not older than this many days; the user can still re-collect it.
     savedResponseMaxAgeDays: 7,
     // The app's page in the dashboard (description and how well the models predict), opened from the results
-    dashboardDetailsUrl: 'https://stage.testing.eu/smart-apps/dashboard/app/stage-risk-prediction'
+    dashboardDetailsUrl: 'https://stage.testing.eu/app/stage-risk-prediction'
   }
 }

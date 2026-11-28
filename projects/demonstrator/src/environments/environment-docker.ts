@@ -1,10 +1,10 @@
-// Deployment on https://kroniq.srdc.com.tr (stage-fhir-repository/deploy/kroniq), or https://stage.testing.eu locally
+// Deployment on https://stage.srdc.com.tr (stage-fhir-repository/deploy/stage-srdc), or https://stage.testing.eu locally
 // (stage-fhir-repository/deploy/testing). The demonstrator must be served from the same origin as the risk-prediction
 // app it embeds: they share the SMART session (localStorage) and the demonstrator follows the app's pages in the frame.
 const host = window.location.origin;
-const appBaseUrl = host + '/smart-apps/demonstrator';
-const stage = {fhir: host + '/stage-fhir', shl: host + '/stage-shl'};
-const onAuth = host + '/stage-onauth/api/smart';
+const appBaseUrl = host + '/demonstrator';
+const stage = {fhir: host + '/fhir', shl: host};
+const onAuth = host + '/onauth/api/smart';
 
 export const environment = {
   smart: {
@@ -50,7 +50,7 @@ export const environment = {
   },
   demonstrator: {
     // the risk-prediction app shown in the frame (same origin as the demonstrator)
-    riskPredictionUrl: host + '/smart-apps/risk-prediction',
+    riskPredictionUrl: host + '/risk-prediction',
     // shown on the start page: how visitors log in (e.g. a public demo account), or empty
     loginHint: 'Log in with the STAGE demonstrator account given to you, or with your STAGE account.'
   }

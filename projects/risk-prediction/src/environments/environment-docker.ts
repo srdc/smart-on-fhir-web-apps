@@ -1,11 +1,11 @@
-// Deployment on https://kroniq.srdc.com.tr (stage-fhir-repository/deploy/kroniq): STAGE, with its FHIR repository
+// Deployment on https://stage.srdc.com.tr (stage-fhir-repository/deploy/stage-srdc): STAGE, with its FHIR repository
 // (also the SMART Health Card issuer) and SMART Health Links server
-// The host the apps are served from: https://kroniq.srdc.com.tr, or https://stage.testing.eu locally
+// The host the apps are served from: https://stage.srdc.com.tr, or https://stage.testing.eu locally
 // (stage-fhir-repository/deploy/testing)
 const host = window.location.origin;
-const appBaseUrl = host + '/smart-apps/risk-prediction';
-const stage = {fhir: host + '/stage-fhir', shl: host + '/stage-shl'};
-const onAuth = host + '/stage-onauth/api/smart';
+const appBaseUrl = host + '/risk-prediction';
+const stage = {fhir: host + '/fhir', shl: host};
+const onAuth = host + '/onauth/api/smart';
 
 export const environment = {
   smart: {
@@ -100,6 +100,6 @@ export const environment = {
     // again (20-30 s) when that response is not older than this many days; the user can still re-collect it.
     savedResponseMaxAgeDays: 7,
     // The app's page in the dashboard (description and how well the models predict), opened from the results
-    dashboardDetailsUrl: host + '/smart-apps/dashboard/app/stage-risk-prediction'
+    dashboardDetailsUrl: host + '/app/stage-risk-prediction'
   }
 }

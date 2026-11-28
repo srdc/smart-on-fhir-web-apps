@@ -1,7 +1,7 @@
 # STAGE storyboard demonstrator
 
 Public demonstrator of the WP7 end-to-end risk-prediction storyboards (`Documents/WP7/Storyboards`):
-https://kroniq.srdc.com.tr/smart-apps/demonstrator/
+https://stage.srdc.com.tr/demonstrator/
 
 - **Start page** (public): the four storyboard patients (one per WP6 model stratum) with their story and the risks
   computed for the storyboard document; "Make your own patient" (a storyboard record under another name).
@@ -45,8 +45,8 @@ https://kroniq.srdc.com.tr/smart-apps/demonstrator/
   them (what the visitors saved). Run it daily on the deployment:
 
   ```
-  python scripts/cleanup_demo_copies.py https://kroniq.srdc.com.tr/stage-fhir \
-      --token-url https://kroniq.srdc.com.tr/stage-onauth/api/smart/token --client-id <id> --client-secret <secret>
+  python scripts/cleanup_demo_copies.py https://stage.srdc.com.tr/fhir \
+      --token-url https://stage.srdc.com.tr/onauth/api/smart/token --client-id <id> --client-secret <secret>
   python scripts/cleanup_demo_copies.py <base> --token <token> --older-than-hours 0 --dry-run   # list the copies
   ```
 
@@ -83,10 +83,10 @@ Or only the demonstrator locally, everything else from the testing deployment (h
 ng serve demonstrator --configuration testing   # http://localhost:4200
 ```
 
-`environment-testing.ts`; `proxy.conf.testing.json` forwards `/smart-apps`, `/stage-fhir`, `/stage-shl` and
-`/stage-onauth` to stage.testing.eu, so the FHIR repository and the embedded risk-prediction app (the deployed one) are
+`environment-testing.ts`; `proxy.conf.testing.json` forwards `/risk-prediction`, `/fhir`, `/shl` and
+`/onauth` to stage.testing.eu, so the FHIR repository and the embedded risk-prediction app (the deployed one) are
 on localhost:4200. The login page and token requests go to stage.testing.eu directly; `http://localhost:4200/callback`
-is a registered redirect URI of smart-test there. The CDS services take `http://localhost:4200/stage-fhir` (and port
+is a registered redirect URI of smart-test there. The CDS services take `http://localhost:4200/fhir` (and port
 4000) as the repository itself (`stage.cds.security.fhir-server-aliases` in `deploy/testing/application-testing.conf`);
 on another port, add it there. A session left in localStorage by another app on localhost:4200 (for
 example against localhost:8080) makes the demonstrator take you for logged in: log out, or clear the site data.
@@ -95,7 +95,7 @@ Or build the smart-apps image and deploy it on the testing deployment.
 
 ## Deployment
 
-Part of the smart-apps image (`build-docker.bat`, `docker/default.conf.template`): `/smart-apps/demonstrator/`. onAuth
-must accept the redirect URI `https://<host>/smart-apps/demonstrator/callback` for the client `smart-test`
+Part of the smart-apps image (`build-docker.bat`, `docker/default.conf.template`): `/demonstrator/`. onAuth
+must accept the redirect URI `https://<host>/demonstrator/callback` for the client `smart-test`
 (`stage-onauth/conf/realms/smart/clients/smart-test.json`, and in the running server through onauth-manager; the
 testing deployment adds it in `setup.sh`).

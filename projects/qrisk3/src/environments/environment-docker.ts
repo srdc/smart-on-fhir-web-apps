@@ -1,10 +1,10 @@
-// The host the apps are served from: https://kroniq.srdc.com.tr, or https://stage.testing.eu locally
+// The host the apps are served from: https://stage.srdc.com.tr, or https://stage.testing.eu locally
 // (stage-fhir-repository/deploy/testing)
 const host = window.location.origin;
-const appBaseUrl = host + '/smart-apps/qrisk3';
-// STAGE (stage-fhir-repository/deploy/kroniq): FHIR repository (also the SMART Health Card issuer) and SHL server
-const stage = {fhir: host + '/stage-fhir', shl: host + '/stage-shl'};
-const onAuth = host + '/stage-onauth/api/smart';
+const appBaseUrl = host + '/qrisk3';
+// STAGE (stage-fhir-repository/deploy/stage-srdc): FHIR repository (also the SMART Health Card issuer) and SHL server
+const stage = {fhir: host + '/fhir', shl: host};
+const onAuth = host + '/onauth/api/smart';
 
 export const environment = {
   smart: {

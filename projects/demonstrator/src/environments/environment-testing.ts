@@ -3,15 +3,15 @@
 //   ng serve demonstrator --configuration testing
 // then open http://localhost:4200 (the redirect URI registered in onAuth for smart-test).
 //
-// proxy.conf.testing.json forwards /smart-apps, /stage-fhir, /stage-shl and /stage-onauth to stage.testing.eu, so that the
+// proxy.conf.testing.json forwards /risk-prediction, /fhir, /shl and /onauth to stage.testing.eu, so that the
 // FHIR repository and the embedded risk-prediction app are on the demonstrator's origin: the app in the frame shares the
-// SMART session and reads its configuration by the issuer, which it builds from its own origin (host + '/stage-fhir').
+// SMART session and reads its configuration by the issuer, which it builds from its own origin (host + '/fhir').
 // The login itself and the token requests go to stage.testing.eu directly (the endpoints of its smart-configuration).
 const host = window.location.origin;
 const appBaseUrl = host;
 const testing = 'https://stage.testing.eu';
-const stage = {fhir: host + '/stage-fhir', shl: host + '/stage-shl'};
-const onAuth = testing + '/stage-onauth/api/smart';
+const stage = {fhir: host + '/fhir', shl: host};
+const onAuth = testing + '/onauth/api/smart';
 
 export const environment = {
   smart: {
@@ -54,7 +54,7 @@ export const environment = {
   },
   demonstrator: {
     // the risk-prediction app deployed on stage.testing.eu, through the proxy
-    riskPredictionUrl: host + '/smart-apps/risk-prediction',
+    riskPredictionUrl: host + '/risk-prediction',
     loginHint: 'Log in with a practitioner account of stage.testing.eu.'
   }
 }

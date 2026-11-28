@@ -17,7 +17,7 @@ export const environment = {
       {
         label: 'STAGE',
         image: 'assets/stage-x-repofyr.png',
-        iss: 'https://kroniq.srdc.com.tr/stage-fhir',
+        iss: 'https://stage.srdc.com.tr/fhir',
         isPublic: true,
         redirectUri: appBaseUrl + '/callback',
         clientId: 'smart-test',
@@ -31,7 +31,7 @@ export const environment = {
         // the patient's Smart Health Card/Link (the patient selection page)
         label: 'STAGE (select patient)',
         image: 'assets/scan-shc.png',
-        iss: 'https://kroniq.srdc.com.tr/stage-fhir',
+        iss: 'https://stage.srdc.com.tr/fhir',
         isPublic: false,
         redirectUri: appBaseUrl + '/callback',
         clientId: 'smart-test',

@@ -10,7 +10,7 @@ export const environment = {
         title: 'STAGE Multi-morbidity Risk Prediction',
         description: 'Person-centred digital health platform developed within the European Commission-funded STAGE Project. It predicts the risk of multimorbidity and chronic diseases by integrating data from electronic health records, patient-reported outcomes, and monitoring devices',
         url: 'http://localhost:4202/',
-        demoUrl: 'https://kroniq.srdc.com.tr/smart-apps/demonstrator/',
+        demoUrl: 'https://stage.srdc.com.tr/demonstrator/',
         img: 'assets/stage-circle-blue-text.png',
         metadata: {
           smartAppId: '0000-0000-0000-0001',
@@ -38,8 +38,8 @@ export const environment = {
           lastUpdatedBy: 'SRDC A.Ş.',
           fhirCompatibility: 'FHIR R4',
           landingPage: 'https://stage.healthyaging.eu',
-          smartLaunchURI: 'https://kroniq.srdc.com.tr/smart-apps/risk-prediction/launch',
-          redirectURIs: ['https://kroniq.srdc.com.tr/smart-apps/risk-prediction/callback'],
+          smartLaunchURI: 'https://stage.srdc.com.tr/risk-prediction/launch',
+          redirectURIs: ['https://stage.srdc.com.tr/risk-prediction/callback'],
         }
         // metadata: [{
         //   label: 'Project Home',
@@ -147,9 +147,9 @@ export const environment = {
           lastUpdatedAt: '2024-11-12',
           lastUpdatedBy: 'SRDC A.Ş.',
           fhirCompatibility: 'FHIR R4',
-          landingPage: 'https://kroniq.srdc.com.tr/smart-apps/qrisk3/',
-          smartLaunchURI: 'https://kroniq.srdc.com.tr/smart-apps/qrisk3/launch',
-          redirectURIs: ['https://kroniq.srdc.com.tr/smart-apps/qrisk3/callback'],
+          landingPage: 'https://stage.srdc.com.tr/qrisk3/',
+          smartLaunchURI: 'https://stage.srdc.com.tr/qrisk3/launch',
+          redirectURIs: ['https://stage.srdc.com.tr/qrisk3/callback'],
         }
         // metadata: [{
         //   label: 'Algorithm',
@@ -173,7 +173,7 @@ export const environment = {
       {
         label: 'STAGE',
         image: 'assets/stage-x-repofyr.png',
-        iss: 'https://kroniq.srdc.com.tr/stage-fhir',
+        iss: 'https://stage.srdc.com.tr/fhir',
         isPublic: true,
         redirectUri: appBaseUrl + '/callback',
         clientId: 'smart-test',

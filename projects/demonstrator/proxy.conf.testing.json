@@ -1,20 +1,20 @@
 {
-  "/smart-apps": {
+  "/risk-prediction": {
     "target": "https://stage.testing.eu",
     "secure": false,
     "changeOrigin": true
   },
-  "/stage-fhir": {
+  "/fhir": {
     "target": "https://stage.testing.eu",
     "secure": false,
     "changeOrigin": true
   },
-  "/stage-shl": {
+  "/shl": {
     "target": "https://stage.testing.eu",
     "secure": false,
     "changeOrigin": true
   },
-  "/stage-onauth": {
+  "/onauth": {
     "target": "https://stage.testing.eu",
     "secure": false,
     "changeOrigin": true
