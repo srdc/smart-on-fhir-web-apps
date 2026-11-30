@@ -26,8 +26,12 @@ services:
       - PYTHONPATH=/app
       - REDIS_URL=redis://ppi-study-redis:6379/0
       - JWT_SECRET_KEY=${PPI_STUDY_JWT_SECRET:?set PPI_STUDY_JWT_SECRET in .env}
+      # the frozen case catalog of the app (answer key, check of the frozen LLM content): the app's
+      # assets/study/study_cases.json, copied next to this file (README.md)
+      - STUDY_CASE_CATALOG_PATH=/app/study-catalog/study_cases.json
     volumes:
       - study-db:/app/runtime
+      - ./study_cases.json:/app/study-catalog/study_cases.json:ro
       - hf-cache:/root/.cache
     restart: unless-stopped
 

@@ -23,9 +23,14 @@ docker build -t nexus.srdc.com.tr:18445/stage/fhir-rag-med:study .
 
 ## Run
 
-`.env` next to `docker-compose.yml` (gitignored) with a random `PPI_STUDY_JWT_SECRET`, then:
+`.env` next to `docker-compose.yml` (gitignored) with a random `PPI_STUDY_JWT_SECRET`, and `study_cases.json`, the
+frozen case catalog the Study API checks the answers and the frozen LLM content against (`STUDY_CASE_CATALOG_PATH`):
+the app's copy, so that both use the same version. Without it the frozen conversations fail ("Frozen study content is
+incompatible with the active case"); copy it again after deploying an app image with other cases.
 
 ```
+docker compose up -d ppi-study
+docker cp ppi-study:/usr/share/nginx/html/study/assets/study/study_cases.json .
 docker compose up -d
 ```
 
