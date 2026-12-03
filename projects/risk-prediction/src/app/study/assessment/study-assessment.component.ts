@@ -155,11 +155,37 @@ export class StudyAssessmentComponent implements OnInit, OnDestroy {
       } else if (question.id === 'p6') {
         prompt = `Was the ${configured.displayLabel ?? configured.feature} value measured for this patient or estimated by the system?`;
       }
+      let options = configured.options ? [...configured.options] : undefined;
+
+      if (options && (question.id === 'p1' || question.id === 'p2')) {
+        const cannotTell = 'Cannot tell from this chart';
+
+        const features = options.filter(option => option !== cannotTell);
+
+        if (features.length > 1) {
+          const seed = (question.id + features.join('|'))
+            .split('')
+            .reduce((sum, char) => sum + char.charCodeAt(0), 0);
+
+          const shift = 1 + (seed % (features.length - 1));
+
+          const reordered = [
+            ...features.slice(shift),
+            ...features.slice(0, shift)
+          ];
+
+          options = [
+            ...reordered,
+            ...(options.includes(cannotTell) ? [cannotTell] : [])
+          ];
+        }
+      }
+
       return {
         ...question,
         prompt,
-        ...(configured.options ? {
-          options: configured.options.map(option => ({
+        ...(options ? {
+          options: options.map(option => ({
             value: option,
             label: configured.optionLabels?.[option] ?? option
           }))
