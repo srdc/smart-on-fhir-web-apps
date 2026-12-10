@@ -12,6 +12,7 @@
     <div class="row g-3 mb-4">
       <div class="col-md-3"><strong>Stage</strong><br>{{ stageLabel(p) }}</div>
       <div class="col-md-3"><strong>Current case</strong><br>{{ p.currentCaseId || '—' }}</div>
+      <div class="col-md-3"><strong>Condition order</strong><br>{{ blockOrderLabel(p.blockOrder) }}</div>
       <div class="col-md-3"><strong>Patient-set assignment</strong><br>{{ p.assignmentGroup }} · A: {{ p.assignedCaseOrder.A.join(' → ') }} · B: {{ p.assignedCaseOrder.B.join(' → ') }}</div>
       <div class="col-md-3"><strong>Started</strong><br>{{ p.startedAt | date:'medium' }}</div>
       <div class="col-md-3"><strong>Completed</strong><br>{{ p.completedAt | date:'medium' }}</div>
@@ -99,8 +100,8 @@
     </div>
     <p class="small text-muted">The recorded total is inspection plus assessment time only. It does not include section orientation, transitions, post-block questionnaires, inactive gaps, or other uninstrumented activity; full protocol elapsed time would require those phases to be timed.</p>
     <h4 class="h6 mt-3">Assessment</h4>
-    <div *ngFor="let id of ['p1','p2','p3','p4','p5','p6']" class="border-top py-2">
-      <strong>{{ id.toUpperCase() }} · {{ assessmentLabels[id] }}</strong>
+    <div *ngFor="let id of assessmentIds(c)" class="border-top py-2">
+      <strong>{{ assessmentIdLabel(c, id) }} · {{ assessmentTitle(c, id) }}</strong>
       <ng-container *ngIf="isNotApplicable(c, id); else scoredAssessment">
         <div class="text-muted">Not applicable in this case.</div>
       </ng-container>
@@ -162,6 +163,7 @@
         <div><strong>Interaction disease:</strong> {{ item.interactionDisease }}</div>
         <div><strong>Explanation context:</strong> {{ explanationContext(item) }}</div>
         <div><strong>Source:</strong> {{ item.questionSource === 'free_text' ? 'Free text' : 'Suggested' }}</div>
+        <div><strong>Asked during:</strong> {{ item.casePhase === 'assessment' ? 'Assessment (while answering)' : item.casePhase === 'inspection' ? 'Inspection' : 'Not recorded' }}</div>
         <div class="mt-2"><strong>Question</strong><div>{{ item.questionText }}</div></div>
         <div class="mt-2"><strong>LLM response</strong><div class="text-break">{{ item.answerText }}</div></div>
         <small class="text-muted">#{{ item.sequenceNumber }} · {{ item.createdAt | date:'medium' }}</small>

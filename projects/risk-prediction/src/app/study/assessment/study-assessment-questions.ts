@@ -4,7 +4,9 @@ export type StudyAssessmentQuestionId =
   | 'p3'
   | 'p4'
   | 'p5'
-  | 'p6'
+  | 'c2'
+  | 'c3'
+  | 'c4'
   | 's1';
 
 export interface StudyAssessmentOption {
@@ -12,17 +14,44 @@ export interface StudyAssessmentOption {
   label: string;
 }
 
+export interface StudyAssessmentStatement {
+  id: string;
+  text: string;
+}
+
 export interface StudyAssessmentQuestion {
   id: StudyAssessmentQuestionId;
   prompt: string;
-  type: 'text' | 'single-choice' | 'likert';
+  type: 'text' | 'single-choice' | 'statements' | 'likert';
   options?: readonly StudyAssessmentOption[];
+  /** Only for type 'statements': each statement is answered True or False. */
+  statements?: readonly StudyAssessmentStatement[];
   endpointLabels?: {
     minimum: string;
     maximum: string;
   };
 }
 
+export const CANNOT_TELL_FROM_CHART = 'Cannot tell from this chart';
+
+export const STUDY_STATEMENT_OPTIONS: readonly StudyAssessmentOption[] = [
+  {value: 'true', label: 'True'},
+  {value: 'false', label: 'False'}
+];
+
+/**
+ * Visible labels: the C items keep their stored ids (c2-c4; the former c1 was removed with the
+ * questions about estimated values) but are numbered C1-C3 for participants and researchers.
+ */
+const VISIBLE_LABELS: Partial<Record<StudyAssessmentQuestionId, string>> = {c2: 'C1', c3: 'C2', c4: 'C3'};
+
+export function studyQuestionLabel(id: string): string {
+  const [base, ...rest] = id.split('.');
+  const label = VISIBLE_LABELS[base as StudyAssessmentQuestionId] ?? base.toUpperCase();
+  return rest.length ? `${label}.${rest.join('.')}` : label;
+}
+
+/** Display order: P1, P2, P3 (first case of a block only), P4, P5, then C1-C3 (ids c2-c4); S1 is rendered separately. */
 export const STUDY_ASSESSMENT_QUESTIONS: readonly StudyAssessmentQuestion[] = [
   { id: 'p1', prompt: 'Which factor moved this prediction upward the most?', type: 'single-choice' },
   { id: 'p2', prompt: 'Which factor moved this prediction downward the most?', type: 'single-choice' },
@@ -34,7 +63,7 @@ export const STUDY_ASSESSMENT_QUESTIONS: readonly StudyAssessmentQuestion[] = [
       { value: 'patient_previous_risk', label: "The patient's previous risk" },
       { value: 'reference_model_output', label: 'A model reference value' },
       { value: 'population_prevalence', label: 'Population prevalence' },
-      { value: 'cannot_tell', label: 'Cannot tell from this chart' }
+      { value: 'cannot_tell', label: CANNOT_TELL_FROM_CHART }
     ]
   },
   {
@@ -45,7 +74,7 @@ export const STUDY_ASSESSMENT_QUESTIONS: readonly StudyAssessmentQuestion[] = [
       { value: 'above', label: 'Above' },
       { value: 'below', label: 'Below' },
       { value: 'about_same', label: 'About the same' },
-      { value: 'cannot_tell', label: 'Cannot tell from this chart' }
+      { value: 'cannot_tell', label: CANNOT_TELL_FROM_CHART }
     ]
   },
   {
@@ -59,14 +88,29 @@ export const STUDY_ASSESSMENT_QUESTIONS: readonly StudyAssessmentQuestion[] = [
     ]
   },
   {
-    id: 'p6',
-    prompt: '',
+    id: 'c2',
+    prompt: 'Without the contributions of its two largest factors, would this prediction still be on the same side of the baseline?',
     type: 'single-choice',
     options: [
-      { value: 'measured', label: 'Measured' },
-      { value: 'estimated', label: 'Estimated' },
-      { value: 'cannot_tell', label: 'Cannot tell from this chart' }
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' },
+      { value: 'cannot_tell', label: CANNOT_TELL_FROM_CHART }
     ]
+  },
+  {
+    id: 'c3',
+    prompt: 'Do the two largest upward factors together outweigh all the downward factors combined?',
+    type: 'single-choice',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' },
+      { value: 'cannot_tell', label: CANNOT_TELL_FROM_CHART }
+    ]
+  },
+  {
+    id: 'c4',
+    prompt: 'Are the following statements about this explanation true or false?',
+    type: 'statements'
   }
 ];
 

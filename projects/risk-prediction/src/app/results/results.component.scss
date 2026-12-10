@@ -30,3 +30,14 @@ c-chart { max-width: 50vw; }
   color: var(--bs-primary-text-emphasis);
   font-size: smaller;
 }
+
+// the waterfall's height follows its rows (waterfallHeight); the chart fills it
+.waterfall-chart {
+  position: relative;
+  width: 100%;
+
+  c-chart {
+    display: block;
+    height: 100%;
+  }
+}

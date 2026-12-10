@@ -22,6 +22,7 @@ interface ParticipantStateDto {
     current_stage: StudyParticipantProgress['currentStage'];
     assigned_case_order: {A: string[]; B: string[]};
     assignment_group?: StudyParticipantProgress['assignmentGroup'];
+    block_order?: 'AB' | 'BA' | null;
     current_case_id: string | null;
     completed_case_ids: string[];
     post_a_completed: boolean;
@@ -90,6 +91,9 @@ export class HttpStudyProgressPersistence {
   get participantId(): string {
     const participantId = this.auth.participantId;
     if (!participantId) {
+      // The token expired between requests: send the participant to login instead of
+      // failing the action silently (answers are saved as drafts and resume after login).
+      this.auth.expireSession();
       throw new Error('An authenticated Study participant is required.');
     }
     return participantId;
@@ -214,6 +218,7 @@ export class HttpStudyProgressPersistence {
     return {
       participantId: value.participant_id,
       assignmentGroup: value.assignment_group,
+      ...(value.block_order ? {blockOrder: value.block_order} : {}),
       currentStage: value.current_stage,
       assignedCaseOrder: value.assigned_case_order,
       currentCaseId: value.current_case_id,

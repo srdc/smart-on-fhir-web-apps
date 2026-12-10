@@ -2,7 +2,7 @@ import {CommonModule} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {switchMap} from 'rxjs/operators';
 import {StudyProgressService} from '../services/study-progress.service';
 import {StudyAuthService} from './study-auth.service';
@@ -21,14 +21,17 @@ export class StudyLoginComponent implements OnInit {
   });
   submitting = false;
   error: string | null = null;
+  sessionExpired = false;
 
   constructor(
     private auth: StudyAuthService,
     private progress: StudyProgressService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this.sessionExpired = this.route.snapshot.queryParamMap.get('reason') === 'expired';
     if (this.auth.isAuthenticated) {
       this.progress.resolveAuthenticatedEntryDestination().subscribe({
         next: destination => void this.router.navigate(destination, {replaceUrl: true}),
@@ -44,6 +47,7 @@ export class StudyLoginComponent implements OnInit {
     }
     this.submitting = true;
     this.error = null;
+    this.sessionExpired = false;
     const {participantId, pin} = this.form.getRawValue();
     this.auth.login(participantId!, pin!).pipe(
       switchMap(() => this.progress.resolveAuthenticatedEntryDestination())

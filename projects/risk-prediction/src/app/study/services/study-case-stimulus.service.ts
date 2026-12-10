@@ -15,7 +15,8 @@ export class FrozenStudyCaseIntegrityError extends Error {}
 /** Immutable catalog boundary. A future backend catalog can replace this service unchanged by callers. */
 @Injectable({providedIn: 'root'})
 export class StudyCaseStimulusService {
-  private readonly catalogUrl = 'assets/study/study_cases.json';
+  // The query string makes browsers skip copies cached before the server sent no-cache for JSON (v6 catalog)
+  private readonly catalogUrl = 'assets/study/study_cases.json?cache=2';
   private readonly catalog$ = this.http.get<FrozenStudyCaseCatalog>(this.catalogUrl).pipe(
     switchMap(catalog => {
       this.validateCatalog(catalog);
@@ -128,6 +129,7 @@ export class StudyCaseStimulusService {
         || !value.questionnaireAnswers || typeof value.questionnaireAnswers !== 'object'
         || Array.isArray(value.questionnaireAnswers)
         || !value.targetDisease || !value.prediction?.results?.length
+        || !this.validDisplayDiseases(value)
         || !this.validAssessmentConfig(value)
         || !value.prediction?.resolved_stratum
         || !value.predictionSnapshot || !Array.isArray(value.predictionSnapshot.expectedDiseases)
@@ -216,50 +218,91 @@ export class StudyCaseStimulusService {
     const contributors = [...waterfall.top_positive_contributors, ...waterfall.top_negative_contributors];
     const featureName = (item: any): string => item.feature_name;
     const contributorNames = new Set(contributors.map(featureName));
-    const featureConfigs = [config.p1, config.p2, config.p5, config.p6];
-    if (featureConfigs.some(item => !item?.feature || !contributorNames.has(item.feature))) return false;
-    if (config.p1.correctAnswer !== config.p1.feature || config.p2.correctAnswer !== config.p2.feature
-      || config.p5.correctAnswer !== 'no'
-      || !config.p1.options?.includes(config.p1.correctAnswer)
-      || !config.p2.options?.includes(config.p2.correctAnswer)
-      || !config.p1.options?.includes('Cannot tell from this chart')
-      || !config.p2.options?.includes('Cannot tell from this chart')
-      || config.p3.correctAnswer !== 'reference_model_output'
-      || !['above', 'below', 'about_same'].includes(config.p4.correctAnswer)
-      || !['measured', 'estimated'].includes(config.p6.correctAnswer)) return false;
-
-    for (const question of [config.p1, config.p2]) {
-      if (new Set(question.options ?? []).size !== question.options?.length
-        || question.excludedFeatures?.some(feature => question.options?.includes(feature))
-        || (question.optionLabels && question.options?.some(option => option !== 'Cannot tell from this chart'
-          && typeof question.optionLabels?.[option] !== 'string'))) return false;
-    }
-
-    const positiveNames = waterfall.top_positive_contributors.map(featureName);
-    const negativeNames = waterfall.top_negative_contributors.map(featureName);
-    const expectedP5 = positiveNames.find((name: string, index: number) => index > 0 && name !== config.p1.feature)
-      || positiveNames.find((name: string) => name !== config.p1.feature);
-    const expectedP6 = contributors.find(item => typeof item.is_imputed === 'boolean'
-      && !new Set([config.p1.feature, config.p2.feature, config.p5.feature]).has(featureName(item)))
-      || contributors.find(item => typeof item.is_imputed === 'boolean');
     const expectedP4 = waterfall.final_prediction > waterfall.baseline_value
       ? 'above' : waterfall.final_prediction < waterfall.baseline_value ? 'below' : 'about_same';
-    const rank = (item: FrozenStudyCase['assessmentConfig']['p1']): number => item.answerRank ?? 1;
-    const expectedPositive = positiveNames[rank(config.p1) - 1];
-    const expectedNegative = negativeNames[rank(config.p2) - 1];
-    if (config.p1.feature !== expectedPositive || config.p2.feature !== expectedNegative
-      || config.p5.feature !== expectedP5 || config.p4.correctAnswer !== expectedP4
-      || !expectedP6 || config.p6.feature !== featureName(expectedP6)) return false;
-    if (rank(config.p1) < 1 || rank(config.p1) > positiveNames.length
-      || rank(config.p2) < 1 || rank(config.p2) > negativeNames.length) return false;
-    const expectedP1Excluded = positiveNames.slice(0, rank(config.p1) - 1);
-    const expectedP2Excluded = negativeNames.slice(0, rank(config.p2) - 1);
-    if (JSON.stringify(config.p1.excludedFeatures ?? []) !== JSON.stringify(expectedP1Excluded)
-      || JSON.stringify(config.p2.excludedFeatures ?? []) !== JSON.stringify(expectedP2Excluded)) return false;
+    // P1 and P2 mirror each other: a case asks P1 (upward) above the baseline, P2 (downward) below.
+    const rankItem = expectedP4 === 'above' ? config.p1 : config.p2;
+    if (!rankItem || (expectedP4 === 'above' ? config.p2 : config.p1)) return false;
+    if (!config.p5?.feature || !contributorNames.has(config.p5.feature)
+      || !rankItem.feature || !contributorNames.has(rankItem.feature)) return false;
+    if (rankItem.correctAnswer !== rankItem.feature || config.p5.correctAnswer !== 'no'
+      || !rankItem.options?.includes(rankItem.correctAnswer)
+      || !rankItem.options?.includes('Cannot tell from this chart')
+      || config.p3.correctAnswer !== 'reference_model_output'
+      || config.p4.correctAnswer !== expectedP4) return false;
+    if (new Set(rankItem.options).size !== rankItem.options.length
+      || rankItem.excludedFeatures?.some(feature => rankItem.options?.includes(feature))
+      || (rankItem.optionLabels && rankItem.options.some(option => option !== 'Cannot tell from this chart'
+        && typeof rankItem.optionLabels?.[option] !== 'string'))) return false;
 
-    const p6 = contributors.find(item => featureName(item) === config.p6.feature);
-    return typeof p6?.is_imputed === 'boolean'
-      && config.p6.correctAnswer === (p6.is_imputed ? 'estimated' : 'measured');
+    const rank = rankItem.answerRank ?? 1;
+    const rankedNames = (expectedP4 === 'above'
+      ? waterfall.top_positive_contributors : waterfall.top_negative_contributors).map(featureName);
+    if (rank < 1 || rank > rankedNames.length || rankItem.feature !== rankedNames[rank - 1]
+      || JSON.stringify(rankItem.excludedFeatures ?? []) !== JSON.stringify(rankedNames.slice(0, rank - 1))) return false;
+
+    // P5 (does this factor cause the increased risk?): the first measured upward factor ranked
+    // below the second (the P1 rank); failing that, any measured upward factor but the second.
+    const p1Rank = config.p1?.answerRank ?? 2;
+    const positiveNames = waterfall.top_positive_contributors.map(featureName);
+    const measuredUpward = (accept: (index: number) => boolean) => waterfall.top_positive_contributors
+      .find((item, index) => accept(index) && item.is_imputed !== true)?.feature_name;
+    const expectedP5 = measuredUpward(index => index >= p1Rank)
+      ?? measuredUpward(index => index !== p1Rank - 1)
+      ?? positiveNames[0];
+    if (config.p5.feature !== expectedP5) return false;
+
+    return this.validExplainabilityItems(value.assessmentConfig, waterfall);
+  }
+
+  /**
+   * The chart-reasoning items (ids c2-c4, shown as C1-C3): structure, plus the answer keys that
+   * follow unambiguously from the target waterfall.
+   */
+  private validExplainabilityItems(config: FrozenStudyCase['assessmentConfig'], waterfall: WaterfallData): boolean {
+    const {c2, c3, c4} = config;
+    if (!c2 || !c3 || !c4) return false;
+    const nonEmpty = (text: unknown): boolean => typeof text === 'string' && text.trim().length > 0;
+    if (![c2.prompt, c3.prompt, c4.prompt].every(nonEmpty)) return false;
+
+    const positives = waterfall.top_positive_contributors;
+    const contribution = (item: WaterfallData['top_positive_contributors'][number]): number =>
+      item.display_contribution ?? item.shap_value;
+
+    // c2: without the two largest factors in the direction of the prediction, is it still on the same side of the baseline?
+    const finalPct = waterfall.final_prediction * 100;
+    const baselinePct = waterfall.baseline_value * 100;
+    const above = finalPct > baselinePct;
+    const leading = (above ? positives : waterfall.top_negative_contributors).slice(0, 2);
+    const withoutLeading = finalPct - leading.reduce((sum, item) => sum + contribution(item), 0);
+    if (JSON.stringify(c2.leadingFeatures) !== JSON.stringify(leading.map(item => item.feature_name))
+      || c2.correctAnswer !== ((withoutLeading > baselinePct) === above ? 'yes' : 'no')) return false;
+
+    // c3: the two largest upward contributions against all downward contributions, in display points.
+    const topTwoUp = positives.slice(0, 2).reduce((sum, item) => sum + contribution(item), 0);
+    const allDown = -waterfall.top_negative_contributors.reduce((sum, item) => sum + contribution(item), 0);
+    if (c3.correctAnswer !== (topTwoUp > allDown ? 'yes' : 'no')) return false;
+
+    // c4: exactly three statements, one conceptual (protective or bar_meaning) and two about the chart's data.
+    const statements = c4.statements;
+    if (!Array.isArray(statements) || statements.length !== 3) return false;
+    const ids = statements.map(statement => statement?.id);
+    const conceptual = ['protective', 'bar_meaning'];
+    const data = ['top_factors', 'other_features', 'feature_direction', 'risk_ratio'];
+    if (new Set(ids).size !== 3
+      || ids.filter(id => conceptual.includes(id)).length !== 1
+      || ids.filter(id => data.includes(id)).length !== 2) return false;
+    return statements.every(statement => nonEmpty(statement.text)
+      && (statement.correctAnswer === 'true' || statement.correctAnswer === 'false'));
+  }
+
+  /** The diseases shown on the results page: the target first, each with a prediction. */
+  private validDisplayDiseases(value: FrozenStudyCase): boolean {
+    const shown = value.displayDiseases;
+    const predicted = new Set((value.prediction?.results ?? []).map(result => result.disease));
+    return Array.isArray(shown) && shown.length > 0 && shown[0] === value.targetDisease
+      && new Set(shown).size === shown.length
+      && shown.every(disease => typeof disease === 'string' && predicted.has(disease));
   }
 
   private validPatientSummary(value: FrozenStudyCase['patientSummary']): boolean {

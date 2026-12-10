@@ -1,6 +1,70 @@
+.study-assessment-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.study-assessment-case {
+  min-width: 0;
+}
+
 .study-assessment {
   max-width: 60rem;
+  width: 100%;
   margin: 0 auto;
+  min-width: 0;
+}
+
+/* Open-book assessment: case on the left, questions on the right, each scrolling on its own. */
+@media (min-width: 1200px) {
+  .study-assessment-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(24rem, 2fr);
+    align-items: start;
+  }
+
+  .study-assessment-case,
+  .study-assessment {
+    position: sticky;
+    top: 0;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+
+  .study-assessment {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+.statement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.statement-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #eaecf0;
+
+  &:first-child {
+    border-top: none;
+  }
+}
+
+.statement-text {
+  flex: 1 1 20rem;
+}
+
+.statement-options {
+  display: flex;
+  gap: 1rem;
 }
 
 .study-completion-transition {
@@ -68,6 +132,10 @@
   &:checked {
     background-color: #e86f19;
     border-color: #e86f19;
+  }
+
+  &.form-check-input-checkbox {
+    border-radius: 4px;
   }
 
   &:focus-visible {

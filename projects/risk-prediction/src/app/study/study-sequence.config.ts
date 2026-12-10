@@ -9,17 +9,13 @@ export interface StudyCaseDefinition {
 export const STUDY_CASE_DEFINITIONS: readonly StudyCaseDefinition[] = [
   {caseId: 'A1', block: 'A', matchedPairId: 'pair_1'},
   {caseId: 'A2', block: 'A', matchedPairId: 'pair_2'},
-  {caseId: 'A3', block: 'A', matchedPairId: 'pair_3'},
-  {caseId: 'A4', block: 'A', matchedPairId: 'pair_4'},
   {caseId: 'B1', block: 'B', matchedPairId: 'pair_1'},
-  {caseId: 'B2', block: 'B', matchedPairId: 'pair_2'},
-  {caseId: 'B3', block: 'B', matchedPairId: 'pair_3'},
-  {caseId: 'B4', block: 'B', matchedPairId: 'pair_4'}
+  {caseId: 'B2', block: 'B', matchedPairId: 'pair_2'}
 ];
 
 export const DEFAULT_ASSIGNED_CASE_ORDER: Readonly<StudyAssignedCaseOrder> = {
-  A: ['A1', 'A2', 'A3', 'A4'],
-  B: ['B1', 'B2', 'B3', 'B4']
+  A: ['A1', 'A2'],
+  B: ['B1', 'B2']
 };
 
 export function getStudyCaseDefinition(caseId: string): StudyCaseDefinition | undefined {

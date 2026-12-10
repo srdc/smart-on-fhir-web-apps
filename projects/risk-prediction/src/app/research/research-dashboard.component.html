@@ -9,10 +9,10 @@
   <div *ngIf="!loading && !error && !participants.length" class="alert alert-info">No Study participants found.</div>
   <div *ngIf="!loading && participants.length" class="table-responsive">
     <table class="table table-hover align-middle">
-      <thead><tr><th>Participant ID</th><th>Patient-set assignment</th><th>Stage</th><th>Current case</th><th>Completed cases</th><th>Charts only questionnaire</th><th>Charts + LLM questionnaire</th><th>Direct comparison</th><th>Interview</th><th>Status</th></tr></thead>
+      <thead><tr><th>Participant ID</th><th>Condition order</th><th>Patient-set assignment</th><th>Stage</th><th>Current case</th><th>Completed cases</th><th>Charts only questionnaire</th><th>Charts + LLM questionnaire</th><th>Direct comparison</th><th>Interview</th><th>Status</th></tr></thead>
       <tbody>
         <tr *ngFor="let participant of participants" [routerLink]="['/research/participants', participant.participantId]" style="cursor:pointer">
-          <td>{{ participant.participantId }}</td><td>{{ participant.assignmentGroup }}</td><td>{{ stageLabel(participant) }}</td><td>{{ participant.currentCaseId || '—' }}</td>
+          <td>{{ participant.participantId }}</td><td>{{ blockOrderLabel(participant.blockOrder) }}</td><td>{{ participant.assignmentGroup }}</td><td>{{ stageLabel(participant) }}</td><td>{{ participant.currentCaseId || '—' }}</td>
           <td>{{ participant.totalCompletedCases }}</td><td>{{ participant.postACompleted ? 'Complete' : 'Pending' }}</td>
           <td>{{ participant.postBCompleted ? 'Complete' : 'Pending' }}</td><td>{{ participant.comparisonCompleted ? 'Complete' : 'Pending' }}</td><td>{{ participant.interviewCompleted ? 'Complete' : 'Pending' }}</td>
           <td>{{ participant.completedAt ? 'Complete' : 'In progress' }}</td>

@@ -5,7 +5,7 @@ import {FrozenStudyCase, FrozenStudyCaseCatalog} from '../models/frozen-study-ca
 import {StudyCaseStimulusService} from './study-case-stimulus.service';
 
 describe('StudyCaseStimulusService WP6 frozen catalog', () => {
-  const caseIds = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4'];
+  const caseIds = ['A1', 'A2', 'B1', 'B2'];
   let service: StudyCaseStimulusService;
 
   beforeEach(() => {
@@ -38,6 +38,11 @@ describe('StudyCaseStimulusService WP6 frozen catalog', () => {
       expect(studyCase.patientSummary.historyEvents).toEqual([]);
       expect(studyCase.patientSummary.vitalItems.length).toBeGreaterThan(0);
       expect(studyCase.patientSummary.labItems.length).toBeGreaterThan(0);
+      // Vignette history that no risk model uses.
+      expect(studyCase.patientSummary.conditionItems.length).toBeGreaterThan(0);
+      expect(studyCase.patientSummary.medicationItems.length).toBeGreaterThan(0);
+      expect(studyCase.patientSummary.conditionItems.map(item => item.primary))
+        .not.toContain(studyCase.targetDisease);
       expect(Object.keys(studyCase.questionnaireAnswers).length).toBeGreaterThan(0);
       expect(Number.isInteger(Number(studyCase.questionnaireAnswers['21003']))).toBeTrue();
     });
@@ -51,23 +56,28 @@ describe('StudyCaseStimulusService WP6 frozen catalog', () => {
       const waterfall = result.plots['waterfall'].waterfall_data;
       const positive = waterfall.top_positive_contributors.map(item => item.feature_name);
       const negative = waterfall.top_negative_contributors.map(item => item.feature_name);
-      const all = [...waterfall.top_positive_contributors, ...waterfall.top_negative_contributors];
-      const name = (item: typeof all[number]) => item.feature_name;
       const config = studyCase.assessmentConfig;
-      const expectedP5 = positive.find((feature, index) => index > 0 && feature !== config.p1.feature)
-        || positive.find(feature => feature !== config.p1.feature);
-      const expectedP6 = all.find(item => !new Set([
-        config.p1.feature, config.p2.feature, expectedP5
-      ]).has(name(item)));
+      // The first measured upward factor ranked below the second (the P1 rank; fallback: any other measured one).
+      const p1Index = (config.p1?.answerRank ?? 2) - 1;
+      const expectedP5 = (waterfall.top_positive_contributors
+        .find((item, index) => index > p1Index && item.is_imputed !== true)
+        ?? waterfall.top_positive_contributors.find((item, index) => index !== p1Index && item.is_imputed !== true))
+        ?.feature_name;
       const rawScore = result.prediction.raw_score!;
       const rawMargin = Math.log(rawScore / (1 - rawScore));
       const rawShapSum = (result.local_shap_table as Array<{shap_value: number}>)
         .reduce((sum: number, item: {shap_value: number}) => sum + item.shap_value, 0);
 
-      expect(config.p1.feature).toBe(positive[(config.p1.answerRank ?? 1) - 1]);
-      expect(config.p2.feature).toBe(negative[(config.p2.answerRank ?? 1) - 1]);
+      // P1 (upward) above the baseline, P2 (downward) below; never both
+      if (waterfall.final_prediction > waterfall.baseline_value) {
+        expect(config.p1!.feature).toBe(positive[(config.p1!.answerRank ?? 1) - 1]);
+        expect(config.p2).toBeUndefined();
+      } else {
+        expect(config.p2!.feature).toBe(negative[(config.p2!.answerRank ?? 1) - 1]);
+        expect(config.p1).toBeUndefined();
+      }
       expect(config.p5.feature).toBe(expectedP5);
-      expect(config.p6.feature).toBe(name(expectedP6!));
+      expect((config as any).p6).toBeUndefined();
       expect(waterfall.raw_expected_value_log_odds! + rawShapSum)
         .toBeCloseTo(rawMargin, 10);
     });
@@ -75,16 +85,72 @@ describe('StudyCaseStimulusService WP6 frozen catalog', () => {
 
   it('embeds clinician-facing labels while retaining canonical assessment values', async () => {
     const a1 = (await firstValueFrom(service.getCase('A1'))).case;
-    const a3 = (await firstValueFrom(service.getCase('A3'))).case;
     const target = (studyCase: FrozenStudyCase) => studyCase.prediction.results
       .find(result => result.disease === studyCase.targetDisease)!;
     const a1Features = target(a1).plots['waterfall'].waterfall_data.top_positive_contributors;
-    const a3Features = target(a3).plots['waterfall'].waterfall_data.top_positive_contributors;
 
-    expect(a1Features.find(item => item.feature_name === 'Age 0.0')?.display_name).toBe('Age');
-    expect(a3Features.find(item => item.feature_name === 'Mood swings 0.0__Yes')?.display_name)
-      .toBe('Mood swings = Yes');
-    expect(a1.assessmentConfig.p1.correctAnswer).toBe('HbA1c 0.0');
-    expect(a1.assessmentConfig.p1.optionLabels?.['HbA1c 0.0']).toBe('HbA1c');
+    expect(a1Features.find(item => item.feature_name === 'Overall health rating_num')?.display_name)
+      .toBe('Overall health rating');
+    expect(a1.assessmentConfig.p1!.correctAnswer).toBe('BMI 0.0');
+    expect(a1.assessmentConfig.p1!.optionLabels?.['BMI 0.0']).toBe('BMI');
+  });
+
+  it('carries chart-reasoning answer keys (ids c2-c4) that follow from the target waterfall', async () => {
+    const stimuli = await Promise.all(caseIds.map(caseId => firstValueFrom(service.getCase(caseId))));
+
+    stimuli.forEach(({case: studyCase}) => {
+      const waterfall = studyCase.prediction.results
+        .find(item => item.disease === studyCase.targetDisease)!.plots['waterfall'].waterfall_data;
+      const {c2, c3, c4} = studyCase.assessmentConfig;
+      const above = waterfall.final_prediction > waterfall.baseline_value;
+      const leading = (above ? waterfall.top_positive_contributors : waterfall.top_negative_contributors).slice(0, 2);
+
+      expect((studyCase.assessmentConfig as any).c1).toBeUndefined();
+      expect(c2.leadingFeatures).toEqual(leading.map(item => item.feature_name));
+      expect(['yes', 'no']).toContain(c2.correctAnswer);
+      expect(['yes', 'no']).toContain(c3.correctAnswer);
+      expect(c4.statements.length).toBe(3);
+      expect(c4.statements.filter(statement => ['protective', 'bar_meaning'].includes(statement.id)).length).toBe(1);
+    });
+  });
+
+  it('shows one or two estimated values in each target chart, none among the three largest factors', async () => {
+    const stimuli = await Promise.all(caseIds.map(caseId => firstValueFrom(service.getCase(caseId))));
+
+    stimuli.forEach(({case: studyCase}) => {
+      const waterfall = studyCase.prediction.results
+        .find(item => item.disease === studyCase.targetDisease)!.plots['waterfall'].waterfall_data;
+      const ranked = [...waterfall.top_positive_contributors, ...waterfall.top_negative_contributors]
+        .sort((a, b) => Math.abs(b.display_contribution ?? 0) - Math.abs(a.display_contribution ?? 0));
+      const ranks = ranked.flatMap((item, index) => item.is_imputed ? [index + 1] : []);
+      expect(ranks.length).withContext(studyCase.caseId).toBeGreaterThanOrEqual(1);
+      expect(ranks.length).withContext(studyCase.caseId).toBeLessThanOrEqual(2);
+      expect(Math.min(...ranks)).withContext(studyCase.caseId).toBeGreaterThan(3);
+    });
+  });
+
+  it('shows one case above and one below the baseline in each patient set, with the target listed first', async () => {
+    const stimuli = await Promise.all(caseIds.map(caseId => firstValueFrom(service.getCase(caseId))));
+    const side = (studyCase: FrozenStudyCase) => {
+      const waterfall = studyCase.prediction.results
+        .find(item => item.disease === studyCase.targetDisease)!.plots['waterfall'].waterfall_data;
+      return waterfall.final_prediction > waterfall.baseline_value ? 'above' : 'below';
+    };
+    const byId = Object.fromEntries(stimuli.map(({case: studyCase}) => [studyCase.caseId, studyCase]));
+
+    expect([side(byId['A1']), side(byId['A2'])]).toEqual(['above', 'below']);
+    expect([side(byId['B1']), side(byId['B2'])]).toEqual(['above', 'below']);
+    stimuli.forEach(({case: studyCase}) => expect(studyCase.displayDiseases[0]).toBe(studyCase.targetDisease));
+  });
+
+  it('requires display diseases that start with the target disease and all have predictions', () => {
+    const studyCase = structuredClone(catalog.cases.A1) as any;
+    const valid = (value: any): boolean => (service as any).validDisplayDiseases(value);
+
+    expect(valid(studyCase)).toBeTrue();
+    expect(valid({...studyCase, displayDiseases: [...studyCase.displayDiseases].reverse()})).toBeFalse();
+    expect(valid({...studyCase, displayDiseases: [studyCase.targetDisease, 'Not a disease']})).toBeFalse();
+    expect(valid({...studyCase, displayDiseases: []})).toBeFalse();
+    expect(valid({...studyCase, displayDiseases: undefined})).toBeFalse();
   });
 });

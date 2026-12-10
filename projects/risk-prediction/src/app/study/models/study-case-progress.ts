@@ -21,14 +21,28 @@ export type StudyParticipantStage =
   | 'COMPARE'
   | 'COMPLETE';
 
+export type StudyC4StatementId = 'protective' | 'exact_change' | 'same_side' | 'top_factors';
+
+export interface StudyAssessmentItemTiming {
+  /** Milliseconds from the moment the assessment form became ready. */
+  firstAnsweredMs: number;
+  lastChangedMs: number;
+  changes: number;
+}
+
 export interface StudyAssessmentAnswers {
   p1?: unknown;
   p2?: unknown;
   p3?: unknown;
   p4?: unknown;
   p5?: unknown;
-  p6?: unknown;
+  /** Earlier protocol version only. */
+  c1?: unknown;
+  c2?: unknown;
+  c3?: unknown;
+  c4?: unknown;
   s1?: unknown;
+  itemTimings?: Record<string, StudyAssessmentItemTiming>;
 }
 
 export interface StudyCaseProgress {
@@ -115,6 +129,8 @@ export interface StudyInterviewAnswers {
 export interface StudyParticipantProgress {
   participantId?: string;
   assignmentGroup?: 'XY' | 'YX' | 'legacy';
+  /** Order of the experimental conditions: AB = charts only first, BA = charts + LLM first. */
+  blockOrder?: 'AB' | 'BA';
   currentStage: StudyParticipantStage;
   assignedCaseOrder: StudyAssignedCaseOrder;
   currentCaseId: string | null;

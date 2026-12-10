@@ -1,4 +1,4 @@
-import { ResultsComponent } from './results.component';
+import { ResultsComponent, waterfallChartHeight, wrapAxisLabel } from './results.component';
 import catalog from '../../assets/study/study_cases.json';
 
 describe('ResultsComponent', () => {
@@ -13,16 +13,40 @@ describe('ResultsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows the shared static explanation in both study conditions only', () => {
+  function studyComponent(caseId: keyof typeof catalog.cases, condition: 'A' | 'B' = 'A'): ResultsComponent {
     const component = createComponent();
+    component.frozenStudyCase = catalog.cases[caseId] as any;
+    component.studyConditionOverride = condition;
+    component.ngOnInit();
+    return component;
+  }
 
-    expect(component.showStudyStaticExplanation).toBeFalse();
+  it("shows only the case's display diseases, the target first", () => {
+    Object.entries(catalog.cases).forEach(([caseId, frozenCase]) => {
+      const component = studyComponent(caseId as keyof typeof catalog.cases);
+      const shown = component.diseases.map(disease => disease.disease);
 
-    component.studyConditionOverride = 'A';
-    expect(component.showStudyStaticExplanation).toBeTrue();
+      expect(shown[0]).withContext(caseId).toBe(frozenCase.targetDisease);
+      expect([...shown].sort()).withContext(caseId).toEqual([...frozenCase.displayDiseases].sort());
+      expect(component.chartData?.labels).withContext(caseId).toEqual(shown);
+      expect(shown.slice(1).map(name => component.diseases.find(d => d.disease === name)!.riskScore))
+        .withContext(`${caseId} others by risk`)
+        .toEqual(shown.slice(1).map(name => component.diseases.find(d => d.disease === name)!.riskScore).sort((a, b) => b - a));
+    });
+  });
 
-    component.studyConditionOverride = 'B';
-    expect(component.showStudyStaticExplanation).toBeTrue();
+  it('lists only measured values in the study panel and marks estimated values * in the chart', () => {
+    const component = studyComponent('A1');
+    const target = component.diseases[0];
+    const estimated = target.shapFeatures.filter(feature => feature.is_imputed === true).map(feature => feature.name);
+    const labels = component.waterfallChartData[target.disease].labels as string[];
+
+    expect(estimated.length).toBeGreaterThan(0);
+    expect(component.hasEstimatedFeatures(target)).toBeTrue();
+    expect(component.measuredFeatures(target).every(feature => feature.is_imputed !== true)).toBeTrue();
+    expect(component.measuredFeatures(target).length).toBe(target.shapFeatures.length - estimated.length);
+    estimated.forEach(name => expect(labels).toContain(`${name} *`));
+    expect(labels.filter(label => label.endsWith(' *')).length).toBe(estimated.length);
   });
 
   it('enables chatbots for normal Risk Prediction and Study Block B, but not Block A', () => {
@@ -37,16 +61,17 @@ describe('ResultsComponent', () => {
     expect(component.chatbotsEnabled).toBeTrue();
   });
 
-  it('feeds every frozen WP6 prediction to the radar chart and disease cards', () => {
+  it('feeds the shown frozen WP6 predictions to the radar chart and disease cards', () => {
     const component = createComponent();
     component.frozenStudyCase = catalog.cases.A1 as any;
 
     component.ngOnInit();
 
-    expect(component.diseases.length).toBe(catalog.cases.A1.prediction.results.length);
+    expect(component.diseases.length).toBe(catalog.cases.A1.displayDiseases.length);
     expect(component.chartData?.labels).toEqual(component.diseases.map(disease => disease.disease));
-    expect(component.waterfallChartData['Stroke Cerebrovascular']).toBeTruthy();
-    expect(component.diseases.some(disease => disease.disease === catalog.cases.A1.targetDisease)).toBeTrue();
+    expect(component.waterfallChartData['Hypertension']).toBeTruthy();
+    expect(component.waterfallChartData['Stroke Cerebrovascular']).toBeUndefined();
+    expect(component.diseases[0].disease).toBe(catalog.cases.A1.targetDisease);
   });
 
   it('formats clinical values for display without changing the source value', () => {
@@ -56,7 +81,7 @@ describe('ResultsComponent', () => {
       .plots['waterfall'].waterfall_data.top_positive_contributors[0];
     const raw = feature.feature_value;
 
-    expect(component.formatWaterfallFeatureValue({...feature, name: feature.display_name, value: feature.shap_value})).toBe('70');
+    expect(component.formatWaterfallFeatureValue({...feature, name: feature.display_name, value: feature.shap_value})).toBe('51.6');
     expect(feature.feature_value).toBe(raw);
     expect(component.formatPercent(0.0671914959708525)).toBe('6.72%');
   });
@@ -97,17 +122,32 @@ describe('ResultsComponent', () => {
     component.frozenStudyCase = catalog.cases.A1 as any;
     component.ngOnInit();
 
-    const chart = component.waterfallChartData['Stroke Cerebrovascular'];
+    const chart = component.waterfallChartData['Osteoarthritis'];
     const dataset = chart.datasets[0] as any;
-    const ageIndex = (chart.labels as string[]).indexOf('Age');
+    const index = (chart.labels as string[]).indexOf('Body fat-free mass');
     const tooltip = (component.waterfallChartOptions as any).plugins.tooltip.callbacks;
-    const lines = tooltip.label({dataset, dataIndex: ageIndex});
+    const lines = tooltip.label({dataset, dataIndex: index});
 
-    expect(dataset.baselineValue).toBeCloseTo(0.03934450781557908, 12);
-    expect(dataset.contributions[ageIndex]).toBeCloseTo(0.01837282443136279, 12);
-    expect(dataset.data[dataset.data.length - 1][1]).toBeCloseTo(0.06719830215317683, 12);
-    expect(lines).toEqual(['Risk contribution: +1.837 percentage points']);
+    expect(dataset.baselineValue).toBeCloseTo(0.14523189666510578, 12);
+    expect(dataset.contributions[index]).toBeCloseTo(0.03184110655037309, 12);
+    expect(dataset.data[dataset.data.length - 1][1]).toBeCloseTo(0.1988436104263147, 12);
+    expect(lines).toEqual(['Risk contribution: +3.184 percentage points']);
     expect(lines.join(' ')).not.toContain('Feature value:');
     expect(lines.join(' ')).not.toContain('SHAP value:');
+  });
+
+  it('wraps long axis labels at word boundaries', () => {
+    expect(wrapAxisLabel('Diastolic blood pressure (average of automated and manual)'))
+      .toEqual(['Diastolic blood pressure', '(average of automated and', 'manual)']);
+    expect(wrapAxisLabel('Age')).toEqual(['Age']);
+    expect(wrapAxisLabel('Supercalifragilisticexpialidocious-long-name x'))
+      .toEqual(['Supercalifragilisticexpialidocious-long-name', 'x']);
+  });
+
+  it('makes waterfall rows tall enough for their wrapped labels', () => {
+    const short = waterfallChartHeight(['Age', 'BMI']);
+    const long = waterfallChartHeight(['Age', 'Diastolic blood pressure (average of automated and manual)']);
+    expect(short).toBe(30 + 30 + 130);
+    expect(long).toBe(30 + (3 * 15 + 12) + 130);
   });
 });

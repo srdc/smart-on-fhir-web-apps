@@ -40,7 +40,7 @@ describe('ChatbotComponent Study conversation resume', () => {
     }));
     const sanitizer = {sanitize: (_context: unknown, value: string) => value};
     const component = new ChatbotComponent(
-      {} as any, {} as any, cds, sanitizer as any, conversation
+      {} as any, {} as any, cds, sanitizer as any, conversation, {} as any
     );
     component.patientProfile = {resourceType: 'Patient', id: 'patient-1'};
     component.studyConversationCaseId = 'B1';

@@ -5,6 +5,7 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {ResearcherApiService, ResearchParticipantDetail, ResearchCase, ResearchPostBlock, ResearchAssessmentScore, ResearchInteraction, ResearchInteractionReview, ResearchInitialExplanation} from './researcher-api.service';
 import {ResearcherAuthService} from './researcher-auth.service';
 import {StudyCaseStimulusService} from '../study/services/study-case-stimulus.service';
+import {studyQuestionLabel} from '../study/assessment/study-assessment-questions';
 
 
 interface DiseaseInteractionGroup {
@@ -98,8 +99,10 @@ export class ResearchParticipantComponent implements OnInit {
           const config = stimulus.case.assessmentConfig;
     
           this.assessmentOptionLabels[caseItem.caseId] = {
-            p1: config.p1.optionLabels ?? {},
-            p2: config.p2.optionLabels ?? {}
+            p1: config.p1?.optionLabels ?? {},
+            p2: config.p2?.optionLabels ?? {},
+            c1: (config as unknown as {c1?: {optionLabels?: Record<string, string>}}).c1?.optionLabels ?? {},
+            c4: Object.fromEntries((config.c4?.statements ?? []).map(statement => [statement.id, statement.text]))
           };
         },
         error: error => {
@@ -243,6 +246,47 @@ export class ResearchParticipantComponent implements OnInit {
     return caseItem.assessmentScoring?.find(item => item.questionId === id);
   }
 
+  /**
+   * Current items (P1 or P2, whichever the case asked; C3 as one row per true/false statement),
+   * plus P6 and the former C1 for participants who answered an earlier protocol version.
+   */
+  assessmentIds(caseItem: ResearchCase): string[] {
+    const answered = (id: string) => !!this.score(caseItem, id) || caseItem.assessmentAnswers?.[id] !== undefined;
+    const statements = this.statementIds(caseItem);
+    const ids = [
+      ...['p1', 'p2'].filter(answered), 'p3', 'p4', 'p5', 'c2', 'c3',
+      ...(statements.length ? statements : ['c4'])
+    ];
+    const legacy = ['c1', 'p6'].filter(answered);
+    return [...ids, ...legacy];
+  }
+
+  /** Visible label: ids c2-c4 are shown as C1-C3 (C3 statements as C3.1, C3.2, ...); the former C1 is marked as such. */
+  assessmentIdLabel(caseItem: ResearchCase, id: string): string {
+    if (id.startsWith('c4.')) return `C3.${this.statementIds(caseItem).indexOf(id) + 1}`;
+    return id === 'c1' ? 'Former C1' : studyQuestionLabel(id);
+  }
+
+  assessmentTitle(caseItem: ResearchCase, id: string): string {
+    if (id.startsWith('c4.')) {
+      const text = this.assessmentOptionLabels[caseItem.caseId]?.['c4']?.[id.slice(3)]
+        ?? this.score(caseItem, id)?.reason;
+      return `True/false statement${text ? `: ${text}` : ''}`;
+    }
+    return this.assessmentLabels[id] ?? id;
+  }
+
+  /** The scored C3 statements of a case (question ids c4.<statement id>), in the order shown. */
+  private statementIds(caseItem: ResearchCase): string[] {
+    return (caseItem.assessmentScoring ?? [])
+      .map(item => item.questionId)
+      .filter(questionId => questionId.startsWith('c4.'));
+  }
+
+  blockOrderLabel(order: string | undefined): string {
+    return order === 'BA' ? 'Charts + LLM first' : order === 'AB' ? 'Charts only first' : '—';
+  }
+
   isNotApplicable(caseItem: ResearchCase, id: string): boolean {
     return id === 'p3' && caseItem.p3Applicable === false;
   }
@@ -252,6 +296,22 @@ export class ResearchParticipantComponent implements OnInit {
   }
 
   assessmentAnswerLabel(caseId: string, id: string, value: unknown): string {
+    if (id === 'c1' && Array.isArray(value)) {
+      if (!value.length) return '—';
+      const labels = this.assessmentOptionLabels[caseId]?.['c1'] ?? {};
+      return value.map(option => labels[String(option)] ?? (option === '__none__' ? 'None' : String(option))).join('; ');
+    }
+    if (id === 'c4' && value && typeof value === 'object' && !Array.isArray(value)) {
+      const statements = this.assessmentOptionLabels[caseId]?.['c4'] ?? {};
+      const entries = Object.entries(value as Record<string, unknown>);
+      if (!entries.length) return '—';
+      return entries
+        .map(([statementId, answer]) => `${statements[statementId] ?? statementId}: ${answer === 'true' ? 'True' : answer === 'false' ? 'False' : this.scoreAnswer(answer)}`)
+        .join(' | ');
+    }
+    if (id.startsWith('c4.')) {
+      return value === 'true' ? 'True' : value === 'false' ? 'False' : this.scoreAnswer(value);
+    }
     if ((id === 'p1' || id === 'p2') && value != null) {
       const displayName = this.assessmentOptionLabels[caseId]?.[id]?.[String(value)];
   
@@ -263,7 +323,10 @@ export class ResearchParticipantComponent implements OnInit {
     const labels: Record<string, Record<string, string>> = {
       p3: {reference_model_output: 'A model reference value', patient_previous_risk: "The patient's previous risk", population_prevalence: 'Population prevalence', cannot_tell: 'Cannot tell from this chart'},
       p4: {above: 'Above', below: 'Below', about_same: 'About the same', cannot_tell: 'Cannot tell from this chart'},
-      p5: {yes: 'Yes', no: 'No', cannot_tell: 'Cannot tell'}
+      p5: {yes: 'Yes', no: 'No', cannot_tell: 'Cannot tell'},
+      c2: {yes: 'Yes', no: 'No', cannot_tell: 'Cannot tell from this chart'},
+      c3: {yes: 'Yes', no: 'No', cannot_tell: 'Cannot tell from this chart'},
+      p6: {measured: 'Measured', estimated: 'Estimated', cannot_tell: 'Cannot tell from this chart'}
     };
   
     return labels[id]?.[String(value)] ?? this.scoreAnswer(value);
@@ -279,7 +342,11 @@ export class ResearchParticipantComponent implements OnInit {
     p3: 'Meaning of the baseline',
     p4: 'Predicted risk compared with baseline',
     p5: 'Whether the named feature causes increased risk',
-    p6: 'Whether the named feature was measured or estimated'
+    c1: 'Upward factors that were estimated (earlier protocol version)',
+    c2: 'Same side of the baseline without the two largest factors',
+    c3: 'Two largest upward factors vs all downward factors',
+    c4: 'True/false statements about the explanation',
+    p6: 'Whether the named feature was measured or estimated (earlier protocol version)'
   };
 
   readonly nasaLabels: Record<string, string> = {

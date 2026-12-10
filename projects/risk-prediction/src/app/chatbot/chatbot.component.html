@@ -9,7 +9,9 @@
       </div>
     } @else {
       <p>{{ formatDisplayText(plotOverview) }}</p>
-      <p>{{ formatDisplayText(plotSummary) }}</p>
+      @if (plotSummary) {
+        <p>{{ formatDisplayText(plotSummary) }}</p>
+      }
       <ng-container *ngIf="increasingFactors?.length">
         <p>Top increasing factors are:</p>
         <ul>
@@ -55,7 +57,11 @@
 
       <p>
         <button class="btn btn-secondary text-light" (click)="summary = false">
-          Have more questions? Ask the AI Chatbot Health Assistant <i class="bi bi-stars"></i>
+          @if (studyMode) {
+            Shall I explain this chart in more detail? Ask the AI assistant <i class="bi bi-stars"></i>
+          } @else {
+            Have more questions? Ask the AI Chatbot Health Assistant <i class="bi bi-stars"></i>
+          }
         </button>
       </p>
     }

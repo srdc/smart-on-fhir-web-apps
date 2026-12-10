@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, Input, OnDestroy, OnInit, QueryList, ViewChildren} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import { Router } from '@angular/router';
-import {Chart, ChartData, ChartOptions, LegendItem} from "chart.js";
+import {Chart, ChartData, ChartOptions, LegendItem, Scale} from "chart.js";
 import {CdsHooksService} from "cds-hooks";
 import {SmartOnFhirService} from "ng-smart-on-fhir";
 import {MenuService} from "../menu.service";
@@ -132,6 +132,32 @@ interface SummaryItem {
 
 type StudyCondition = 'A' | 'B';
 
+/** Splits an axis label into lines of at most maxChars at word boundaries (a longer word gets its own line) */
+export function wrapAxisLabel(label: string, maxChars = 28): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of label.split(/\s+/).filter(Boolean)) {
+    if (line && (line + ' ' + word).length > maxChars) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? line + ' ' + word : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [label];
+}
+
+/**
+ * Height of a waterfall chart: each row is tall enough for its wrapped label, plus the space above the bars
+ * (baseline and prediction labels), the x axis and the legend. The height doesn't depend on the width, so
+ * wrapped labels can't overlap on narrow screens.
+ */
+export function waterfallChartHeight(labels: unknown[] | undefined): number {
+  const rows = (labels ?? []).map(label => Math.max(30, wrapAxisLabel(String(label)).length * 15 + 12));
+  return rows.reduce((sum, row) => sum + row, 0) + 130;
+}
+
 function formatDisplayPercent(value: number): string {
   const percent = value * 100;
   const maximumFractionDigits = Math.abs(percent) >= 10 ? 1 : Math.abs(percent) >= 1 ? 2 : 3;
@@ -252,8 +278,13 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
     return Math.max(this.visibleDiseases.length, 4) * 28 + 70;
   }
   waterfallChartData: {[diseaseId: string]: ChartData} = {}
+  /** Height of the disease's waterfall chart, from its rows (see waterfallChartHeight) */
+  waterfallHeight(diseaseId: string): number {
+    return waterfallChartHeight(this.waterfallChartData[diseaseId]?.labels);
+  }
   waterfallChartOptions: ChartOptions = {
-    aspectRatio: 1.4,
+    // fills its box, whose height follows the rows (waterfallHeight)
+    maintainAspectRatio: false,
     indexAxis: 'y',
   
     layout: {
@@ -416,7 +447,11 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
   
       y: {
         ticks: {
-          autoSkip: false
+          autoSkip: false,
+          // long feature names wrap instead of widening the axis (the tooltip keeps the full name)
+          callback(this: Scale, value: string | number) {
+            return wrapAxisLabel(String(this.getLabelForValue(Number(value))));
+          }
         }
       }
     }
@@ -448,8 +483,15 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
     return !this.effectiveStudyMode || this.effectiveStudyCondition === 'B';
   }
 
-  get showStudyStaticExplanation(): boolean {
-    return this.effectiveStudyMode;
+  /** The chart's factors whose values were measured for this patient, largest contribution first (study panel). */
+  measuredFeatures(disease: DiseaseRisk): ShapFeature[] {
+    return this.getTopShapFeatures(disease.shapFeatures, disease.shapFeatures.length)
+      .filter(feature => feature.is_imputed !== true);
+  }
+
+  /** Whether the chart shows an estimated value (marked * in its labels, explained by the legend). */
+  hasEstimatedFeatures(disease: DiseaseRisk): boolean {
+    return disease.shapFeatures.some(feature => feature.is_imputed === true);
   }
 
   studyChatSession(chart: 'waterfall' | 'beeswarm', disease: string): string | undefined {
@@ -556,6 +598,20 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  /** In the study, only the case's diseases are shown, the target disease first. */
+  private get studyDisplayDiseases(): string[] | null {
+    return this.frozenStudyCase?.displayDiseases?.length ? this.frozenStudyCase.displayDiseases : null;
+  }
+
+  /** Highest risk first; in the study, the target disease before all others. */
+  private diseaseOrder(a: DiseaseRisk, b: DiseaseRisk): number {
+    const target = this.frozenStudyCase?.targetDisease;
+    if (target && (a.disease === target) !== (b.disease === target)) {
+      return a.disease === target ? -1 : 1;
+    }
+    return b.riskScore - a.riskScore;
+  }
+
   private processLocalPlotResponse(response: LocalPlotResponse): void {
     try {
       const diseases: DiseaseRisk[] = [];
@@ -565,6 +621,9 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
         || this.localPlotResponse.model_name;
       this.localPlotResponse.results.forEach(result => {
         const disease = result.disease;
+        if (this.studyDisplayDiseases && !this.studyDisplayDiseases.includes(disease)) {
+          return;
+        }
         const riskScore = result.prediction.risk_score || 0;
         if (this.frozenStudyCase) {
           this.riskObservations[disease] = this.frozenObservation(result);
@@ -610,7 +669,7 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
           expanded: false
         };
         diseases.push(diseaseRisk);
-        this.diseases = diseases.sort((a, b) => b.riskScore - a.riskScore);
+        this.diseases = diseases.sort((a, b) => this.diseaseOrder(a, b));
         this.diseases.forEach(disease => {
           this.waterfallChartData[disease.disease] = this.getWaterfallChartData(disease)
         })
@@ -857,7 +916,8 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
         : feature.displayContribution / 100;
       const end = start + contribution;
   
-      labels.push(feature.name);
+      // study: estimated values are marked * (explained by the legend under the chart)
+      labels.push(this.effectiveStudyMode && feature.is_imputed === true ? `${feature.name} *` : feature.name);
       data.push([start, end]);
       contributions.push(contribution);
       pointTypes.push('feature');
@@ -884,6 +944,8 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
       datasets: [{
         label: 'Prediction',
         data,
+        // taller rows (wrapped labels) don't make thicker bars
+        maxBarThickness: 26,
         contributions,
         pointTypes,
         features: tooltipFeatures,

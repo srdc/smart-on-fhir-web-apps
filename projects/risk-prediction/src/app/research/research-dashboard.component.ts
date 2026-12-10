@@ -62,6 +62,10 @@ export class ResearchDashboardComponent implements OnInit {
     URL.revokeObjectURL(url);
   }
 
+  blockOrderLabel(order: string | undefined): string {
+    return order === 'BA' ? 'Charts + LLM first' : order === 'AB' ? 'Charts only first' : '—';
+  }
+
   stageLabel(participant: ResearchParticipantSummary): string {
     if (!participant.backgroundCompleted) return 'Background / Introduction';
     return ({

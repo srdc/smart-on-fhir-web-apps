@@ -4,6 +4,9 @@
       <h1 class="h3 mb-2">Study participant login</h1>
       <p class="text-muted mb-4">Enter the participant ID and PIN provided by the study team.</p>
 
+      <div *ngIf="sessionExpired && !error" class="alert alert-warning" role="status">
+        Your session has expired. Please sign in again to continue where you left off; your answers have been saved.
+      </div>
       <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

@@ -6,6 +6,8 @@ import {environment} from '../../environments/environment';
 export interface ResearchParticipantSummary {
   participantId: string;
   assignmentGroup: 'XY' | 'YX' | 'legacy';
+  /** Order of the experimental conditions: AB = charts only first, BA = charts + LLM first. */
+  blockOrder?: 'AB' | 'BA';
   assignedCaseOrder: {A: string[]; B: string[]};
   currentStage: string;
   currentCaseId: string | null;
@@ -124,6 +126,8 @@ export interface ResearchInteraction {
   llmSessionId: string | null;
   requestId: string | null;
   clientTimestamp: string | null;
+  /** Case phase in which the question was asked (null for interactions recorded before this was tracked). */
+  casePhase?: 'inspection' | 'assessment' | null;
   createdAt: string;
   review: ResearchInteractionReview | null;
 }

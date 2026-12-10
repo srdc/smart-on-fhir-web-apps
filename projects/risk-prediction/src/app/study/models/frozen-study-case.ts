@@ -35,13 +35,51 @@ export interface FrozenAssessmentQuestionConfig {
   excludedFeatures?: string[];
 }
 
+/** C3 (id c3): do the two largest upward factors outweigh all downward factors. */
+export interface FrozenAssessmentYesNoConfig {
+  prompt: string;
+  correctAnswer: 'yes' | 'no';
+}
+
+/**
+ * Shown to participants as C1 (id c2): without its two largest factors in the direction of the
+ * prediction, is the prediction still on the same side of the baseline.
+ */
+export interface FrozenAssessmentSameSideConfig extends FrozenAssessmentYesNoConfig {
+  leadingFeatures: string[];
+  withoutLeadingPct: number;
+  baselinePct: number;
+}
+
+/**
+ * Each case has exactly 3 statements: one conceptual statement ('protective' or 'bar_meaning'),
+ * plus two about the chart's data. Any of them can be true or false.
+ */
+export type FrozenC4StatementId = 'protective' | 'bar_meaning'
+  | 'top_factors' | 'other_features' | 'feature_direction' | 'risk_ratio';
+
+export interface FrozenAssessmentStatement {
+  id: FrozenC4StatementId;
+  text: string;
+  correctAnswer: 'true' | 'false';
+}
+
+/** C4: true/false statements, displayed in the given order. */
+export interface FrozenAssessmentStatementsConfig {
+  prompt: string;
+  statements: FrozenAssessmentStatement[];
+}
+
 export interface FrozenStudyAssessmentConfig {
-  p1: FrozenAssessmentQuestionConfig;
-  p2: FrozenAssessmentQuestionConfig;
+  /** P1 (upward) or P2 (downward): a case asks one, P1 above the baseline and P2 below. */
+  p1?: FrozenAssessmentQuestionConfig;
+  p2?: FrozenAssessmentQuestionConfig;
   p3: FrozenAssessmentQuestionConfig;
   p4: FrozenAssessmentQuestionConfig;
   p5: FrozenAssessmentQuestionConfig;
-  p6: FrozenAssessmentQuestionConfig;
+  c2: FrozenAssessmentSameSideConfig;
+  c3: FrozenAssessmentYesNoConfig;
+  c4: FrozenAssessmentStatementsConfig;
 }
 
 /** Versioned, immutable stimulus contract for the future Study case catalog. */
@@ -58,6 +96,10 @@ export interface FrozenStudyCase {
   questionnaireAnswers: FrozenQuestionnaireAnswers;
   /** Study instruction metadata only; it never filters prediction results or assets. */
   targetDisease: string;
+  /** The diseases shown on the results page, the target first. */
+  displayDiseases: string[];
+  /** The case of the WP6 export this case was built from. */
+  sourceCaseId?: string;
   /** Deterministic, case-specific protocol questions derived from targetDisease's waterfall. */
   assessmentConfig: FrozenStudyAssessmentConfig;
   /** Exact LocalPlotResponse returned by the normal prediction/local-plot pipeline. */
