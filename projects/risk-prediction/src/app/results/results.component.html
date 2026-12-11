@@ -173,10 +173,12 @@
                 <div class="waterfall-chart" [style.height.px]="waterfallHeight(disease.disease)">
                   <c-chart
                     type="bar"
-                    [options]="waterfallChartOptions"
+                    [options]="effectiveStudyMode ? studyWaterfallChartOptions : waterfallChartOptions"
                     [data]="waterfallChartData[disease.disease]">
                   </c-chart>
                 </div>
+                <div *ngIf="effectiveStudyMode"
+                     class="study-waterfall-hover small mt-2"></div>
                 <p *ngIf="effectiveStudyMode && hasEstimatedFeatures(disease)" class="study-estimated-legend small text-muted mt-2 mb-0">
                   * Estimated value: not measured for this patient; estimated by the system
                 </p>

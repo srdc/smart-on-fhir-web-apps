@@ -40,3 +40,60 @@
     align-items: end;
   }
 }
+
+
+/* Study-only: make the initial explanation easy to discover. */
+.chat-container .possible-next-questions .alert.study-featured-question {
+  opacity: 1;
+  color: #263e78;
+  font-weight: 600;
+  background: linear-gradient(
+    115deg,
+    #e8f5ff 0%,
+    #edf0ff 54%,
+    #f5edff 100%
+  );
+  border: 1px solid #a9c4ef;
+  border-left: 3px solid #5489d7;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(64, 104, 175, 0.09);
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.chat-container .possible-next-questions .alert.study-featured-question:hover {
+  opacity: 1;
+  background: linear-gradient(
+    115deg,
+    #dcefff 0%,
+    #e4eaff 54%,
+    #efe3ff 100%
+  );
+  box-shadow: 0 3px 11px rgba(64, 104, 175, 0.17);
+  transform: translateY(-1px);
+}
+
+.chat-container .study-featured-icon {
+  color: #5279cb;
+  margin-right: 0.4rem;
+  font-size: 1rem;
+}
+
+.chat-container .study-free-text-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #34466d;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chat-container input#study-free-text-question {
+  font-size: 0.85rem;
+}
+
+.chat-container input#study-free-text-question::placeholder {
+  color: #718096;
+  opacity: 1;
+}

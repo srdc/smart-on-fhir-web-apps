@@ -91,13 +91,30 @@
     </div>
     <div class="chat-section possible-next-questions" *ngIf="!loading && possibleNextQuestions.length">
       <div class="fw-medium text-center text-uppercase mb-2" style="color: #333">Suggestions</div>
-      <div *ngFor="let question of possibleNextQuestions" class="alert alert-light" (click)="ask(question, chatContainerRoot, 'suggested')">
+      <div
+        *ngFor="let question of possibleNextQuestions; let questionIndex = index"
+        class="alert alert-light"
+        [class.study-featured-question]="isStudyPrimarySuggestion(question, questionIndex)"
+        (click)="ask(question, chatContainerRoot, 'suggested')">
+        <i
+          *ngIf="isStudyPrimarySuggestion(question, questionIndex)"
+          class="bi bi-stars study-featured-icon"
+          aria-hidden="true"></i>
         {{ formatDisplayText(question) }}
       </div>
     </div>
     <div class="chat-section chat-footer">
       <div class="input-group">
-        <input type="text" name="question" class="form-control" [disabled]="loading" [ngClass]="{disabled: loading}" #userPrompt (keydown.enter)="ask(userPrompt.value, chatContainerRoot, 'free_text'); userPrompt.value = ''">
+        <input
+          type="text"
+          name="question"
+          class="form-control"
+          [attr.id]="studyMode ? 'study-free-text-question' : null"
+          [attr.placeholder]="studyMode ? 'Ask your own question about this prediction...' : null"
+          [disabled]="loading"
+          [ngClass]="{disabled: loading}"
+          #userPrompt
+          (keydown.enter)="ask(userPrompt.value, chatContainerRoot, 'free_text'); userPrompt.value = ''">
       </div>
     </div>
   </div>

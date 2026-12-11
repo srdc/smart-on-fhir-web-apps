@@ -41,3 +41,10 @@ c-chart { max-width: 50vw; }
     height: 100%;
   }
 }
+
+// Dedicated study tooltip area; never overlaps the estimated-value note.
+.study-waterfall-hover {
+  min-height: 40px;
+  white-space: pre-line;
+  color: #495057;
+}

@@ -282,6 +282,39 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
   waterfallHeight(diseaseId: string): number {
     return waterfallChartHeight(this.waterfallChartData[diseaseId]?.labels);
   }
+  private _studyWaterfallChartOptions?: ChartOptions;
+
+  get studyWaterfallChartOptions(): ChartOptions {
+    return this._studyWaterfallChartOptions ??= {
+      ...this.waterfallChartOptions,
+      plugins: {
+        ...this.waterfallChartOptions.plugins,
+        tooltip: {
+          ...this.waterfallChartOptions.plugins?.tooltip,
+          enabled: false,
+          external: ({chart, tooltip}) => {
+            const panel = chart.canvas
+              .closest('.waterfall-chart')
+              ?.parentElement
+              ?.querySelector('.study-waterfall-hover');
+
+            if (!(panel instanceof HTMLElement)) return;
+
+            if (!tooltip.opacity || !tooltip.dataPoints?.length) {
+              panel.textContent = '';
+              return;
+            }
+
+            const title = tooltip.title ?? [];
+            const details = (tooltip.body ?? []).flatMap(item => item.lines);
+
+            panel.textContent = [...title, ...details].join('\\n');
+          }
+        }
+      }
+    };
+  }
+
   waterfallChartOptions: ChartOptions = {
     // fills its box, whose height follows the rows (waterfallHeight)
     maintainAspectRatio: false,

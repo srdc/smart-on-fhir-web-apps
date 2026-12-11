@@ -1,7 +1,8 @@
 <div *ngIf="enabled" class="h-100 d-flex flex-column" [class.prefilled-field]="isPrefilled">
 
   <label class="form-label fw-semibold d-flex"> <!-- flex-grow-1 -->
-    {{ q.text }}
+    {{ questionLabel() }}
+    <span *ngIf="unitDisplay() as unit">&nbsp;({{ unit }})</span>
     <span class="text-danger" *ngIf="q.required">*</span>
     <!-- Pre-filled indicator badge -->
     <span *ngIf="isPrefilled && !readonly"

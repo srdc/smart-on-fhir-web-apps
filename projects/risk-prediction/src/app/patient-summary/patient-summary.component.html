@@ -16,7 +16,7 @@
     <button class="btn btn-dark btn-sm mb-2" [routerLink]="continueRoute"><i class="bi bi-clipboard2-pulse"></i> Calculate Multi-morbidity Risks</button>
   </ng-container>
   <button *ngIf="isStudyCaseSummary" class="btn btn-dark btn-sm mb-2" type="button"
-      [disabled]="studyContinuePending" (click)="continueStudyCase()">
+      [disabled]="studyContinuePending || !studySummaryReady" (click)="continueStudyCase()">
     <i class="bi bi-clipboard2-pulse"></i> Continue to Patient Information
   </button>
 </div>
@@ -31,6 +31,9 @@
                               sharedLinksUrl="/shared-links" (closed)="shareDialogOpen = false"></app-share-health-card-dialog>
 
 <div *ngIf="studyContinueError" class="alert alert-danger">{{ studyContinueError }}</div>
+<div *ngIf="studySummaryError" class="alert alert-danger" role="alert">
+  {{ studySummaryError }}
+</div>
 
 <div class="d-flex justify-content-end mb-2">
   <label class="me-2 small text-muted">Items per page</label>
@@ -43,7 +46,7 @@
   </select>
 </div>
 
-<div class="panels-container">
+<div class="panels-container" *ngIf="!isStudyCaseSummary || studySummaryReady">
   <div class="panel-wrapper">
     <ui-summary-panel
       [title]="'Conditions'"

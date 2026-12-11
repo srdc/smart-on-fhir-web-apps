@@ -11,14 +11,14 @@ export const STUDY_SECTION_METADATA: Readonly<Record<StudyBlockId, StudySectionM
   A: {
     id: 'A',
     title: 'Charts only',
-    description: 'In this section, you will review 4 cases using chart-based model explanations.',
-    totalCases: 4
+    description: 'In this section, you will review 2 cases using chart-based model explanations.',
+    totalCases: 2
   },
   B: {
     id: 'B',
     title: 'Charts + LLM',
-    description: 'In this section, you will review 4 cases using chart-based model explanations together with LLM-generated explanations and question support.',
-    totalCases: 4
+    description: 'In this section, you will review 2 cases using chart-based model explanations together with LLM-generated explanations and question support.',
+    totalCases: 2
   }
 };
 

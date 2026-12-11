@@ -503,8 +503,8 @@
               "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
               "valueCoding": {
                 "system": "http://unitsofmeasure.org",
-                "code": "Kg/m2",
-                "display": "Kg/m2"
+                "code": "kg/m2",
+                "display": "kg/m²"
               }
             }
           ],
@@ -520,8 +520,8 @@
               "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
               "valueCoding": {
                 "system": "http://unitsofmeasure.org",
-                "code": "Kg",
-                "display": "Kg"
+                "code": "kg",
+                "display": "kg"
               }
             }
           ],
@@ -1320,8 +1320,8 @@
               "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
               "valueCoding": {
                 "system": "http://unitsofmeasure.org",
-                "code": "1",
-                "display": "1"
+                "code": "%",
+                "display": "%"
               }
             }
           ],

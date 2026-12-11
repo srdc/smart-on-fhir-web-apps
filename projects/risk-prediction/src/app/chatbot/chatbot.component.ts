@@ -59,6 +59,10 @@ export class ChatbotComponent implements OnInit {
   private initPromise: Promise<void> | undefined;
 
   async ngOnInit() {
+    // Study only: reveal the chat UI without sending a question.
+    if (this.studyMode) {
+      this.summary = false;
+    }
     this.loading = true;
     this.patientReady = (this.patientProfile ? Promise.resolve(this.patientProfile) : this.sof.getPatient())
       .then((patient: fhir4.Patient | undefined) => { this.patient = patient });
@@ -244,6 +248,14 @@ export class ChatbotComponent implements OnInit {
         text: this.sanitizer.sanitize(SecurityContext.HTML, 'Something went wrong, please try again...')
       })
     }).finally(() => this.loading = false)
+  }
+
+  isStudyPrimarySuggestion(question: string, index: number): boolean {
+    return this.studyMode
+      && index === 0
+      && question.trim().toLowerCase().startsWith(
+        'yes, please explain this chart in more detail'
+      );
   }
 
   async ask(question: string, scrollDiv?: HTMLElement, source: 'suggested' | 'free_text' = 'free_text') {
