@@ -10,9 +10,39 @@ export class QuestionComponent {
   @Input() answers: any = {};         // Full answer object from parent form
   @Input() isPrefilled: boolean = false;  // NEW: Is this answer pre-filled?
   @Input() readonly: boolean = false;
+  @Input() showUnits: boolean = false;
   @Output() answerChanged = new EventEmitter<{ linkId: string, value: any }>();
 
   enabled = true;
+
+  questionLabel(): string {
+    const label = this.q?.text ?? '';
+
+    if (!this.showUnits || !['decimal', 'integer'].includes(this.q?.type)) {
+      return label;
+    }
+
+    return label.replace(/\s+0\.0$/, '');
+  }
+
+  unitDisplay(): string {
+    if (!this.showUnits || !['decimal', 'integer'].includes(this.q?.type)) {
+      return '';
+    }
+
+    const extension = this.q?.extension?.find(
+      (item: any) =>
+        item.url === 'http://hl7.org/fhir/StructureDefinition/questionnaire-unit'
+    );
+
+    const unit = extension?.valueCoding?.display?.trim();
+
+    if (!unit || ['1', 'score'].includes(unit.toLowerCase())) {
+      return '';
+    }
+
+    return unit;
+  }
 
   // Answer options of yes/no (boolean) questions
   readonly booleanOptions = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];

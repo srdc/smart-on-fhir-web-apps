@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import {HttpClient} from '@angular/common/http';
 import {ActivatedRoute, Router} from '@angular/router';
 import { SmartOnFhirService } from 'ng-smart-on-fhir';
 import { HealthCardProfile, HealthCardProfileService, IpsDocumentService } from 'common';
@@ -6,9 +7,19 @@ import format from 'date-fns/format';
 import isValid from 'date-fns/is_valid';
 import {firstValueFrom} from 'rxjs';
 import {StudyCaseStimulusService} from '../study/services/study-case-stimulus.service';
-import {PatientSummaryItem} from './patient-summary.models';
+import {PatientSummaryItem, PatientSummarySnapshot} from './patient-summary.models';
 import {PatientSummaryShellService} from './patient-summary-shell.service';
 import {StudyProgressService} from '../study/services/study-progress.service';
+
+interface StudyPatientSummaryFile {
+  schemaVersion: number;
+  cases: Record<string, {
+    patientId: string;
+    sourceCaseContentHash: string;
+    patientSummary: PatientSummarySnapshot;
+    fhirBundle?: {entry?: Array<{resource?: any}>};
+  }>;
+}
 
 interface SummaryItem extends PatientSummaryItem {
   data?: unknown;         // the QuestionnaireResponse of survey items
@@ -40,6 +51,9 @@ export class PatientSummaryComponent implements OnInit, OnDestroy {
   readonly continueRoute: string | any[];
   readonly studyCaseId: string | null;
   studyContinueError: string | null = null;
+  studySummaryError: string | null = null;
+  studySummaryReady = false;
+  private studyQuestionnaire?: fhir4.Questionnaire;
   studyContinuePending = false;
 
   // Paging states
@@ -70,6 +84,7 @@ export class PatientSummaryComponent implements OnInit, OnDestroy {
   selectedQuestionnaire?: fhir4.Questionnaire;
 
   constructor(
+    private http: HttpClient,
     private sof: SmartOnFhirService,
     private ipsDocuments: IpsDocumentService,
     private healthCardProfileService: HealthCardProfileService,
@@ -88,7 +103,8 @@ export class PatientSummaryComponent implements OnInit, OnDestroy {
   }
 
   continueStudyCase(): void {
-    if (!this.isStudyCaseSummary || !this.studyCaseId || this.studyContinuePending) return;
+    if (!this.isStudyCaseSummary || !this.studyCaseId ||
+        this.studyContinuePending || !this.studySummaryReady) return;
     this.studyContinuePending = true;
     this.studyContinueError = null;
     this.studyProgress.beginForm(this.studyCaseId).subscribe({
@@ -111,18 +127,103 @@ export class PatientSummaryComponent implements OnInit, OnDestroy {
         if (!caseId) throw new Error('Study case summary route is missing caseId.');
         const stimulus = await firstValueFrom(this.studyCases.getCase(caseId));
         this.patient = stimulus.case.patientProfile;
-        const snapshot = stimulus.case.patientSummary;
+        const summaryFile = await firstValueFrom(
+          this.http.get<StudyPatientSummaryFile>(
+            'assets/study/study_patient_summaries.json?cache=1'
+          )
+        );
+
+        const entry = summaryFile?.cases?.[caseId];
+        const patientId = stimulus.case.prediction.patient_id;
+
+        if (
+          summaryFile.schemaVersion !== 1 ||
+          !entry ||
+          entry.patientId !== patientId ||
+          entry.patientId !== this.patient?.id ||
+          entry.sourceCaseContentHash !== stimulus.case.contentHash
+        ) {
+          throw new Error(
+            `Study Patient Summary does not match case ${caseId}.`
+          );
+        }
+
+        const snapshot = entry.patientSummary;
+
+        const panels: (keyof PatientSummarySnapshot)[] = [
+          'conditionItems',
+          'symptomItems',
+          'medicationItems',
+          'familyItems',
+          'labItems',
+          'vitalItems',
+          'lifestyleItems',
+          'surveyItems',
+          'historyEvents'
+        ];
+
+        if (!snapshot || panels.some(panel => !Array.isArray(snapshot[panel]))) {
+          throw new Error(
+            `Study Patient Summary is incomplete for case ${caseId}.`
+          );
+        }
+        const resources = (entry.fhirBundle?.entry ?? [])
+          .map(item => item.resource)
+          .filter(Boolean);
+
+        const questionnaires = resources.filter(
+          resource => resource.resourceType === 'Questionnaire'
+        );
+        const responses = resources.filter(
+          resource => resource.resourceType === 'QuestionnaireResponse'
+        );
+
+        if (questionnaires.length !== 1 || responses.length !== 1) {
+          throw new Error(
+            `Study case ${caseId} must contain exactly one Questionnaire and QuestionnaireResponse.`
+          );
+        }
+
+        const questionnaire = questionnaires[0] as fhir4.Questionnaire;
+        const response = responses[0] as fhir4.QuestionnaireResponse;
+
+        if (
+          response.subject?.reference !== `Patient/${patientId}` ||
+          !Array.isArray(questionnaire.item) ||
+          !Array.isArray(response.item) ||
+          questionnaire.resourceType !== 'Questionnaire' ||
+          response.resourceType !== 'QuestionnaireResponse'
+        ) {
+          throw new Error(
+            `Study Questionnaire resources are invalid for case ${caseId}.`
+          );
+        }
+
+        this.studyQuestionnaire = questionnaire;
+
         this.conditionItems = this.presentFrozenItems(snapshot.conditionItems);
         this.symptomItems = this.presentFrozenItems(snapshot.symptomItems);
         this.medicationItems = this.presentFrozenItems(snapshot.medicationItems);
         this.familyItems = this.presentFrozenItems(snapshot.familyItems);
         this.labItems = this.presentFrozenItems(snapshot.labItems);
         this.vitalItems = this.presentFrozenItems(snapshot.vitalItems);
-        this.lifestyleItems = this.presentFrozenItems(snapshot.lifestyleItems);
-        this.surveyItems = this.presentFrozenItems(snapshot.surveyItems);
+        // Study display only: hide raw ordinal model codes.
+        // Preserve the underlying patient data and prediction inputs.
+        this.lifestyleItems = this.presentFrozenItems(
+          snapshot.lifestyleItems.filter(
+            item => !/\bordinal\b/i.test(item.secondary ?? '')
+          )
+        );
+        this.surveyItems = [{
+          primary: questionnaire.title || 'Patient Questionnaire',
+          linkLabel: 'See response',
+          linkHref: '#',
+          data: response
+        }];
         this.historyEvents = snapshot.historyEvents;
         const frozenAge = Number(stimulus.case.questionnaireAnswers['21003']);
         this.summaryShell.setStudyPatient(this.patient, frozenAge);
+        this.studySummaryReady = true;
         return;
       }
 
@@ -181,6 +282,11 @@ export class PatientSummaryComponent implements OnInit, OnDestroy {
       this.surveyItems    = this.buildSurveyItems(surveyB);
     } catch (err) {
       console.error('Error loading FHIR data', err);
+      if (this.isStudyCaseSummary) {
+        this.studySummaryError =
+          'The Study Patient Summary could not be loaded or verified. ' +
+          'Please contact the study technical team.';
+      }
       this.conditionItems  = [];
       this.allergyItems    = [];
       this.medicationItems = [];
@@ -627,7 +733,27 @@ export class PatientSummaryComponent implements OnInit, OnDestroy {
   openResponse(item: { data?: unknown }): void {
     const qr = item.data as fhir4.QuestionnaireResponse | undefined;
     if (qr?.resourceType !== 'QuestionnaireResponse') return;
-    this.selectedQuestionnaire = this.questionnaireFor(qr);
+    if (this.isStudyCaseSummary && this.studyQuestionnaire) {
+      // Clean display labels in a copy; do not modify the FHIR resource.
+      const displayQuestionnaire = structuredClone(this.studyQuestionnaire);
+
+      const cleanLabels = (items: fhir4.QuestionnaireItem[]): void => {
+        for (const question of items) {
+          if (['decimal', 'integer'].includes(question.type) && question.text) {
+            question.text = question.text.replace(/\s+0\.0$/, '');
+          }
+          if (question.item?.length) {
+            cleanLabels(question.item);
+          }
+        }
+      };
+
+      cleanLabels(displayQuestionnaire.item ?? []);
+      this.selectedQuestionnaire = displayQuestionnaire;
+    } else {
+      this.selectedQuestionnaire = this.questionnaireFor(qr);
+    }
+
     this.selectedResponse = qr;
   }
 

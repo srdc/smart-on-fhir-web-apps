@@ -77,7 +77,7 @@
         <p class="small text-muted">{{ p.interview.isFinal ? 'Submitted' : 'Draft' }}<span *ngIf="p.interview.submittedAt"> · {{ p.interview.submittedAt | date:'medium' }}</span></p>
         <section *ngFor="let section of interviewSections" class="mb-4">
           <h3 class="h6">{{ section.heading }}</h3>
-          <div *ngFor="let question of section.questions" class="border-top py-2"><strong>{{ question[1] }}</strong><div class="mt-1 text-break">{{ p.interview.answers[question[0]] || '—' }}</div></div>
+          <div *ngFor="let question of section.questions" class="border-top py-2"><strong style="white-space: pre-line">{{ question[1] }}</strong><div class="mt-1 text-break">{{ p.interview.answers[question[0]] || '—' }}</div></div>
         </section>
       </ng-container>
       <ng-template #noInterview><span class="text-muted">No interview responses.</span></ng-template>

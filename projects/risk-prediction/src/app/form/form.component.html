@@ -64,6 +64,7 @@
               [isPrefilled]="prefilledAnswers[q.linkId]"
               [answers]="answers"
               [readonly]="studyCaseMode"
+              [showUnits]="studyCaseMode"
               (answerChanged)="onAnswerChanged($event)"
             ></rp-question>
           </div>

@@ -62,7 +62,8 @@
     </div>
 
     <!-- MAIN CONTENT (router-outlet) -->
-    <div #mainContent [ngClass]="showPatientSidebar ? 'col-12 col-lg-10' : 'col-12'" class="p-3 h-100 overflow-auto">
+    <!-- study: no overflow here, the window scrolls; an overflow container would stop the study chart from staying in view (sticky) -->
+    <div #mainContent [ngClass]="showPatientSidebar ? 'col-12 col-lg-10' : 'col-12'" class="p-3 h-100" [class.overflow-auto]="!studyMode">
       @if (loadingError) {
         <div class="alert alert-danger">{{loadingError}}</div>
       }

@@ -386,14 +386,11 @@ export class ResearchParticipantComponent implements OnInit {
       ['missing_questions', 'Did you feel able to ask the questions you wanted to ask? Was anything missing?']
     ]},
     {heading: 'C. Remaining limitations and possible misleading effects', questions: [
-      ['unclear_or_misleading', 'Was anything unclear, misleading or inconsistent with what you understood from the chart?'],
-      ['overcertainty_wording', 'Did the wording ever make the result seem more certain or convincing than the underlying explanation justified?']
+      ['unclear_or_misleading', 'Was anything unclear, misleading or inconsistent with what you understood from the chart?\nDid the wording ever make the result seem more certain or convincing than the underlying explanation justified?']
     ]},
     {heading: 'D. Clinical usefulness and boundaries', questions: [
-      ['clinical_improvements', 'What would you add or change to make these explanations more useful in practice?'],
-      ['inappropriate_information', 'Was there anything the system told you that you felt it should not provide?'],
-      ['adoption_factors', 'What would encourage or discourage you from using it in your clinical setting?'],
-      ['confidence_in_faithfulness', 'What would make you more or less confident that the explanation accurately represents the model output?'],
+      ['clinical_improvements', 'What would you add or change to make these explanations more useful in practice?\nWas there anything the system told you that you felt it should not provide?'],
+      ['adoption_factors', 'What would encourage or discourage you from using it in your clinical setting?\nWhat would make you more or less confident that the explanation accurately represents the model output?'],
       ['patient_explanation_usefulness', 'Would this system help you explain a prediction to a patient? Why or why not?']
     ]}
   ];

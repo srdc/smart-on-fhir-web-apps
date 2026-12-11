@@ -63,7 +63,7 @@ describe('StudyAssessmentComponent protocol questions', () => {
 
   it('keys the chart-reasoning items as the catalog script computes them', () => {
     const expected: Record<string, [string, string]> = {
-      A1: ['no', 'no'], A2: ['yes', 'no'], B1: ['no', 'yes'], B2: ['no', 'no']
+      A1: ['no', 'yes'], A2: ['yes', 'no'], B1: ['no', 'yes'], B2: ['yes', 'no']
     };
     Object.entries(expected).forEach(([caseId, [c2, c3]]) => {
       const config = (catalog.cases as Record<string, any>)[caseId].assessmentConfig;
@@ -81,7 +81,7 @@ describe('StudyAssessmentComponent protocol questions', () => {
 
   it('preserves the canonical P1/P2 answer keys: P1 above the baseline, P2 below', () => {
     const expected = {
-      A1: {p1: 'BMI 0.0'},
+      A1: {p1: 'Overall health rating_num'},
       A2: {p2: 'Red blood cell distribution width 0.0'},
       B1: {p1: 'Diastolic blood pressure_average'},
       B2: {p2: 'HDL cholesterol 0.0'}

@@ -36,6 +36,11 @@
     max-width: none;
     margin: 0;
   }
+
+  // Bootstrap row gutters are a few pixels wider than the panel; the chart has its own horizontal scroll
+  .study-assessment-case {
+    overflow-x: hidden;
+  }
 }
 
 .statement-list {

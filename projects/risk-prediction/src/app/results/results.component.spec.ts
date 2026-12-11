@@ -78,7 +78,8 @@ describe('ResultsComponent', () => {
     const component = createComponent();
     const feature = catalog.cases.A1.prediction.results
       .find(result => result.disease === catalog.cases.A1.targetDisease)!
-      .plots['waterfall'].waterfall_data.top_positive_contributors[0];
+      .plots['waterfall'].waterfall_data.top_negative_contributors
+      .find(contributor => contributor.display_name === 'Body fat-free mass')!;
     const raw = feature.feature_value;
 
     expect(component.formatWaterfallFeatureValue({...feature, name: feature.display_name, value: feature.shap_value})).toBe('51.6');
@@ -122,23 +123,23 @@ describe('ResultsComponent', () => {
     component.frozenStudyCase = catalog.cases.A1 as any;
     component.ngOnInit();
 
-    const chart = component.waterfallChartData['Osteoarthritis'];
+    const chart = component.waterfallChartData['Osteoporosis'];
     const dataset = chart.datasets[0] as any;
     const index = (chart.labels as string[]).indexOf('Body fat-free mass');
     const tooltip = (component.waterfallChartOptions as any).plugins.tooltip.callbacks;
     const lines = tooltip.label({dataset, dataIndex: index});
 
-    expect(dataset.baselineValue).toBeCloseTo(0.14523189666510578, 12);
-    expect(dataset.contributions[index]).toBeCloseTo(0.03184110655037309, 12);
-    expect(dataset.data[dataset.data.length - 1][1]).toBeCloseTo(0.1988436104263147, 12);
-    expect(lines).toEqual(['Risk contribution: +3.184 percentage points']);
+    expect(dataset.baselineValue).toBeCloseTo(0.03639210547696329, 12);
+    expect(dataset.contributions[index]).toBeCloseTo(-0.006070744741734844, 12);
+    expect(dataset.data[dataset.data.length - 1][1]).toBeCloseTo(0.0693720689361974, 12);
+    expect(lines).toEqual(['Risk contribution: -0.607 percentage points']);
     expect(lines.join(' ')).not.toContain('Feature value:');
     expect(lines.join(' ')).not.toContain('SHAP value:');
   });
 
   it('wraps long axis labels at word boundaries', () => {
     expect(wrapAxisLabel('Diastolic blood pressure (average of automated and manual)'))
-      .toEqual(['Diastolic blood pressure', '(average of automated and', 'manual)']);
+      .toEqual(['Diastolic blood pressure (average of', 'automated and manual)']);
     expect(wrapAxisLabel('Age')).toEqual(['Age']);
     expect(wrapAxisLabel('Supercalifragilisticexpialidocious-long-name x'))
       .toEqual(['Supercalifragilisticexpialidocious-long-name', 'x']);
@@ -147,7 +148,8 @@ describe('ResultsComponent', () => {
   it('makes waterfall rows tall enough for their wrapped labels', () => {
     const short = waterfallChartHeight(['Age', 'BMI']);
     const long = waterfallChartHeight(['Age', 'Diastolic blood pressure (average of automated and manual)']);
-    expect(short).toBe(30 + 30 + 130);
-    expect(long).toBe(30 + (3 * 15 + 12) + 130);
+    expect(short).toBe(2 * 30 + 130);
+    // every row as tall as the tallest label (Chart.js rows have one height)
+    expect(long).toBe(2 * (2 * 15 + 12) + 130);
   });
 });

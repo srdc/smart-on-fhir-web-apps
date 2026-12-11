@@ -41,3 +41,20 @@ c-chart { max-width: 50vw; }
     height: 100%;
   }
 }
+
+// Dedicated study tooltip area; never overlaps the estimated-value note.
+.study-waterfall-hover {
+  min-height: 40px;
+  white-space: pre-line;
+  color: #495057;
+}
+
+// Study: the chart stays in view while the column beside it (risk, patient data, chat) scrolls, so a
+// participant can read the chat and the chart together. Only when the columns are side by side.
+@media (min-width: 768px) {
+  .study-chart-column {
+    position: sticky;
+    top: 0.5rem;
+    align-self: flex-start;
+  }
+}

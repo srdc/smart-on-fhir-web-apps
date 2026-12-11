@@ -853,6 +853,7 @@
               }
             },
             "study": {
+              "baseHref": "/study/",
               "fileReplacements": [
                 {
                   "replace": "projects/risk-prediction/src/environments/environment.ts",

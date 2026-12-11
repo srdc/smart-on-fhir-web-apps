@@ -180,16 +180,49 @@ export class HttpStudyProgressPersistence {
     ).pipe(map(response => this.mapParticipant(response)));
   }
 
+  private interviewAnswers(response: StudyInterviewAnswers): StudyInterviewAnswers {
+    const fields: (keyof StudyInterviewAnswers)[] = [
+      'interpretation_change',
+      'chart_vs_text_use',
+      'useful_suggested_questions',
+      'missing_questions',
+      'unclear_or_misleading',
+      'overcertainty_wording',
+      'clinical_improvements',
+      'inappropriate_information',
+      'adoption_factors',
+      'confidence_in_faithfulness',
+      'patient_explanation_usefulness'
+    ];
+
+    const answers: StudyInterviewAnswers = {};
+
+    for (const field of fields) {
+      if (typeof response[field] === 'string') {
+        answers[field] = response[field];
+      }
+    }
+
+    return answers;
+  }
+
   getInterview(): Observable<StudyInterviewAnswers> {
-    return this.http.get<InterviewDto>(this.participantUrl('interview'));
+    return this.http.get<InterviewDto>(this.participantUrl('interview'))
+      .pipe(map(response => this.interviewAnswers(response)));
   }
 
   saveInterview(answers: StudyInterviewAnswers): Observable<StudyInterviewAnswers> {
-    return this.http.put<InterviewDto>(this.participantUrl('interview'), answers);
+    return this.http.put<InterviewDto>(
+      this.participantUrl('interview'),
+      this.interviewAnswers(answers)
+    ).pipe(map(response => this.interviewAnswers(response)));
   }
 
   submitInterview(answers: StudyInterviewAnswers): Observable<StudyInterviewAnswers> {
-    return this.http.post<InterviewDto>(this.participantUrl('interview/submit'), answers);
+    return this.http.post<InterviewDto>(
+      this.participantUrl('interview/submit'),
+      this.interviewAnswers(answers)
+    ).pipe(map(response => this.interviewAnswers(response)));
   }
 
   getBackground(): Observable<BackgroundDto> {
