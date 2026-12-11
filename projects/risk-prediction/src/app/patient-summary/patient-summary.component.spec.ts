@@ -13,9 +13,14 @@ describe('PatientSummaryComponent study flow', () => {
     const progress = jasmine.createSpyObj('StudyProgressService', ['beginForm', 'participantFacingError']);
     progress.beginForm.and.returnValue(of({phase: 'form'}));
     const component = new PatientSummaryComponent(
-      {} as any, {} as any, {} as any, route as any, router, {} as any, {} as any, progress
+      {} as any, {} as any, {} as any, {} as any, route as any, router, {} as any, {} as any, progress
     );
 
+    // nothing happens until the case's patient summary has been loaded and verified
+    component.continueStudyCase();
+    expect(progress.beginForm).not.toHaveBeenCalled();
+
+    component.studySummaryReady = true;
     component.continueStudyCase();
 
     expect(progress.beginForm).toHaveBeenCalledOnceWith('B1');
@@ -27,7 +32,7 @@ describe('PatientSummaryComponent study flow', () => {
   it('formats frozen summary values and hides their synthetic source label', () => {
     const route = {snapshot: {data: {studyCaseSummary: true}, paramMap: {get: () => 'A1'}}};
     const component = new PatientSummaryComponent(
-      {} as any, {} as any, {} as any, route as any, {} as any, {} as any, {} as any, {} as any
+      {} as any, {} as any, {} as any, {} as any, route as any, {} as any, {} as any, {} as any, {} as any
     );
 
     const items = (component as any).presentFrozenItems([

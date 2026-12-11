@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCatalogVersion": "wp6-study-cases-v6",
+  "sourceCatalogVersion": "wp6-study-cases-v7",
   "cases": {
     "A1": {
       "patientId": "synth_F_65_132",
@@ -6502,7 +6502,7 @@
     },
     "B1": {
       "patientId": "synth_F_50_908",
-      "sourceCaseContentHash": "e78fdb9b3b1b521c4da66a45ae1875eb3ab27f33b33e5c029f6ef3f82ae60c37",
+      "sourceCaseContentHash": "7aad1fdd09e510220d6adbcc4e1ecff1bf278c92a65f6684fe359b81d1a7355c",
       "mappedFeatures": {
         "Able to confide_num": {
           "rawValue": "6.4338655561798515",
@@ -12095,7 +12095,7 @@
     },
     "A2": {
       "patientId": "synth_M_65_557",
-      "sourceCaseContentHash": "7b59f2ea3ce77beb0915fc3ca176419aea9970a14061c69ea02f9d1d7aac4aba",
+      "sourceCaseContentHash": "f87d2f9a6db30e44f6140836026754b64ddb626de5a2e2cdc3718cd8c0463869",
       "mappedFeatures": {
         "Able to confide_num": {
           "rawValue": "6.28349516932145",
@@ -17594,7 +17594,7 @@
     },
     "B2": {
       "patientId": "synth_M_65_548",
-      "sourceCaseContentHash": "9c5027f8e0987049c65baad5d602837786dcade1d9fdec75bb74e8a8a3787604",
+      "sourceCaseContentHash": "056ac8b14f8358d979394d5be2a8113c5d457c6d1bf9d5b8522b28be02afac5a",
       "mappedFeatures": {
         "Able to confide_num": {
           "rawValue": "1.875452192625318",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "wp6-study-cases-v6",
-  "generatedAt": "2026-12-10",
+  "catalogVersion": "wp6-study-cases-v7",
+  "generatedAt": "2026-12-11",
   "integrity": {
     "algorithm": "SHA-256",
     "hashScope": "canonical JSON excluding contentHash",
@@ -10339,12 +10339,6 @@
           "prompt": "Are the following statements true or false for this patient's prediction?",
           "statements": [
             {
-              "id": "risk_ratio",
-              "text": "The predicted risk is more than 1.5 times the baseline.",
-              "correctAnswer": "true",
-              "ratio": 2.473
-            },
-            {
               "id": "top_factors",
               "text": "Systolic blood pressure (average of automated and manual) pushes the predicted risk up by more than Overall health rating pushes it down.",
               "correctAnswer": "true",
@@ -10352,9 +10346,15 @@
               "topDownwardPp": 0.962
             },
             {
-              "id": "bar_meaning",
-              "text": "The bar of Systolic blood pressure (average of automated and manual) shows how much the predicted risk would change if this patient's Systolic blood pressure value were different.",
+              "id": "protective",
+              "text": "Because Overall health rating has a negative contribution, it protects this patient against Hypertension.",
               "correctAnswer": "false"
+            },
+            {
+              "id": "feature_direction",
+              "text": "Cigarettes per day moves this patient's predicted risk up.",
+              "correctAnswer": "true",
+              "contributionPp": 0.589
             }
           ]
         }
@@ -19239,7 +19239,7 @@
           "Estimated features are hidden from observed patient values."
         ]
       },
-      "contentHash": "e78fdb9b3b1b521c4da66a45ae1875eb3ab27f33b33e5c029f6ef3f82ae60c37",
+      "contentHash": "7aad1fdd09e510220d6adbcc4e1ecff1bf278c92a65f6684fe359b81d1a7355c",
       "sourceCaseId": "B3",
       "displayDiseases": [
         "Hypertension",
@@ -19765,8 +19765,8 @@
             },
             {
               "id": "bar_meaning",
-              "text": "The bar of Pulse rate, automated reading shows how much the predicted risk would change if this patient's Pulse rate, automated reading value were different.",
-              "correctAnswer": "false"
+              "text": "The bar of Pulse rate, automated reading shows how much this patient's Pulse rate, automated reading moved the model's prediction.",
+              "correctAnswer": "true"
             },
             {
               "id": "top_factors",
@@ -29488,7 +29488,7 @@
           "Unmapped legacy display label: vitalItems/Trunk fat percentage"
         ]
       },
-      "contentHash": "7b59f2ea3ce77beb0915fc3ca176419aea9970a14061c69ea02f9d1d7aac4aba",
+      "contentHash": "f87d2f9a6db30e44f6140836026754b64ddb626de5a2e2cdc3718cd8c0463869",
       "sourceCaseId": "A4",
       "displayDiseases": [
         "Atrial Fibrillation",
@@ -30362,15 +30362,15 @@
           "prompt": "Are the following statements true or false for this patient's prediction?",
           "statements": [
             {
+              "id": "bar_meaning",
+              "text": "The bar of Age shows how much the predicted risk would change if this patient's Age value were different.",
+              "correctAnswer": "false"
+            },
+            {
               "id": "feature_direction",
               "text": "Lipoprotein A moves this patient's predicted risk down.",
               "correctAnswer": "true",
               "contributionPp": -0.599
-            },
-            {
-              "id": "bar_meaning",
-              "text": "The bar of Age shows how much the predicted risk would change if this patient's Age value were different.",
-              "correctAnswer": "false"
             },
             {
               "id": "top_factors",
@@ -40091,7 +40091,7 @@
           "Estimated features are hidden from observed patient values."
         ]
       },
-      "contentHash": "9c5027f8e0987049c65baad5d602837786dcade1d9fdec75bb74e8a8a3787604",
+      "contentHash": "056ac8b14f8358d979394d5be2a8113c5d457c6d1bf9d5b8522b28be02afac5a",
       "sourceCaseId": "B4",
       "displayDiseases": [
         "Coronary Heart Disease",
@@ -40102,5 +40102,5 @@
       ]
     }
   },
-  "contentHash": "90be15727cdd899692cde7e5a25f4cfe2b88b1686057f2e5505682cd4b244cdc"
+  "contentHash": "beadbffdbecc92d4e57c27bc92faa0e0e51c997204e497af59a4673905bcf043"
 }

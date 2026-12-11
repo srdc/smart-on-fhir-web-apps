@@ -23,7 +23,7 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const CATALOG_VERSION = 'wp6-study-cases-v6';
+const CATALOG_VERSION = 'wp6-study-cases-v7';
 const SOURCE_COMMIT = 'fba68d5';
 const CATALOG_PATH = 'projects/risk-prediction/src/assets/study/study_cases.json';
 const CANNOT_TELL = 'Cannot tell from this chart';
