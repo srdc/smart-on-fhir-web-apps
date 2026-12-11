@@ -97,3 +97,10 @@
   color: #718096;
   opacity: 1;
 }
+
+/* Study: the whole conversation is shown (no scrolling inside the chat box); the page or the case panel scrolls,
+   and the chart beside it stays in view. */
+.chat-container.study-chat {
+  max-height: none;
+  overflow-y: visible;
+}

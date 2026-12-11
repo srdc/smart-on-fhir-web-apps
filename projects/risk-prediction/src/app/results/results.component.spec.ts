@@ -139,7 +139,7 @@ describe('ResultsComponent', () => {
 
   it('wraps long axis labels at word boundaries', () => {
     expect(wrapAxisLabel('Diastolic blood pressure (average of automated and manual)'))
-      .toEqual(['Diastolic blood pressure', '(average of automated and', 'manual)']);
+      .toEqual(['Diastolic blood pressure (average of', 'automated and manual)']);
     expect(wrapAxisLabel('Age')).toEqual(['Age']);
     expect(wrapAxisLabel('Supercalifragilisticexpialidocious-long-name x'))
       .toEqual(['Supercalifragilisticexpialidocious-long-name', 'x']);
@@ -148,7 +148,8 @@ describe('ResultsComponent', () => {
   it('makes waterfall rows tall enough for their wrapped labels', () => {
     const short = waterfallChartHeight(['Age', 'BMI']);
     const long = waterfallChartHeight(['Age', 'Diastolic blood pressure (average of automated and manual)']);
-    expect(short).toBe(30 + 30 + 130);
-    expect(long).toBe(30 + (3 * 15 + 12) + 130);
+    expect(short).toBe(2 * 30 + 130);
+    // every row as tall as the tallest label (Chart.js rows have one height)
+    expect(long).toBe(2 * (2 * 15 + 12) + 130);
   });
 });

@@ -67,7 +67,7 @@
     }
   </div>
 } @else {
-  <div class="chat-container p-2 border" #chatContainerRoot>
+  <div class="chat-container p-2 border" [class.study-chat]="studyMode" #chatContainerRoot>
     <div class="chat-section d-flex justify-content-between mb-3 pb-2 border-bottom">
       <div class="chat-context text-uppercase">
         <span class="badge bg-primary text-light me-1" *ngIf="disease">Disease:{{disease}}</span>

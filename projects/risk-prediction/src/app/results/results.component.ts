@@ -133,7 +133,7 @@ interface SummaryItem {
 type StudyCondition = 'A' | 'B';
 
 /** Splits an axis label into lines of at most maxChars at word boundaries (a longer word gets its own line) */
-export function wrapAxisLabel(label: string, maxChars = 28): string[] {
+export function wrapAxisLabel(label: string, maxChars = 36): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of label.split(/\s+/).filter(Boolean)) {
@@ -149,13 +149,14 @@ export function wrapAxisLabel(label: string, maxChars = 28): string[] {
 }
 
 /**
- * Height of a waterfall chart: each row is tall enough for its wrapped label, plus the space above the bars
- * (baseline and prediction labels), the x axis and the legend. The height doesn't depend on the width, so
- * wrapped labels can't overlap on narrow screens.
+ * Height of a waterfall chart: Chart.js gives every row the same height, so every row gets the height of the
+ * tallest wrapped label; plus the space above the bars (baseline and prediction labels), the x axis and the
+ * legend. The height doesn't depend on the width, so wrapped labels can't overlap on narrow screens.
  */
 export function waterfallChartHeight(labels: unknown[] | undefined): number {
-  const rows = (labels ?? []).map(label => Math.max(30, wrapAxisLabel(String(label)).length * 15 + 12));
-  return rows.reduce((sum, row) => sum + row, 0) + 130;
+  const rows = labels ?? [];
+  const maxLines = Math.max(1, ...rows.map(label => wrapAxisLabel(String(label)).length));
+  return rows.length * Math.max(30, maxLines * 15 + 12) + 130;
 }
 
 function formatDisplayPercent(value: number): string {
