@@ -308,7 +308,7 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
             const title = tooltip.title ?? [];
             const details = (tooltip.body ?? []).flatMap(item => item.lines);
 
-            panel.textContent = [...title, ...details].join('\\n');
+            panel.textContent = [...title, ...details].join('\n');
           }
         }
       }

@@ -1,3 +1,4 @@
+import argparse
 import copy
 import hashlib
 import json
@@ -12,14 +13,10 @@ from study_feature_mapper import (
     apply_verified_interpretations,
 )
 
-ROOT = Path.cwd()
+ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "projects/risk-prediction/src/assets/study/study_cases.json"
 PERSONAS = ROOT / "scripts/study/study-personas.json"
 OUTPUT = ROOT / "projects/risk-prediction/src/assets/study/study_patient_summaries.json"
-WORKBOOK = Path.home() / (
-    "Desktop/clinician_study_cases/wp6_cases_v2/"
-    "fhir_mapping/fhir-feature-mapping-v4.xlsx"
-)
 
 CASE_IDS = ("A1", "B1", "A2", "B2")
 
@@ -55,9 +52,9 @@ def stable_id(prefix, value):
     digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:20]
     return f"{prefix}-{digest}"
 
-def load_mappings():
+def load_mappings(workbook):
     sheet = load_workbook(
-        WORKBOOK, read_only=True, data_only=True
+        workbook, read_only=True, data_only=True
     )["Features"]
 
     rows = sheet.iter_rows(values_only=True)
@@ -251,13 +248,28 @@ def build_summary(original_summary, observations, persona_values):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Generate frozen Study Patient Summaries."
+    )
+    parser.add_argument(
+        "--workbook",
+        required=True,
+        type=Path,
+        help="Path to the FHIR feature-mapping Excel workbook.",
+    )
+    args = parser.parse_args()
+    workbook = args.workbook.expanduser().resolve()
+
+    if not workbook.is_file():
+        parser.error(f"Workbook not found: {workbook}")
+
     catalog = read_json(CATALOG)
     personas = read_json(PERSONAS)["personas"]
     questionnaire = read_json(
         ROOT / "projects/risk-prediction/src/assets/lr_study_questionnaire.json"
     )
-    mappings = load_mappings()
-    feature_mappings = load_feature_mappings(WORKBOOK)
+    mappings = load_mappings(workbook)
+    feature_mappings = load_feature_mappings(workbook)
 
     output = {
         "schemaVersion": 1,
