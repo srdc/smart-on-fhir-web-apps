@@ -73,17 +73,19 @@
     </div>
   </div>
   <!-- Save Button -->
-  <button
-    type="button"
-    (click)="save()"
-    class="btn btn-lg mt-3 text-white"
-    style="background-color:#e26d35;"
-    [disabled]="saving"
-  >
-    <span *ngIf="!saving">{{ studyCaseMode ? 'Calculate Risk' : 'Save Answers and Continue' }}</span>
-    <span *ngIf="saving">
-          <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-          Saving...
-        </span>
-  </button>
+  <div class="d-flex justify-content-end">
+    <button
+      type="button"
+      (click)="save()"
+      class="btn btn-lg mt-3 text-white"
+      style="background-color:#e26d35;"
+      [disabled]="saving"
+    >
+      <span *ngIf="!saving">{{ studyCaseMode ? 'Calculate Risk' : 'Save Answers and Continue' }}</span>
+      <span *ngIf="saving">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Saving...
+          </span>
+    </button>
+  </div>
 </form>

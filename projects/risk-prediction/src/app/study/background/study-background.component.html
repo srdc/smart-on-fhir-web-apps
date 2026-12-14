@@ -26,6 +26,8 @@
       <label class="form-label mt-3">11. Frequency of clinical risk calculator use (e.g. QRISK, FRAX, CHA₂DS₂-VASc)</label><select class="form-select" formControlName="clinicalRiskCalculatorFrequency"><option [ngValue]="null">Select</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="rarely">Rarely</option><option value="never">Never</option></select>
     </div></div>
     <div *ngIf="submitted && form.invalid" class="alert alert-danger">Please answer all required questions before continuing.</div>
-    <button type="submit" class="btn btn-primary">Begin study</button>
+    <div class="d-flex justify-content-end">
+      <button type="submit" class="btn btn-primary">Begin study</button>
+    </div>
   </form>
 </section>

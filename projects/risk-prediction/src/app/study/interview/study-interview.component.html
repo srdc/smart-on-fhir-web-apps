@@ -24,8 +24,10 @@
       </div>
     </section>
 
-    <button type="submit" class="btn btn-primary" [disabled]="submitting">
-      {{ submitting ? 'Submitting…' : 'Complete Interview' }}
-    </button>
+    <div class="d-flex justify-content-end">
+      <button type="submit" class="btn btn-primary" [disabled]="submitting">
+        {{ submitting ? 'Submitting…' : 'Complete Interview' }}
+      </button>
+    </div>
   </form>
 </section>

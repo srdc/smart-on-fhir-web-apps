@@ -61,6 +61,8 @@
     </fieldset>
 
     <div *ngIf="submissionError" class="alert alert-danger" role="alert">{{ submissionError }}</div>
-    <button type="submit" class="btn btn-primary">Submit comparison</button>
+    <div class="d-flex justify-content-end">
+      <button type="submit" class="btn btn-primary">Submit comparison</button>
+    </div>
   </form>
 </section>

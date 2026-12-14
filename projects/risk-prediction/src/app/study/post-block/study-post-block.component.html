@@ -79,6 +79,8 @@
     </section>
 
     <div *ngIf="submissionError" class="alert alert-danger" role="alert">{{ submissionError }}</div>
-    <button type="submit" class="btn btn-primary">Submit {{ sectionTitle }} questionnaire</button>
+    <div class="d-flex justify-content-end">
+      <button type="submit" class="btn btn-primary">Submit {{ sectionTitle }} questionnaire</button>
+    </div>
   </form>
 </section>
