@@ -34,8 +34,9 @@
   Questions marked <span class="text-danger">*</span> are used by the risk models of
   <ng-container *ngIf="allDiseasesSelected">the diseases</ng-container>
   <ng-container *ngIf="!allDiseasesSelected">the {{ selectedDiseaseCount }} diseases selected last</ng-container>
-  (the diseases are selected on the next page). Unanswered ones are replaced by population values, which makes the risk
-  less specific to the patient. Numeric answers are checked against the range of the patient's sex and age group
+  (the diseases are selected on the next page). Lab results the models use are marked
+  <span class="badge text-bg-light border">suggested</span>: fill them in when they are available.
+  Unanswered questions are replaced by population values, which makes the risk less specific to the patient. Numeric answers are checked against the range of the patient's sex and age group
   the models were trained on.
 </div>
 
@@ -66,6 +67,7 @@
               [answers]="answers"
               [modelInput]="modelInputOf(q.linkId)"
               [requiredBy]="requiredBy[q.linkId] ?? []"
+              [suggestedBy]="suggestedBy[q.linkId] ?? []"
               [showMissing]="missingWarning"
               (answerChanged)="onAnswerChanged($event)"
             ></rp-question>

@@ -40,6 +40,8 @@ export class FormComponent implements OnInit, OnDestroy {
   selectedDiseaseNames: { [id: string]: string } = {};
   /** Selected diseases' names per mandatory question linkId */
   requiredBy: { [linkId: string]: string[] | undefined } = {};
+  /** Selected diseases' names per suggested question linkId (lab results: used by the models, not required) */
+  suggestedBy: { [linkId: string]: string[] | undefined } = {};
   /** Set by a save with mandatory questions unanswered: they are highlighted, a second save continues anyway */
   missingWarning = false;
 
@@ -139,9 +141,10 @@ export class FormComponent implements OnInit, OnDestroy {
       const selected = info.diseases.filter(d => !previous || previous.includes(d.id));
       this.selectedDiseaseNames = Object.fromEntries(selected.map(d => [d.id, d.name]));
       this.requiredBy = {};
+      this.suggestedBy = {};
       for (const [linkId, input] of Object.entries(info.questions)) {
         const names = input.diseases.filter(id => id in this.selectedDiseaseNames).map(id => this.selectedDiseaseNames[id]);
-        if (names.length) this.requiredBy[linkId] = names;
+        if (names.length) (input.level === 'suggested' ? this.suggestedBy : this.requiredBy)[linkId] = names;
       }
       this.modelInfo = info;
     } catch (e) {

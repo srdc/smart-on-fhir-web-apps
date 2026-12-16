@@ -18,6 +18,13 @@ export interface QuestionModelInput {
   min?: number;
   max?: number;
   unit?: string;
+  /** UB feature category (blood_marker, urinalysis, anthropometry, ...) */
+  category?: string;
+  /**
+   * 'suggested' for lab results (often not at hand at the visit; the model imputes them): marked, but not counted as
+   * missing. 'required' (or absent) for the rest.
+   */
+  level?: 'required' | 'suggested';
 }
 
 export interface RiskModelInfo {

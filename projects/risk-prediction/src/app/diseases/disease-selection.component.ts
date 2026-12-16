@@ -7,7 +7,7 @@ import {AvailableDisease, ModelInputsService, RiskModelInfo} from '../model-inpu
 
 interface SelectableDisease extends AvailableDisease {
   selected: boolean;
-  /** Questions this disease's model uses / those not answered in the saved response */
+  /** Required questions this disease's model uses / those not answered in the saved response */
   inputCount: number;
   missingInputs: string[];
 }
@@ -164,10 +164,10 @@ export class DiseaseSelectionComponent implements OnInit {
   }
 }
 
-/** linkIds of the questions the disease's model uses */
+/** The required questions a disease's model uses (suggested lab results are not counted as missing) */
 function questionsOf(info: RiskModelInfo, disease: string): string[] {
   return Object.entries(info.questions)
-    .filter(([, input]) => input.diseases.includes(disease))
+    .filter(([, input]) => input.diseases.includes(disease) && input.level !== 'suggested')
     .map(([linkId]) => linkId);
 }
 

@@ -36,7 +36,7 @@
                      (change)="toggle(disease, $any($event.target).checked)">
               <label class="form-check-label" [for]="'disease-' + disease.id">{{ disease.name }}</label>
               <span *ngIf="disease.missingInputs.length" class="badge text-bg-warning ms-1"
-                    [title]="disease.missingInputs.length + ' of the ' + disease.inputCount + ' questions this model uses are not answered: the model uses population values for them'">
+                    [title]="disease.missingInputs.length + ' of the ' + disease.inputCount + ' required questions this model uses are not answered (suggested lab results not counted): the model uses population values for them'">
                 {{ disease.missingInputs.length }}/{{ disease.inputCount }} missing
               </span>
             </div>
