@@ -1,0 +1,51 @@
+@import "../../../theme/bootstrap-theme.scss";
+@import "../../../node_modules/bootstrap-icons/font/bootstrap-icons.min.css";
+@import "../../../node_modules/ng-smart-on-fhir/themes/bootstrap";
+
+.risk-critical { color: var(--bs-danger); }
+.risk-high { color: var(--bs-danger); }
+.risk-moderate { color: var(--bs-warning); }
+.risk-low { color: var(--bs-info); }
+
+.risk-ring {
+  width: 3em;
+  height: 3em;
+  line-height: 3em;
+  text-align: center;
+  border-radius: 100%;
+  border: 2px solid;
+}
+
+.shap-positive {
+  color: #9d070d;
+}
+
+.shap-negative {
+  color: #00a54f;
+}
+
+.pcs-border-primary-1 {
+  @extend .border;
+  @extend .border-pcs-primary !optional;
+  @extend .border-1;
+}
+
+.table-white {
+  background: #ffffff;
+  //& > thead, & > thead tr, & > tbody, & > tbody tr {
+  th {
+    background: var(--bs-light) !important;
+  }
+  td {
+    background: #ffffff !important;
+    color: var(--bs-emphasis-color);
+  }
+}
+
+.text-small {
+  font-size: .8rem !important;
+}
+
+.text-muted {
+  color: var(--stage-muted) !important;
+}

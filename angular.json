@@ -79,6 +79,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
+            "preserveSymlinks": true,
             "outputPath": "dist/acc_aha",
             "index": "projects/acc_aha/src/index.html",
             "browser": "projects/acc_aha/src/main.ts",
@@ -130,6 +131,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "acc_aha:build:production"
@@ -193,6 +201,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
+            "preserveSymlinks": true,
             "outputPath": "dist/qrisk2",
             "index": "projects/qrisk2/src/index.html",
             "browser": "projects/qrisk2/src/main.ts",
@@ -245,6 +254,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "qrisk2:build:production"
@@ -298,6 +314,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
+            "preserveSymlinks": true,
             "outputPath": "dist/advance",
             "index": "projects/advance/src/index.html",
             "browser": "projects/advance/src/main.ts",
@@ -349,6 +366,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "advance:build:production"
@@ -407,6 +431,7 @@
             "polyfills": [
               "zone.js"
             ],
+            "preserveSymlinks": true,
             "tsConfig": "projects/qrisk3/tsconfig.app.json",
             "assets": [
               "projects/qrisk3/src/favicon.ico",
@@ -452,6 +477,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "qrisk3:build:production"
@@ -515,6 +547,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
+            "preserveSymlinks": true,
             "outputPath": "dist/score",
             "index": "projects/score/src/index.html",
             "browser": "projects/score/src/main.ts",
@@ -567,6 +600,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "score:build:production"
@@ -668,6 +708,14 @@
                 }
               ],
               "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
               "fileReplacements": [{
                 "replace": "projects/shc-generator/src/environments/environment.ts",
                 "with": "projects/shc-generator/src/environments/environment-docker.ts"
@@ -683,6 +731,13 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "shc-generator:build:production"
@@ -722,6 +777,565 @@
             ],
             "scripts": []
           }
+        }
+      }
+    },
+    "risk-prediction": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "standalone": false
+        },
+        "@schematics/angular:directive": {
+          "standalone": false
+        },
+        "@schematics/angular:pipe": {
+          "standalone": false
+        }
+      },
+      "root": "projects/risk-prediction",
+      "sourceRoot": "projects/risk-prediction/src",
+      "prefix": "rp",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/risk-prediction",
+            "index": "projects/risk-prediction/src/index.html",
+            "browser": "projects/risk-prediction/src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "preserveSymlinks": true,
+            "tsConfig": "projects/risk-prediction/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/risk-prediction/src/favicon.ico",
+              "projects/risk-prediction/src/assets",
+              { "glob": "**/*", "input": "assets", "output": "assets" }
+            ],
+            "styles": [
+              "projects/risk-prediction/src/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.min.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/risk-prediction/src/environments/environment.ts",
+                  "with": "projects/risk-prediction/src/environments/environment-docker.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kb",
+                  "maximumError": "4kb"
+                }
+              ],
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "risk-prediction:build:production"
+            },
+            "development": {
+              "buildTarget": "risk-prediction:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "buildTarget": "risk-prediction:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "projects/risk-prediction/tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/risk-prediction/src/favicon.ico",
+              "projects/risk-prediction/src/assets",
+              { "glob": "**/*", "input": "assets", "output": "assets" }
+            ],
+            "styles": [
+              "projects/risk-prediction/src/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.min.js"
+            ]
+          }
+        }
+      }
+    },
+    "ui-components": {
+      "projectType": "library",
+      "root": "projects/ui-components",
+      "sourceRoot": "projects/ui-components/src",
+      "prefix": "ui",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/ui-components/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/ui-components/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/ui-components/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "tsConfig": "projects/ui-components/tsconfig.spec.json",
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ]
+          }
+        }
+      }
+    },
+    "medical-summary": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "skipTests": true,
+          "standalone": false
+        },
+        "@schematics/angular:class": {
+          "skipTests": true
+        },
+        "@schematics/angular:directive": {
+          "skipTests": true,
+          "standalone": false
+        },
+        "@schematics/angular:guard": {
+          "skipTests": true
+        },
+        "@schematics/angular:interceptor": {
+          "skipTests": true
+        },
+        "@schematics/angular:pipe": {
+          "skipTests": true,
+          "standalone": false
+        },
+        "@schematics/angular:resolver": {
+          "skipTests": true
+        },
+        "@schematics/angular:service": {
+          "skipTests": true
+        }
+      },
+      "root": "projects/medical-summary",
+      "sourceRoot": "projects/medical-summary/src",
+      "prefix": "ms",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/medical-summary",
+            "index": "projects/medical-summary/src/index.html",
+            "browser": "projects/medical-summary/src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "preserveSymlinks": true,
+            "tsConfig": "projects/medical-summary/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/medical-summary/src/favicon.ico",
+              "projects/medical-summary/src/assets",
+              { "glob": "**/*", "input": "assets", "output": "assets" }
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "projects/medical-summary/src",
+                "projects/ui-components/src",
+                "node_modules",
+                "theme"
+              ]
+            },
+            "styles": [
+              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "projects/medical-summary/src/styles.scss"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kb",
+                  "maximumError": "4kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "medical-summary:build:production"
+            },
+            "development": {
+              "buildTarget": "medical-summary:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "buildTarget": "medical-summary:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "projects/medical-summary/tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/medical-summary/src/favicon.ico",
+              "projects/medical-summary/src/assets",
+              { "glob": "**/*", "input": "assets", "output": "assets" }
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "projects/medical-summary/src",
+                "projects/ui-components/src",
+                "node_modules",
+                "theme"
+              ]
+            },
+            "styles": [
+              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "projects/medical-summary/src/styles.scss"
+            ],
+            "scripts": []
+          }
+        }
+      }
+    },
+    "dashboard": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "standalone": false
+        },
+        "@schematics/angular:directive": {
+          "standalone": false
+        },
+        "@schematics/angular:pipe": {
+          "standalone": false
+        }
+      },
+      "root": "projects/dashboard",
+      "sourceRoot": "projects/dashboard/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/dashboard",
+            "index": "projects/dashboard/src/index.html",
+            "browser": "projects/dashboard/src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "preserveSymlinks": true,
+            "tsConfig": "projects/dashboard/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/dashboard/src/favicon.ico",
+              "projects/dashboard/src/assets",
+              {
+                "glob": "**/*",
+                "input": "assets",
+                "output": "assets"
+              }
+            ],
+            "styles": [
+              "projects/dashboard/src/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.min.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/dashboard/src/environments/environment.ts",
+                  "with": "projects/dashboard/src/environments/environment-docker.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kb",
+                  "maximumError": "4kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "dashboard:build:production"
+            },
+            "development": {
+              "buildTarget": "dashboard:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "buildTarget": "dashboard:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "projects/dashboard/tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/dashboard/src/favicon.ico",
+              "projects/dashboard/src/assets",
+              {
+                "glob": "**/*",
+                "input": "assets",
+                "output": "assets"
+              }
+            ],
+            "styles": [
+              "projects/dashboard/src/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.min.js"
+            ]
+          }
+        }
+      }
+    },
+    "demonstrator": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "standalone": false
+        },
+        "@schematics/angular:directive": {
+          "standalone": false
+        },
+        "@schematics/angular:pipe": {
+          "standalone": false
+        }
+      },
+      "root": "projects/demonstrator",
+      "sourceRoot": "projects/demonstrator/src",
+      "prefix": "demo",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/demonstrator",
+            "index": "projects/demonstrator/src/index.html",
+            "browser": "projects/demonstrator/src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "preserveSymlinks": true,
+            "tsConfig": "projects/demonstrator/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "projects/demonstrator/src/favicon.ico",
+              "projects/demonstrator/src/assets",
+              {
+                "glob": "**/*",
+                "input": "assets",
+                "output": "assets"
+              }
+            ],
+            "styles": [
+              "projects/demonstrator/src/styles.scss"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.min.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/demonstrator/src/environments/environment.ts",
+                  "with": "projects/demonstrator/src/environments/environment-docker.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kb",
+                  "maximumError": "4kb"
+                }
+              ],
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "testing": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/demonstrator/src/environments/environment.ts",
+                  "with": "projects/demonstrator/src/environments/environment-testing.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "proxyConfig": "projects/demonstrator/proxy.conf.json",
+            "prebundle": {
+              "exclude": [
+                "ng-smart-on-fhir"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "demonstrator:build:production"
+            },
+            "development": {
+              "buildTarget": "demonstrator:build:development"
+            },
+            "testing": {
+              "buildTarget": "demonstrator:build:testing",
+              "proxyConfig": "projects/demonstrator/proxy.conf.testing.json"
+            }
+          },
+          "defaultConfiguration": "development"
         }
       }
     }

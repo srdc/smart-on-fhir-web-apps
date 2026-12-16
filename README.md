@@ -14,7 +14,7 @@ npm install
 
 ## Live Demo
 
-Visit the live demo at [SRDC deployment](https://kroniq.srdc.com.tr/smart-apps/qrisk3/login) or try EHR launch from the [SMART App Gallery](https://apps.smarthealthit.org/app/srdc-qrisk2).
+Visit the live demo at [SRDC deployment](https://stage.srdc.com.tr/qrisk3/login) or try EHR launch from the [SMART App Gallery](https://apps.smarthealthit.org/app/srdc-qrisk2).
 
 You can use the different login options provided. For epic, use the test practitioner account and example patients specified in their [docs](https://fhir.epic.com/Documentation?docId=testpatients).
 
@@ -40,6 +40,8 @@ And 5 applications which are the user interfaces for the CDS services implemente
 - **qrisk3**: Interface for [QRISK3](https://qrisk.org/) service
 - **score**: Interface for [SCORE2](https://www.escardio.org/Education/Practice-Tools/CVD-prevention-toolbox/SCORE-Risk-Charts) service
 - **~~shc-generator~~**: An example application to store and share Smart Health Cards (requires SHL server application, which is not yet available in Github)
+- **demonstrator**: STAGE WP7 storyboard demonstrator: the four storyboard patients, their stories step by step next to the
+  risk-prediction app (in a frame), and simulated partner applications; see [projects/demonstrator/README.md](projects/demonstrator/README.md)
 
 Even the application codes are simple and similar, the Angular Monorepo architecture is chosen so the service interfaces can be deployed as separate applications.
 
@@ -170,11 +172,12 @@ applications. You can build the libraries and applications:
 ```
 call ng build cds-hooks
 call ng build common
-call ng build qrisk2 --configuration production --base-href /smart-apps/qrisk/ --deploy-url /smart-apps/qrisk/
-call ng build qrisk3 --configuration production --base-href /smart-apps/qrisk3/ --deploy-url /smart-apps/qrisk3/
-call ng build advance --configuration production --base-href /smart-apps/advance/ --deploy-url /smart-apps/advance/
-call ng build acc_aha --configuration production --base-href /smart-apps/acc_aha/ --deploy-url /smart-apps/acc_aha/
-call ng build score --configuration production --base-href /smart-apps/score2/ --deploy-url /smart-apps/score2/
+call ng build qrisk2 --configuration production --base-href /qrisk/ --deploy-url /qrisk/
+call ng build qrisk3 --configuration production --base-href /qrisk3/ --deploy-url /qrisk3/
+call ng build advance --configuration production --base-href /advance/ --deploy-url /advance/
+call ng build acc_aha --configuration production --base-href /acc_aha/ --deploy-url /acc_aha/
+call ng build score --configuration production --base-href /score2/ --deploy-url /score2/
+... (each app at /<app>/, the dashboard at /: build-docker.bat)
 ```
 
 Then, build the docker image:

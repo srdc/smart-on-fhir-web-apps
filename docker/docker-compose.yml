@@ -5,8 +5,9 @@ services:
     image: srdc/smart-apps
     container_name: smart-apps
     environment:
-      - SERVER_NAME=localhost
-      - SERVER_PATH=/smart-apps/
+      - SERVER_NAME=stage.srdc.com.tr
+      - SERVER_PATH=/
     ports:
-      - "4800:80"
+      # stage.srdc.com.tr nginx: location / -> 127.0.0.1:7700 (the dashboard at /, the apps at /<app>/)
+      - "127.0.0.1:7700:80"
     restart: always

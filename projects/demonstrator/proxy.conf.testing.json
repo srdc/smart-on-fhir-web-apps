@@ -1,0 +1,22 @@
+{
+  "/risk-prediction": {
+    "target": "https://stage.testing.eu",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/fhir": {
+    "target": "https://stage.testing.eu",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/shl": {
+    "target": "https://stage.testing.eu",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/onauth": {
+    "target": "https://stage.testing.eu",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

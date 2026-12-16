@@ -1,8 +1,15 @@
-const appBaseUrl = 'https://kroniq.srdc.com.tr/smart-apps/score2';
-const cdsBaseUrl = 'https://kroniq.srdc.com.tr/smart-cds';
+// The host the apps are served from: https://stage.srdc.com.tr, or https://stage.testing.eu locally
+// (stage-fhir-repository/deploy/testing)
+const host = window.location.origin;
+const appBaseUrl = host + '/score2';
+// STAGE repository (stage-fhir-repository/deploy/stage-srdc)
+const stage = {fhir: host + '/fhir'};
+const onAuth = host + '/onauth/api/smart';
 
 export const environment = {
   smart: {
+    // the session is shared with the other STAGE apps on this origin (e.g. opened from the dashboard)
+    authStorage: <'localStorage'>'localStorage',
     clientIds: {
       'https://lforms-smart-fhir.nlm.nih.gov/v/r4/fhir': 'srdc-qrisk',
       'http://launch.smarthealthit.org/v/r4/fhir': 'srdc-qrisk',
@@ -11,23 +18,39 @@ export const environment = {
     redirectUrl: appBaseUrl + '/callback',
     loginClients: [
       {
+        // STAGE: login with a patient context
+        label: 'STAGE',
+        image: 'assets/stage-x-repofyr.png',
+        iss: stage.fhir,
+        isPublic: false,
+        redirectUri: appBaseUrl + '/callback',
+        clientId: 'smart-test',
+        scope: 'profile openid email roles offline_access launch/patient user/*.* patient/*.*',
+        aud: 'fhir-repo',
+        promptLogin: true,
+        logoutUri: onAuth + '/logout?post_logout_redirect_uri=' + appBaseUrl + '/login'
+      },
+      {
+        // STAGE without a patient context (no launch/patient): clinicians choose a patient in the record or import
+        // the patient's Smart Health Card/Link (the patient selection page)
+        label: 'STAGE (select patient)',
+        image: 'assets/scan-shc.png',
+        iss: stage.fhir,
+        isPublic: false,
+        redirectUri: appBaseUrl + '/callback',
+        clientId: 'smart-test',
+        scope: 'profile openid email roles offline_access user/*.* patient/*.*',
+        aud: 'fhir-repo',
+        promptLogin: true,
+        logoutUri: onAuth + '/logout?post_logout_redirect_uri=' + appBaseUrl + '/login'
+      },
+      {
         label: 'EPIC',
         image: 'https://fhir.epic.com/Content/images/EpicOnFhir.png',
         iss: 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4/',
         redirectUri: appBaseUrl + '/callback',
         clientId: '9dc58e42-28ea-446c-8a07-40b169a5b112',
         scope: 'launch launch/patient patient/*.*'
-      },
-      {
-        label: 'Kroniq',
-        image: 'https://kroniq.health/img/kroniq-colored.png',
-        iss: 'https://kroniq.srdc.com.tr/fhir',
-        redirectUri: appBaseUrl + '/callback',
-        clientId: 'smart-test',
-        scope: 'profile openid email roles offline_access launch/patient user/*.* patient/*.*',
-        aud: 'fhir-repo',
-        promptLogin: true,
-        logoutUri: 'https://kroniq.srdc.com.tr/onauth/api/adlife/logout?post_logout_redirect_uri=' + appBaseUrl + '/login'
       }
     ],
     launchClients: [
@@ -38,7 +61,10 @@ export const environment = {
       }
     ]
   },
+  // The CDS services of each repository are at <FHIR base>/cds-hooks: calls go to the repository the user is logged in
+  // to (the fhirServer of the call), the others (e.g. definitions) to STAGE
   cds: {
-    baseUrl: cdsBaseUrl
+    baseUrl: stage.fhir,
+    baseUrls: {[stage.fhir]: stage.fhir}
   }
 }

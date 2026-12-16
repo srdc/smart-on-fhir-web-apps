@@ -17,4 +17,3 @@ export class AppComponent extends CdsBaseComponent implements CDSInitializer {
   }
 
 }
-

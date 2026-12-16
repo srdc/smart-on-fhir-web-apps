@@ -1,0 +1,26 @@
+/* Entire page layout */
+html, body {
+  height: 100%;
+  background: #f8f9fb;
+}
+
+/* Sidebar wrapper to match STAGE */
+.sidebar-wrapper {
+  background: #ffffff;
+  border-right: 1px solid #e5e7eb;
+  overflow-y: auto;
+  padding: 0; /* clean edge */
+}
+
+/* Main content */
+.main-content-area {
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+/* Sidebar full height on large screens only: on small screens it is stacked above the content */
+@media (min-width: 992px) {
+  .min-vh-lg-100 {
+    min-height: 100vh;
+  }
+}
