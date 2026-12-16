@@ -3,27 +3,26 @@ import {Router} from '@angular/router';
 import {CdsHooksService} from 'cds-hooks';
 import {SmartOnFhirService} from 'ng-smart-on-fhir';
 import {SAVED_RESPONSE_KEY} from '../form/form.component';
+import {AvailableDisease, ModelInputsService, RiskModelInfo} from '../model-inputs.service';
 
-interface SelectableDisease {
-  id: string;        // sent to risk_prediction (ML service disease name)
-  name: string;
-  group?: string;
+interface SelectableDisease extends AvailableDisease {
   selected: boolean;
+  /** Questions this disease's model uses / those not answered in the saved response */
+  inputCount: number;
+  missingInputs: string[];
 }
 
 /**
  * Step between the saved questionnaire and the results: the user selects the diseases to calculate the risk
  * for. The list comes from the risk_prediction_diseases CDS service; the selection is sent to risk_prediction
- * (context 'diseases'), which asks the ML service for these diseases only.
+ * (context 'diseases'), which asks the ML service for these diseases only. For each disease it shows how many of
+ * the questions its model uses are not answered (the model then uses population values for them).
  */
 @Component({
   selector: 'rp-disease-selection',
   templateUrl: './disease-selection.component.html'
 })
 export class DiseaseSelectionComponent implements OnInit {
-  /** localStorage key of the last selection (pre-selected next time) */
-  private static readonly SELECTION_KEY = 'risk_prediction_selected_diseases';
-
   patient?: fhir4.Patient;
   questionnaireResponse?: fhir4.QuestionnaireResponse;
   diseases: SelectableDisease[] = [];
@@ -32,10 +31,16 @@ export class DiseaseSelectionComponent implements OnInit {
   calculating = false;
   error: string | undefined;
 
-  constructor(private cds: CdsHooksService<any>, private sof: SmartOnFhirService, private router: Router) {}
+  constructor(private cds: CdsHooksService<any>, private sof: SmartOnFhirService, private router: Router,
+              private modelInputs: ModelInputsService) {}
 
   get selectedCount(): number {
     return this.diseases.filter(d => d.selected).length;
+  }
+
+  /** Selected diseases whose model misses answers */
+  get selectedWithMissing(): SelectableDisease[] {
+    return this.diseases.filter(d => d.selected && d.missingInputs.length);
   }
 
   async ngOnInit(): Promise<void> {
@@ -46,24 +51,22 @@ export class DiseaseSelectionComponent implements OnInit {
         this.error = 'No saved questionnaire response was found for this patient. Please complete and save the questionnaire first.';
         return;
       }
-      const client = await this.sof.getClient();
-      const response = await this.cds.callService({
-        serviceId: 'risk_prediction_diseases',
-        language: 'en',
-        // The CDS services read the patient's data with the app's FHIR access token
-        fhirServer: client?.state?.serverUrl,
-        fhirAuthorization: client?.state?.tokenResponse,
-        context: {patientId: this.patient?.id},
-        prefetch: {patient: this.patient}
-      });
-      const detail = response?.cards?.[0]?.detail;
-      const available: { id: string, name: string, group?: string }[] = detail ? JSON.parse(this.decode(detail)).diseases ?? [] : [];
-      if (!available.length) {
+      const info = await this.modelInputs.load(this.patient!);
+      if (!info.diseases.length) {
         this.error = 'The list of diseases could not be retrieved from the risk prediction service.';
         return;
       }
-      const previous = this.loadSelection();
-      this.diseases = available.map(d => ({...d, selected: previous ? previous.includes(d.id) : true}));
+      const answered = answeredLinkIds(this.questionnaireResponse.item ?? []);
+      const previous = ModelInputsService.loadSelection();
+      this.diseases = info.diseases.map(d => {
+        const inputs = questionsOf(info, d.id);
+        return {
+          ...d,
+          selected: previous ? previous.includes(d.id) : true,
+          inputCount: inputs.length,
+          missingInputs: inputs.filter(linkId => !answered.has(linkId))
+        };
+      });
       for (const d of this.diseases) {
         const name = d.group || 'Other';
         let group = this.groups.find(g => g.name === name);
@@ -83,20 +86,28 @@ export class DiseaseSelectionComponent implements OnInit {
 
   setAll(selected: boolean): void {
     this.diseases.forEach(d => d.selected = selected);
+    this.saveSelection();
   }
 
   setGroup(group: { diseases: SelectableDisease[] }, selected: boolean): void {
     group.diseases.forEach(d => d.selected = selected);
+    this.saveSelection();
+  }
+
+  toggle(disease: SelectableDisease, selected: boolean): void {
+    disease.selected = selected;
+    this.saveSelection();
+  }
+
+  /** Kept also when going back: the questionnaire then marks the questions of these diseases' models */
+  private saveSelection(): void {
+    ModelInputsService.saveSelection(this.diseases.filter(d => d.selected).map(d => d.id));
   }
 
   async calculate(): Promise<void> {
     const selected = this.diseases.filter(d => d.selected).map(d => d.id);
     if (!selected.length || !this.questionnaireResponse) return;
-    try {
-      localStorage.setItem(DiseaseSelectionComponent.SELECTION_KEY, JSON.stringify(selected));
-    } catch (e) {
-      // ignore (storage not available)
-    }
+    ModelInputsService.saveSelection(selected);
     this.calculating = true;
     this.error = undefined;
     try {
@@ -125,6 +136,7 @@ export class DiseaseSelectionComponent implements OnInit {
   }
 
   backToQuestionnaire(): void {
+    this.saveSelection();
     this.router.navigate(['/form']);
   }
 
@@ -150,20 +162,20 @@ export class DiseaseSelectionComponent implements OnInit {
       .filter((r: fhir4.QuestionnaireResponse) => r?.resourceType === 'QuestionnaireResponse' && !!r.authored)
       .sort((a: fhir4.QuestionnaireResponse, b: fhir4.QuestionnaireResponse) => Date.parse(b.authored!) - Date.parse(a.authored!))[0];
   }
+}
 
-  private loadSelection(): string[] | undefined {
-    try {
-      const saved = localStorage.getItem(DiseaseSelectionComponent.SELECTION_KEY);
-      return saved ? JSON.parse(saved) : undefined;
-    } catch (e) {
-      return undefined;
-    }
-  }
+/** linkIds of the questions the disease's model uses */
+function questionsOf(info: RiskModelInfo, disease: string): string[] {
+  return Object.entries(info.questions)
+    .filter(([, input]) => input.diseases.includes(disease))
+    .map(([linkId]) => linkId);
+}
 
-  /** The card detail is HTML-escaped JSON (mustache template) */
-  private decode(text: string): string {
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = text;
-    return textarea.value;
+/** linkIds of the answered items of a response */
+function answeredLinkIds(items: fhir4.QuestionnaireResponseItem[], into = new Set<string>()): Set<string> {
+  for (const item of items) {
+    if (item.answer?.length) into.add(item.linkId);
+    if (item.item) answeredLinkIds(item.item, into);
   }
+  return into;
 }

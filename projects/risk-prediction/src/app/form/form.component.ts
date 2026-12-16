@@ -5,6 +5,7 @@ import { CdsHooksService } from 'cds-hooks';
 import { SmartOnFhirService } from "ng-smart-on-fhir";
 import {MenuService} from "../menu.service";
 import {environment} from "../../environments/environment";
+import {ModelInputsService, QuestionModelInput, RiskModelInfo} from "../model-inputs.service";
 
 /** sessionStorage key of the response saved last; the disease selection page sends it to risk_prediction */
 export const SAVED_RESPONSE_KEY = 'risk_prediction_qr';
@@ -33,12 +34,22 @@ export class FormComponent implements OnInit, OnDestroy {
   savedResponse: fhir4.QuestionnaireResponse | undefined;
   readonly savedResponseMaxAgeDays: number = environment.riskPrediction?.savedResponseMaxAgeDays ?? 7;
 
+  /** The questions the risk models use (undefined while loading or if the ML service does not describe them) */
+  modelInfo?: RiskModelInfo;
+  /** Names of the selected diseases (the last selection, or all), by disease id */
+  selectedDiseaseNames: { [id: string]: string } = {};
+  /** Selected diseases' names per mandatory question linkId */
+  requiredBy: { [linkId: string]: string[] | undefined } = {};
+  /** Set by a save with mandatory questions unanswered: they are highlighted, a second save continues anyway */
+  missingWarning = false;
+
   constructor(
     private http: HttpClient,
     private cdsHooksService: CdsHooksService<any>,
     private router: Router,
     private sof: SmartOnFhirService,
-    private menuService: MenuService
+    private menuService: MenuService,
+    private modelInputs: ModelInputsService
   ) {}
 
   ngOnDestroy() {
@@ -50,6 +61,9 @@ export class FormComponent implements OnInit, OnDestroy {
 
     try {
       this.patient = await this.sof.getPatient();
+
+      // The questions the risk models use (in parallel; the form works without them)
+      this.loadModelInputs();
 
       // Load questionnaire
       await this.loadQuestionnaire();
@@ -111,6 +125,61 @@ export class FormComponent implements OnInit, OnDestroy {
       console.error('Error loading questionnaire:', err);
       throw err;
     }
+  }
+
+  /**
+   * Which questions the models of the selected diseases use (mandatory) and the models' accepted ranges, from
+   * risk_prediction_diseases. The selection is the one made last on the disease page (all diseases the first time).
+   */
+  private async loadModelInputs(): Promise<void> {
+    if (!this.patient) return;
+    try {
+      const info = await this.modelInputs.load(this.patient);
+      const previous = ModelInputsService.loadSelection();
+      const selected = info.diseases.filter(d => !previous || previous.includes(d.id));
+      this.selectedDiseaseNames = Object.fromEntries(selected.map(d => [d.id, d.name]));
+      this.requiredBy = {};
+      for (const [linkId, input] of Object.entries(info.questions)) {
+        const names = input.diseases.filter(id => id in this.selectedDiseaseNames).map(id => this.selectedDiseaseNames[id]);
+        if (names.length) this.requiredBy[linkId] = names;
+      }
+      this.modelInfo = info;
+    } catch (e) {
+      console.error('Error loading the risk models\' inputs (no mandatory questions / ranges shown):', e);
+    }
+  }
+
+  get selectedDiseaseCount(): number {
+    return Object.keys(this.selectedDiseaseNames).length;
+  }
+
+  get allDiseasesSelected(): boolean {
+    return this.selectedDiseaseCount === (this.modelInfo?.diseases.length ?? 0);
+  }
+
+  modelInputOf(linkId: string): QuestionModelInput | undefined {
+    return this.modelInfo?.questions[linkId];
+  }
+
+  /** Mandatory questions (of the questionnaire) without an answer */
+  get missingMandatory(): any[] {
+    return this.groups.flatMap((g: any) => g.item ?? [])
+      .filter((q: any) => (q.required || this.requiredBy[q.linkId]) && !this.hasAnswer(q, this.answers[q.linkId]));
+  }
+
+  getMissingCountInGroup(group: any): number {
+    return (group.item ?? []).filter((q: any) =>
+      (q.required || this.requiredBy[q.linkId]) && !this.hasAnswer(q, this.answers[q.linkId])).length;
+  }
+
+  /** Answers outside the models' ranges (the models clip them) */
+  get outOfRangeCount(): number {
+    return this.groups.flatMap((g: any) => g.item ?? []).filter((q: any) => {
+      const input = this.modelInputOf(q.linkId);
+      const value = this.answers[q.linkId];
+      if (!input || (q.type !== 'decimal' && q.type !== 'integer') || !this.hasAnswer(q, value)) return false;
+      return (input.min !== undefined && Number(value) < input.min) || (input.max !== undefined && Number(value) > input.max);
+    }).length;
   }
 
   /**
@@ -423,6 +492,13 @@ export class FormComponent implements OnInit, OnDestroy {
   }
 
   async save() {
+    // Mandatory questions unanswered: highlight them first; saving again continues (the models then use
+    // population values for the missing answers)
+    if (!this.missingWarning && this.missingMandatory.length) {
+      this.missingWarning = true;
+      setTimeout(() => document.getElementById('missing-warning')?.scrollIntoView({behavior: 'smooth'}));
+      return;
+    }
     this.saving = true;
 
     try {

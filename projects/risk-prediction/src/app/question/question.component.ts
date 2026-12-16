@@ -1,4 +1,5 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {QuestionModelInput} from '../model-inputs.service';
 
 @Component({
   selector: 'rp-question',
@@ -9,9 +10,46 @@ export class QuestionComponent {
   @Input() q: any;                    // Questionnaire item
   @Input() answers: any = {};         // Full answer object from parent form
   @Input() isPrefilled: boolean = false;  // NEW: Is this answer pre-filled?
+  /** The model input this question answers (risk_prediction_diseases), if any */
+  @Input() modelInput?: QuestionModelInput;
+  /** Names of the selected diseases whose model uses this question: it is mandatory if any */
+  @Input() requiredBy: string[] = [];
+  /** Highlight the question if mandatory and not answered (after a save attempt) */
+  @Input() showMissing = false;
   @Output() answerChanged = new EventEmitter<{ linkId: string, value: any }>();
 
   enabled = true;
+
+  get mandatory(): boolean {
+    return !!this.q?.required || this.requiredBy.length > 0;
+  }
+
+  get missing(): boolean {
+    const value = this.answers?.[this.q.linkId];
+    return this.mandatory && (value === undefined || value === null || value === '' ||
+      (Array.isArray(value) && !value.length));
+  }
+
+  get requiredByTitle(): string {
+    return this.requiredBy.length ? 'Used by the risk model of: ' + this.requiredBy.join(', ') : '';
+  }
+
+  /** The model's range, for numeric questions that have one */
+  get hasRange(): boolean {
+    return (this.q.type === 'decimal' || this.q.type === 'integer') &&
+      (this.modelInput?.min !== undefined || this.modelInput?.max !== undefined);
+  }
+
+  /** The bound the model clips the answer to, if the answer is outside the model's range */
+  get clippedTo(): number | undefined {
+    const raw = this.answers?.[this.q.linkId];
+    if (!this.hasRange || raw === undefined || raw === null || raw === '') return undefined;
+    const value = Number(raw);
+    if (Number.isNaN(value)) return undefined;
+    if (this.modelInput!.min !== undefined && value < this.modelInput!.min) return this.modelInput!.min;
+    if (this.modelInput!.max !== undefined && value > this.modelInput!.max) return this.modelInput!.max;
+    return undefined;
+  }
 
   // Answer options of yes/no (boolean) questions
   readonly booleanOptions = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];

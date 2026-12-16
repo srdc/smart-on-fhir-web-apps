@@ -33,11 +33,23 @@
             <div class="form-check" *ngFor="let disease of group.diseases">
               <input class="form-check-input" type="checkbox" [id]="'disease-' + disease.id"
                      [checked]="disease.selected" [disabled]="calculating"
-                     (change)="disease.selected = $any($event.target).checked">
+                     (change)="toggle(disease, $any($event.target).checked)">
               <label class="form-check-label" [for]="'disease-' + disease.id">{{ disease.name }}</label>
+              <span *ngIf="disease.missingInputs.length" class="badge text-bg-warning ms-1"
+                    [title]="disease.missingInputs.length + ' of the ' + disease.inputCount + ' questions this model uses are not answered: the model uses population values for them'">
+                {{ disease.missingInputs.length }}/{{ disease.inputCount }} missing
+              </span>
             </div>
           </div>
         </div>
+      </div>
+
+      <div *ngIf="selectedWithMissing.length" class="alert alert-warning mb-0">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        For {{ selectedWithMissing.length }} of the selected diseases, questions their model uses are not answered
+        (marked <span class="badge text-bg-warning">missing</span>). The model then uses population values for them,
+        so the risk is less specific to the patient. Go back to the questionnaire to complete them: the questions of the
+        selected diseases are marked there with <span class="text-danger">*</span>.
       </div>
     </ng-container>
 
