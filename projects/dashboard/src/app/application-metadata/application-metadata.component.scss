@@ -354,3 +354,8 @@ details[open] > summary {
   font-weight: 600;
 
 }
+
+/* Model Facts — dashboard-specific style overrides */
+.model-facts .accordion-item:first-child {
+  border-top: 0;
+}

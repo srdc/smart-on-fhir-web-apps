@@ -1,0 +1,314 @@
+<details class="performance-table-section">
+
+    <summary>
+      All Metrics as a Sortable Table
+    </summary>
+  
+    <div class="table-controls">
+  
+      <!-- Search and sorting -->
+  
+      <div class="primary-controls">
+  
+        <div class="control-group">
+  
+          <label for="condition-search">
+            Search condition
+          </label>
+  
+          <input
+            id="condition-search"
+            type="search"
+            class="form-control"
+            placeholder="Search by condition name..."
+            [value]="searchTerm"
+            (input)="setSearch($event)"
+          />
+  
+        </div>
+  
+        <div class="control-group">
+  
+          <label for="sort-column">
+            Sort by
+          </label>
+  
+          <select
+            id="sort-column"
+            class="form-select"
+            [ngModel]="sortColumnId"
+            (ngModelChange)="setSortColumn($event)">
+          
+            <option
+              *ngFor="let column of columns"
+              [value]="column.id">
+          
+              {{ column.label }}
+          
+            </option>
+          
+          </select>
+  
+        </div>
+  
+        <div class="control-group">
+  
+          <label for="sort-direction">
+            Order
+          </label>
+  
+          <select
+            id="sort-direction"
+            class="form-select"
+            [ngModel]="sortDirection"
+            (ngModelChange)="setSortDirection($event)">
+          
+            <option value="asc">
+              {{ sortColumn?.numeric
+                  ? 'Low to high'
+                  : 'A to Z' }}
+            </option>
+          
+            <option value="desc">
+              {{ sortColumn?.numeric
+                  ? 'High to low'
+                  : 'Z to A' }}
+            </option>
+          
+          </select>
+  
+        </div>
+  
+      </div>
+  
+  
+      <!-- Metric filters -->
+  
+      <div
+        class="metric-filters"
+        *ngIf="metricFilters.length > 0">
+  
+        <p class="filter-help">
+          Show conditions that match all of the following filters.
+        </p>
+  
+        <div
+          *ngFor="let filter of metricFilters; let i = index"
+          class="filter-controls">
+  
+          <div class="control-group">
+  
+            <label [attr.for]="'filter-metric-' + i">
+              Metric
+            </label>
+  
+            <select
+              [id]="'filter-metric-' + i"
+              class="form-select"
+              [value]="filter.columnId"
+              (change)="setFilterColumn(i, $event)">
+  
+              <option
+                *ngFor="let column of numericColumns"
+                [value]="column.id">
+  
+                {{ column.label }}
+  
+              </option>
+  
+            </select>
+  
+          </div>
+  
+          <div class="control-group">
+  
+            <label [attr.for]="'filter-operator-' + i">
+              Comparison
+            </label>
+  
+            <select
+              [id]="'filter-operator-' + i"
+              class="form-select"
+              [value]="filter.operator"
+              (change)="setFilterOperator(i, $event)">
+  
+              <option value="gt">
+                Greater than (&gt;)
+              </option>
+  
+              <option value="lt">
+                Less than (&lt;)
+              </option>
+  
+              <option value="gte">
+                Greater than or equal to (≥)
+              </option>
+  
+              <option value="lte">
+                Less than or equal to (≤)
+              </option>
+  
+            </select>
+  
+          </div>
+  
+          <div class="control-group">
+  
+            <label [attr.for]="'filter-value-' + i">
+              Value
+            </label>
+  
+            <input
+              [id]="'filter-value-' + i"
+              type="number"
+              step="any"
+              class="form-control"
+              placeholder="Enter value"
+              [value]="filter.value ?? ''"
+              (input)="setFilterValue(i, $event)"
+            />
+  
+          </div>
+  
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            (click)="removeFilter(i)">
+  
+            Remove
+  
+          </button>
+  
+        </div>
+  
+      </div>
+  
+  
+      <!-- Filter actions -->
+  
+      <div class="filter-actions">
+  
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="addFilter()">
+  
+          + Add Metric Filter
+  
+        </button>
+  
+        <button
+          *ngIf="metricFilters.length > 0 || searchTerm"
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="clearFilters()">
+  
+          Clear Filters
+  
+        </button>
+  
+      </div>
+  
+  
+      <!-- Result count -->
+  
+      <p class="result-count">
+        Showing {{ displayedDiseases.length }}
+        of {{ totalConditions }} conditions
+      </p>
+  
+    </div>
+  
+  
+    <!-- Performance table -->
+  
+    <div class="table-responsive">
+  
+      <table class="performance-table">
+  
+        <thead>
+  
+          <tr>
+  
+            <th *ngFor="let column of columns">
+              {{ column.label }}
+            </th>
+  
+          </tr>
+  
+        </thead>
+  
+        <tbody>
+  
+          <tr *ngFor="let disease of paginatedDiseases">
+  
+            <td
+              *ngFor="let column of columns"
+              [ngClass]="getCellClass(disease, column)">
+  
+              {{ formatValue(disease, column) }}
+  
+            </td>
+  
+          </tr>
+  
+          <tr *ngIf="displayedDiseases.length === 0">
+  
+            <td
+              [attr.colspan]="columns.length"
+              class="text-center">
+  
+              No matching conditions.
+  
+            </td>
+  
+          </tr>
+  
+        </tbody>
+  
+      </table>
+  
+    </div>
+
+    <!-- Pagination -->
+
+    <div
+      class="table-pagination"
+      *ngIf="totalPages > 1">
+
+      <span class="pagination-info">
+        Showing {{ pageStart }}–{{ pageEnd }}
+        of {{ displayedDiseases.length }} conditions
+      </span>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        <span class="page-indicator">
+          {{ currentPage }} / {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>    
+  
+  </details>
