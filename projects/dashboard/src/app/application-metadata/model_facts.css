@@ -1,0 +1,254 @@
+/* Model Facts card — assets_stage/model_facts.css  (replaces the earlier file)
+ *
+ * Visual language from the FDA Nutrition Facts panel as adapted for clinical
+ * machine learning by Sendak et al. (npj Digital Medicine, 2020): rules of
+ * varying weight instead of boxes, labels and values in fixed columns, heavy
+ * type for headings, and nothing decorative. It should read as a regulated
+ * medical artefact rather than as another panel on a web page.
+ *
+ * Colours go through variables so the card inverts in dark mode rather than
+ * staying a white rectangle.
+ */
+
+.model-facts {
+    --mf-ink: #111418;
+    --mf-paper: #ffffff;
+    --mf-muted: #5d6673;
+    --mf-hair: rgba(17, 20, 24, 0.18);
+    --mf-alert: #b42318;
+    --mf-alert-bg: #fef3f2;
+
+    border: 2px solid var(--mf-ink);
+    background: var(--mf-paper);
+    color: var(--mf-ink);
+    padding: 0.85rem 1rem 0.9rem;
+    font-size: 0.84rem;
+    line-height: 1.38;
+}
+
+[data-theme="dark"] .model-facts {
+    --mf-ink: #e9edf2;
+    --mf-paper: #161a1f;
+    --mf-muted: #9aa5b1;
+    --mf-hair: rgba(233, 237, 242, 0.22);
+    --mf-alert: #ff8a80;
+    --mf-alert-bg: rgba(180, 35, 24, 0.14);
+}
+
+/* ── Masthead ─────────────────────────────────────────────────────────── */
+
+.model-facts .mf-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+    margin: 0;
+}
+
+/* The clinical question, which is what the card is actually about — most of
+   what follows changes with it, so it is the subject line, not the pipeline. */
+.model-facts .mf-subject {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    margin: 0.15rem 0 0;
+}
+
+.model-facts .mf-context {
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin: 0.15rem 0 0;
+}
+
+.model-facts .mf-origin {
+    font-size: 0.74rem;
+    color: var(--mf-muted);
+    margin: 0.1rem 0 0;
+}
+
+.model-facts .mf-rule-heavy {
+    border-top: 9px solid var(--mf-ink);
+    margin: 0.5rem 0 0.4rem;
+}
+
+.model-facts .mf-section {
+    border-top: 5px solid var(--mf-ink);
+    margin-top: 0.6rem;
+    padding-top: 0.35rem;
+}
+
+.model-facts .mf-section > h6,
+.model-facts .mf-glance-head {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.35rem;
+    color: var(--mf-muted);
+}
+
+/* ── At a glance ──────────────────────────────────────────────────────── */
+
+.model-facts .mf-glance {
+    border-top: 5px solid var(--mf-ink);
+    border-bottom: 5px solid var(--mf-ink);
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0 0.55rem;
+}
+
+/* Two columns of rows on a wide card, one on a narrow one. */
+.model-facts .mf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+}
+
+@media (max-width: 991px) {
+    .model-facts .mf-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Label / value rows ───────────────────────────────────────────────── */
+
+/* Fixed label column so the value sits beside its label instead of drifting
+   to the far edge of a wide card, which made the two hard to associate. */
+.model-facts .mf-row {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 0 0.75rem;
+    align-items: baseline;
+    border-top: 1px solid var(--mf-hair);
+    padding: 0.3rem 0;
+}
+
+.model-facts .mf-row:first-child {
+    border-top: 0;
+}
+
+.model-facts .mf-row .mf-key {
+    color: var(--mf-muted);
+}
+
+.model-facts .mf-row .mf-val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The one figure that qualifies every risk percentage on the page. Emphasised,
+   but still on its own row beside its own label — a number floating at the far
+   right of a wide card reads as unattached to anything. */
+.model-facts .mf-row.is-headline .mf-val {
+    font-size: 1.12rem;
+    line-height: 1.2;
+}
+
+.model-facts .mf-row .mf-note {
+    font-weight: 400;
+    color: var(--mf-muted);
+    font-size: 0.78rem;
+}
+
+.model-facts .mf-row.is-sub {
+    padding-left: 1rem;
+    font-size: 0.78rem;
+}
+
+/* ── Prose and lists ──────────────────────────────────────────────────── */
+
+.model-facts .mf-lede {
+    margin: 0.45rem 0 0;
+    font-size: 0.82rem;
+}
+
+.model-facts ul.mf-list {
+    margin: 0.35rem 0 0;
+    padding-left: 1.05rem;
+}
+
+.model-facts ul.mf-list li {
+    margin-bottom: 0.22rem;
+}
+
+/* ── Warnings ─────────────────────────────────────────────────────────── */
+
+.model-facts .mf-section.is-warning {
+    border-top-color: var(--mf-alert);
+}
+
+.model-facts .mf-section.is-warning > h6 {
+    color: var(--mf-alert);
+}
+
+.model-facts .mf-warning-lead {
+    background: var(--mf-alert-bg);
+    border-left: 4px solid var(--mf-alert);
+    padding: 0.45rem 0.6rem;
+    font-weight: 600;
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+}
+
+/* ── Footnote ─────────────────────────────────────────────────────────── */
+
+.model-facts .mf-foot {
+    border-top: 5px solid var(--mf-ink);
+    margin-top: 0.6rem;
+    padding-top: 0.35rem;
+    font-size: 0.7rem;
+    color: var(--mf-muted);
+}
+
+.model-facts .mf-foot p {
+    margin: 0 0 0.2rem;
+}
+
+/* ── Collapsed sections ───────────────────────────────────────────────── */
+
+.model-facts .accordion,
+.model-facts .accordion-item {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.model-facts .accordion-button {
+    background: transparent;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.5rem 0;
+    color: var(--mf-ink);
+}
+
+.model-facts .accordion-button:not(.collapsed) {
+    box-shadow: none;
+    color: var(--mf-ink);
+}
+
+.model-facts .accordion-button::after {
+    margin-left: 0.5rem;
+}
+
+.model-facts .accordion-body {
+    padding: 0.3rem 0 0.6rem;
+    font-size: 0.8rem;
+}
+
+.model-facts .accordion-item:last-of-type {
+    border-bottom: 0;
+}
+
+@media (max-width: 575px) {
+    .model-facts .mf-subject {
+        font-size: 1.2rem;
+    }
+    .model-facts .mf-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

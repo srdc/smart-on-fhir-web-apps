@@ -1,0 +1,73 @@
+<section *ngIf="stratum && disease">
+
+    <h5>What the Models Lean On</h5>
+  
+    <p *ngIf="loading" class="text-muted">
+      Loading SHAP data...
+    </p>
+  
+    <p *ngIf="errorMessage" class="text-muted">
+      {{ errorMessage }}
+    </p>
+  
+    <div *ngIf="shapData as data">
+  
+      <p class="chart-subtitle">
+        What drives {{ data.disease }}, person by person
+      </p>
+  
+      <div class="beeswarm-layout">
+  
+        <div
+          class="beeswarm-chart-container"
+          [style.height.px]="data.features.length * 42 + 70">
+  
+          <canvas
+            baseChart
+            [type]="'scatter'"
+            [data]="chartData"
+            [options]="chartOptions"
+            [plugins]="chartPlugins">
+          </canvas>
+  
+        </div>
+  
+        <!-- Feature value color scale -->
+  
+        <div class="feature-color-legend">
+  
+          <span class="legend-title">
+            Feature<br>value
+          </span>
+  
+          <div class="legend-body">
+  
+            <div class="color-gradient"></div>
+  
+            <div class="legend-labels">
+              <span>High</span>
+              <span>Low</span>
+            </div>
+  
+          </div>
+  
+        </div>
+  
+      </div>
+  
+      <p class="chart-description">
+  
+        Each dot represents one synthetic person.
+        Negative contributions decrease the model's
+        predicted risk, while positive contributions
+        increase it. Color represents the feature
+        value — red for high values, blue for low values.
+        Missing or non-numeric values are shown in grey.
+        Features are ranked by mean absolute SHAP
+        contribution within the selected condition.
+  
+      </p>
+  
+    </div>
+  
+  </section>

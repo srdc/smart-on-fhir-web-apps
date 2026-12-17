@@ -1,0 +1,63 @@
+:host {
+    display: block;
+    padding-top: 24px;
+    padding-bottom: 16px;
+  }
+  
+  .performance-chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .metric-tooltip {
+    position: relative;
+    cursor: help;
+  }
+  
+  .metric-tooltip-content {
+    position: absolute;
+  
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+  
+    width: 230px;
+    padding: 8px 10px;
+  
+    background-color: rgba(0, 0, 0, 0.92);
+    color: #fff;
+  
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.5;
+    text-align: center;
+  
+    border-radius: 5px;
+    z-index: 100;
+  
+    visibility: hidden;
+    opacity: 0;
+  
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  
+  .metric-tooltip-content::before {
+    content: '';
+  
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+  
+    border: 6px solid transparent;
+    border-bottom-color: rgba(0, 0, 0, 0.92);
+  }
+  
+  .metric-tooltip:hover .metric-tooltip-content,
+  .metric-tooltip:focus .metric-tooltip-content {
+    visibility: visible;
+    opacity: 1;
+  }  

@@ -9,12 +9,22 @@ import {environment} from "../environments/environment";
 import {HttpClientModule} from "@angular/common/http";
 import {SidebarModule, HeaderModule} from "ui-components";
 import { ApplicationMetadataComponent } from './application-metadata/application-metadata.component';
+import { PerformanceChartComponent } from './application-metadata/performance-chart/performance-chart.component';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables} from 'ng2-charts';
+import { PerformanceTableComponent } from './application-metadata/performance-chart/performance-table/performance-table.component';
+import { ShapBeeswarmComponent } from './application-metadata/shap-beeswarm/shap-beeswarm.component';
+import { FormsModule } from '@angular/forms';
+import { CalibrationCurveComponent } from './application-metadata/calibration-curve/calibration-curve.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     DashboardComponent,
-    ApplicationMetadataComponent
+    ApplicationMetadataComponent,
+    PerformanceChartComponent,
+    PerformanceTableComponent,
+    ShapBeeswarmComponent,
+    CalibrationCurveComponent
   ],
   imports: [
     HttpClientModule,
@@ -22,9 +32,13 @@ import { ApplicationMetadataComponent } from './application-metadata/application
     AppRoutingModule,
     HeaderModule,
     SidebarModule,
-    SmartOnFhirModule.forRoot(environment.smart)
+    SmartOnFhirModule.forRoot(environment.smart),
+    BaseChartDirective,
+    FormsModule,
   ],
-  providers: [],
+  providers: [
+    provideCharts(withDefaultRegisterables())
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
