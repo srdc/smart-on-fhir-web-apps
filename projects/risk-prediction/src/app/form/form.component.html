@@ -60,7 +60,8 @@
     <div class="accordion-collapse collapse show" [attr.id]="'accordion-' + group.linkId">
       <div class="accordion-body bg-white">
         <div class="row w-100">
-          <div class="col-md-6 col-lg-4 mb-4" *ngFor="let q of group.item">
+          <div class="col-md-6 col-lg-4 mb-4"
+            *ngFor="let q of visibleQuestions(group)">
             <rp-question
               [q]="q"
               [isPrefilled]="prefilledAnswers[q.linkId]"
@@ -88,6 +89,13 @@
     <i class="bi bi-exclamation-triangle me-1"></i>
     {{ outOfRangeCount }} answer{{ outOfRangeCount === 1 ? ' is' : 's are' }} outside the models' range: the models use
     the nearest bound instead. Please check these values and their units.
+  </div>
+  <div *ngIf="invalidNumericQuestions.length"
+      id="numeric-validation-warning"
+      class="alert alert-danger mt-3 mb-0">
+
+    Please correct the invalid numeric answers before continuing.
+
   </div>
   <!-- Save Button -->
   <button

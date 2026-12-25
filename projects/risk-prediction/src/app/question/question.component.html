@@ -31,23 +31,32 @@
   </ng-container>
 
   <!-- NUMERIC INPUT -->
-  <div *ngIf="q.type === 'decimal' || q.type === 'integer'" class="position-relative">
+  <div *ngIf="q.type === 'decimal' || q.type === 'integer'"
+      class="position-relative">
+
     <input
       class="form-control"
       type="number"
-      [class.is-invalid]="showMissing && missing"
+      [attr.min]="minValue ?? null"
+      [attr.max]="maxValue ?? null"
+      [attr.step]="q.type === 'integer' ? 1 : 'any'"
+      [class.is-invalid]="(showMissing && missing) || !!numericError"
       [class.border-warning]="clippedTo !== undefined"
       [value]="answers[q.linkId] ?? ''"
       (input)="onNumericChange(($any($event.target)).value)"
       [required]="mandatory"
     >
 
-    <!-- Visual indicator icon for pre-filled numeric fields -->
     <i *ngIf="isPrefilled"
-       class="bi bi-check-circle-fill text-secondary position-absolute"
-       style="right: 10px; top: 50%; transform: translateY(-50%);">
+      class="bi bi-check-circle-fill text-secondary position-absolute"
+      style="right: 10px; top: 50%; transform: translateY(-50%);">
     </i>
   </div>
+
+  <small *ngIf="numericError" class="form-text text-danger">
+    {{ numericError }}
+  </small>
+
   <!-- The range of the model (training data of the patient's sex/age group); values outside are clipped -->
   <small *ngIf="hasRange && clippedTo === undefined" class="form-text text-muted">
     Model range: {{ modelInput?.min | number:'1.0-2' }} – {{ modelInput?.max | number:'1.0-2' }} {{ modelInput?.unit }}

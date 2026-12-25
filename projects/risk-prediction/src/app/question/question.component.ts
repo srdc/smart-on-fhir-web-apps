@@ -1,5 +1,9 @@
 import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {QuestionModelInput} from '../model-inputs.service';
+import {
+  getNumericBound,
+  numericAnswerError
+} from '../questionnaire-validation';
 
 @Component({
   selector: 'rp-question',
@@ -45,6 +49,21 @@ export class QuestionComponent {
     return 'Lab result used by the risk model of ' + this.suggestedBy.length + ' selected disease' +
       (this.suggestedBy.length === 1 ? '' : 's') + ': ' + this.suggestedBy.join(', ') +
       '. Fill it in if available; otherwise the model uses a population value.';
+  }
+
+  get minValue(): number | undefined {
+    return getNumericBound(this.q, 'minValue');
+  }
+
+  get maxValue(): number | undefined {
+    return getNumericBound(this.q, 'maxValue');
+  }
+
+  get numericError(): string | undefined {
+    return numericAnswerError(
+      this.q,
+      this.answers[this.q.linkId]
+    );
   }
 
   /** The model's range, for numeric questions that have one */

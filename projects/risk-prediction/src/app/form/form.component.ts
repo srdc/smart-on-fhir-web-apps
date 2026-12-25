@@ -6,6 +6,10 @@ import { SmartOnFhirService } from "ng-smart-on-fhir";
 import {MenuService} from "../menu.service";
 import {environment} from "../../environments/environment";
 import {ModelInputsService, QuestionModelInput, RiskModelInfo} from "../model-inputs.service";
+import {
+  isQuestionEnabled,
+  numericAnswerError
+} from '../questionnaire-validation';
 
 /** sessionStorage key of the response saved last; the disease selection page sends it to risk_prediction */
 export const SAVED_RESPONSE_KEY = 'risk_prediction_qr';
@@ -33,6 +37,10 @@ export class FormComponent implements OnInit, OnDestroy {
   /** The shown answers come from this saved response (instead of a new EHR extraction) */
   savedResponse: fhir4.QuestionnaireResponse | undefined;
   readonly savedResponseMaxAgeDays: number = environment.riskPrediction?.savedResponseMaxAgeDays ?? 7;
+  readonly questionnaireRefreshAfter =
+    (environment.riskPrediction as {
+      questionnaireRefreshAfter?: string
+    })?.questionnaireRefreshAfter;
 
   /** The questions the risk models use (undefined while loading or if the ML service does not describe them) */
   modelInfo?: RiskModelInfo;
@@ -85,9 +93,10 @@ export class FormComponent implements OnInit, OnDestroy {
       // Show the last saved response when it is recent enough; otherwise collect the data from the EHR
       // (feature extraction via the risk_prediction_form CDS service)
       const saved = await this.findLatestSavedResponse();
-      if (saved && this.isRecent(saved)) {
+      if (saved && this.isRecent(saved) && this.isAfterQuestionnaireUpdate(saved)) {
         this.applySavedResponse(saved);
       } else {
+        sessionStorage.removeItem(SAVED_RESPONSE_KEY);
         await this.loadPrefilledAnswersFromCDS();
 
         // If no pre-filled data, restore the draft from localStorage
@@ -164,15 +173,33 @@ export class FormComponent implements OnInit, OnDestroy {
     return this.modelInfo?.questions[linkId];
   }
 
-  /** Mandatory questions (of the questionnaire) without an answer */
+  visibleQuestions(group: any): any[] {
+    return (group.item ?? []).filter(
+      (q: any) => isQuestionEnabled(q, this.answers)
+    );
+  }
+
+  get invalidNumericQuestions(): any[] {
+    return this.groups
+      .flatMap(group => this.visibleQuestions(group))
+      .filter(q => !!numericAnswerError(q, this.answers[q.linkId]));
+  }
+
   get missingMandatory(): any[] {
-    return this.groups.flatMap((g: any) => g.item ?? [])
-      .filter((q: any) => (q.required || this.requiredBy[q.linkId]) && !this.hasAnswer(q, this.answers[q.linkId]));
+    return this.groups
+      .flatMap(group => this.visibleQuestions(group))
+      .filter(q =>
+        (q.required || this.requiredBy[q.linkId]) &&
+        !this.hasAnswer(q, this.answers[q.linkId])
+      );
   }
 
   getMissingCountInGroup(group: any): number {
-    return (group.item ?? []).filter((q: any) =>
-      (q.required || this.requiredBy[q.linkId]) && !this.hasAnswer(q, this.answers[q.linkId])).length;
+    return this.visibleQuestions(group)
+      .filter(q =>
+        (q.required || this.requiredBy[q.linkId]) &&
+        !this.hasAnswer(q, this.answers[q.linkId])
+      ).length;
   }
 
   /** Answers outside the models' ranges (the models clip them) */
@@ -283,6 +310,27 @@ export class FormComponent implements OnInit, OnDestroy {
     return !Number.isNaN(authored) && Date.now() - authored <= this.savedResponseMaxAgeDays * 24 * 60 * 60 * 1000;
   }
 
+  private isAfterQuestionnaireUpdate(
+    qr: fhir4.QuestionnaireResponse
+  ): boolean {
+
+    if (!this.questionnaireRefreshAfter) {
+      return true;
+    }
+
+    const refreshAfter = Date.parse(
+      this.questionnaireRefreshAfter
+    );
+
+    const authored = qr.authored
+      ? Date.parse(qr.authored)
+      : NaN;
+
+    return Number.isFinite(refreshAfter) &&
+      Number.isFinite(authored) &&
+      authored >= refreshAfter;
+  }
+
   /** Show the answers of a saved response */
   private applySavedResponse(qr: fhir4.QuestionnaireResponse): void {
     this.answers = {};
@@ -356,9 +404,19 @@ export class FormComponent implements OnInit, OnDestroy {
 
   /** Whether a form value counts as an answer for the given question */
   private hasAnswer(q: any, value: any): boolean {
-    if (value === undefined || value === null || value === '') return false;
+
+    if (!isQuestionEnabled(q, this.answers)) return false;
+
+    if (value === undefined || value === null || value === '') {
+      return false;
+    }
+
     if (Array.isArray(value)) return value.length > 0;
-    if (q.type === 'decimal' || q.type === 'integer') return !Number.isNaN(Number(value));
+
+    if (q.type === 'decimal' || q.type === 'integer') {
+      return Number.isFinite(Number(value));
+    }
+
     return true;
   }
 
@@ -378,7 +436,7 @@ export class FormComponent implements OnInit, OnDestroy {
       case 'boolean':
         return [{ valueBoolean: value === true || value === 'true' }];
       case 'integer':
-        return [{ valueInteger: Math.round(Number(value)) }];
+        return [{ valueInteger: Number(value) }];
       case 'decimal':
         return [{ valueDecimal: Number(value) }];
       case 'date':
@@ -416,7 +474,13 @@ export class FormComponent implements OnInit, OnDestroy {
 
   /** Draft answers are kept per patient */
   private draftStorageKey(): string {
-    return `questionnaire_answers_${this.patient?.id ?? 'unknown'}`;
+
+    const patientId = this.patient?.id ?? 'unknown';
+    const key = `questionnaire_answers_${patientId}`;
+
+    return this.questionnaireRefreshAfter
+      ? `${key}_${this.questionnaireRefreshAfter}`
+      : key;
   }
 
   selectGroup(group: any): void {
@@ -437,6 +501,17 @@ export class FormComponent implements OnInit, OnDestroy {
       ...this.answers,
       [linkId]: value
     };
+
+    // Discard answers to questions disabled by enableWhen.
+    for (const group of this.groups) {
+      for (const q of group.item ?? []) {
+        if (!isQuestionEnabled(q, this.answers)) {
+          delete this.answers[q.linkId];
+          delete this.prefilledAnswers[q.linkId];
+        }
+      }
+    }
+
     this.saveAnswers();
   }
 
@@ -456,29 +531,29 @@ export class FormComponent implements OnInit, OnDestroy {
     return age;
   }
 
-  generateResponse(): fhir4.QuestionnaireResponse|null {
-    const age = this.calculateAge(this.patient?.birthDate);
+  generateResponse(): fhir4.QuestionnaireResponse | null {
     if (!this.patient?.id) return null;
+
+    const responseAnswers = { ...this.answers };
+    const age = this.calculateAge(this.patient.birthDate);
+    const ageQuestion = this.findItem('21003');
+
+    if (ageQuestion && age !== null && age >= 0 &&
+        !this.hasAnswer(ageQuestion, responseAnswers['21003'])) {
+      responseAnswers['21003'] = age;
+    }
 
     const groupItems = (this.questionnaire?.item ?? [])
       .map((group: any) => ({
         linkId: group.linkId,
         item: (group.item ?? [])
-          .filter((q: any) => this.hasAnswer(q, this.answers[q.linkId]))
+          .filter((q: any) => this.hasAnswer(q, responseAnswers[q.linkId]))
           .map((q: any) => ({
             linkId: q.linkId,
-            answer: this.toAnswers(q, this.answers[q.linkId])
+            answer: this.toAnswers(q, responseAnswers[q.linkId])
           }))
       }))
       .filter((g: any) => g.item && g.item.length > 0);
-
-    const ageItem = age !== null
-      ? {
-        linkId: "21022",
-        text: "Age",
-        answer: [{ valueInteger: age }]
-      }
-      : null;
 
     return {
       resourceType: "QuestionnaireResponse",
@@ -487,14 +562,17 @@ export class FormComponent implements OnInit, OnDestroy {
       status: "completed",
       subject: { reference: `Patient/${this.patient.id}` },
       authored: new Date().toISOString(),
-      item: [
-        ...groupItems,
-        ...(ageItem ? [ageItem] : [])
-      ]
+      item: groupItems
     };
   }
 
   async save() {
+    if (this.invalidNumericQuestions.length > 0) {
+      document.getElementById('numeric-validation-warning')
+        ?.scrollIntoView({ behavior: 'smooth' });
+
+      return;
+    }
     // Mandatory questions unanswered: highlight them first; saving again continues (the models then use
     // population values for the missing answers)
     if (!this.missingWarning && this.missingMandatory.length) {
