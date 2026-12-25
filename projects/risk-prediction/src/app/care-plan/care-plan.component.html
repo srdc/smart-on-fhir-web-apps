@@ -48,7 +48,7 @@
                 <tr>
                   <td>
                     {{goal.target?.at(0)?.measure?.text || goal.target?.at(0)?.measure?.coding?.at(0)?.display
-                  || goal.description?.text || goal.description?.coding?.at(0)?.display}}
+                  || goal.description.text || goal.description.coding?.at(0)?.display}}
                   </td>
                   <td>
                     @if (goal.target?.at(0)?.detailQuantity) {
@@ -103,7 +103,7 @@
                 <tr>
                   <td>
                     {{goal.target?.at(0)?.measure?.text || goal.target?.at(0)?.measure?.coding?.at(0)?.display
-                      || goal.description?.text || goal.description?.coding?.at(0)?.display}}
+                      || goal.description.text || goal.description.coding?.at(0)?.display}}
                     @if (goal.target?.at(0)?.detailQuantity) {
                       <div class="text-small text-muted fst-italic"><b>Target:</b> {{goal.target?.at(0)?.detailQuantity?.value}} {{goal.target?.at(0)?.detailQuantity?.unit || goal.target?.at(0)?.detailQuantity?.code}}</div>
                     } @else if (goal.target?.at(0)?.detailRange) {
