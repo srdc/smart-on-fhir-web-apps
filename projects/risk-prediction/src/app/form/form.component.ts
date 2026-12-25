@@ -208,6 +208,7 @@ export class FormComponent implements OnInit, OnDestroy {
       const input = this.modelInputOf(q.linkId);
       const value = this.answers[q.linkId];
       if (!input || (q.type !== 'decimal' && q.type !== 'integer') || !this.hasAnswer(q, value)) return false;
+      if (numericAnswerError(q, value)) return false; // has its own message
       return (input.min !== undefined && Number(value) < input.min) || (input.max !== undefined && Number(value) > input.max);
     }).length;
   }

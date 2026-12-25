@@ -76,6 +76,7 @@ export class QuestionComponent {
   get clippedTo(): number | undefined {
     const raw = this.answers?.[this.q.linkId];
     if (!this.hasRange || raw === undefined || raw === null || raw === '') return undefined;
+    if (this.numericError) return undefined; // not accepted at all: the model never gets it
     const value = Number(raw);
     if (Number.isNaN(value)) return undefined;
     if (this.modelInput!.min !== undefined && value < this.modelInput!.min) return this.modelInput!.min;

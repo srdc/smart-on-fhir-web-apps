@@ -58,4 +58,20 @@ describe('QuestionComponent', () => {
     fixture.detectChanges();
     expect(clearButton()).toBeNull();
   });
+
+  it('should show either the strict limit or the range of the model, not both', () => {
+    component.q = { linkId: '21003', text: 'Age', type: 'integer', extension: [
+      { url: 'http://hl7.org/fhir/StructureDefinition/minValue', valueInteger: 0 },
+      { url: 'http://hl7.org/fhir/StructureDefinition/maxValue', valueInteger: 120 }] };
+    component.modelInput = { min: 40, max: 70 } as any;
+    const check = (value: number) => {
+      component.answers = { '21003': value };
+      return [component.numericError, component.clippedTo];
+    };
+    expect(check(-5)).toEqual(['Minimum allowed value: 0.', undefined]);
+    expect(check(130)).toEqual(['Maximum allowed value: 120.', undefined]);
+    expect(check(80)).toEqual([undefined, 70]);
+    expect(check(0)).toEqual([undefined, 40]);
+    expect(check(55)).toEqual([undefined, undefined]);
+  });
 });
