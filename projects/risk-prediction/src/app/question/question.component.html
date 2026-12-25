@@ -1,17 +1,22 @@
 <div *ngIf="enabled" class="h-100 d-flex flex-column" [class.prefilled-field]="isPrefilled"
      [class.missing-field]="showMissing && missing">
 
-  <label class="form-label fw-semibold d-flex"> <!-- flex-grow-1 -->
-    {{ q.text }}
-    <span class="text-danger ms-1" *ngIf="mandatory" [title]="requiredByTitle">*</span>
-    <span *ngIf="suggested" class="badge text-bg-light border fw-normal ms-2 align-self-start" [title]="suggestedByTitle">suggested</span>
-    <!-- Pre-filled indicator badge -->
-    <span *ngIf="isPrefilled"
-          class="badge bg-secondary ms-2"
-          title="This field was pre-filled from existing observations">
-      <i class="bi bi-check-circle-fill"></i> EHR
-    </span>
-  </label>
+  <div class="d-flex align-items-start">
+    <label class="form-label fw-semibold d-flex flex-grow-1">
+      {{ q.text }}
+      <span class="text-danger ms-1" *ngIf="mandatory" [title]="requiredByTitle">*</span>
+      <span *ngIf="suggested" class="badge text-bg-light border fw-normal ms-2 align-self-start" [title]="suggestedByTitle">suggested</span>
+      <!-- Pre-filled indicator badge -->
+      <span *ngIf="isPrefilled"
+            class="badge bg-secondary ms-2"
+            title="This field was pre-filled from existing observations">
+        <i class="bi bi-check-circle-fill"></i> EHR
+      </span>
+    </label>
+    <!-- Radio buttons cannot be unselected: leaves the question unanswered -->
+    <button *ngIf="clearable" type="button" class="btn btn-link btn-sm p-0 ms-2 flex-shrink-0"
+            [attr.aria-label]="'Clear the answer: ' + q.text" (click)="clearAnswer()">Clear</button>
+  </div>
 
   <!-- CHOICE QUESTIONS -->
   <ng-container *ngIf="q.type === 'choice'">

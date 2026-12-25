@@ -120,6 +120,17 @@ export class QuestionComponent {
     this.answerChanged.emit({ linkId: this.q.linkId, value });
   }
 
+  /** Single-answer choice and yes / no questions (radio buttons) with an answer */
+  get clearable(): boolean {
+    const value = this.answers?.[this.q.linkId];
+    const radio = this.q.type === 'boolean' || (this.q.type === 'choice' && !this.q.repeats);
+    return radio && value !== undefined && value !== null && value !== '';
+  }
+
+  clearAnswer() {
+    this.answerChanged.emit({ linkId: this.q.linkId, value: null });
+  }
+
   //free text / date input
   onTextChange(value: string) {
     this.answerChanged.emit({ linkId: this.q.linkId, value: value === '' ? null : value });
