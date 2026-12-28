@@ -1,0 +1,66 @@
+<section *ngIf="stratum">
+
+    <h5>How Well It Predicts</h5>
+  
+    <div class="d-flex flex-wrap gap-3 mb-3">
+  
+      <label
+        *ngFor="let metric of metrics"
+        class="form-check form-check-inline">
+  
+        <input
+          class="form-check-input"
+          type="radio"
+          name="performance-metric"
+          [value]="metric.id"
+          [checked]="selectedMetricId === metric.id"
+          (change)="selectMetric(metric.id)"
+        />
+  
+        <span
+        class="form-check-label metric-tooltip"
+        tabindex="0">
+      
+        {{ metric.label }}
+      
+        <span
+          class="metric-tooltip-content"
+          role="tooltip">
+          {{ metric.description }}
+        </span>
+      
+      </span>
+  
+      </label>
+  
+    </div>
+  
+    <div
+    *ngIf="performancePoints.length > 0"
+    class="performance-chart-container"
+    [style.height.px]="performancePoints.length * 28 + 100">
+  
+    <canvas
+        baseChart
+        [type]="'scatter'"
+        [data]="chartData"
+        [options]="chartOptions"
+        [plugins]="chartPlugins">
+    </canvas>
+
+</div>
+
+<p
+  *ngIf="!selectedMetric.getInterval"
+  class="text-muted small mt-2">
+
+  Confidence intervals for this metric are not
+  available in the current model card artifacts.
+
+</p>
+
+<app-performance-table
+  [stratum]="stratum">
+</app-performance-table>
+
+</section>

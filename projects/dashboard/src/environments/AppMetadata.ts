@@ -34,17 +34,28 @@ export interface ModelCardMetadata {
 
   header?: {
     name?: string;
+    developer?: string;
+    consortium?: string;
+    contact?: {
+      pi?: string;
+      wp6_lead?: string;
+    };
     version?: string;
     version_date?: string;
     release_stage?: string;
+    global_availability?: string;
     regulatory_status?: string;
   };
 
   summary?: string;
 
+  summary_points?: string[];
+
   intended_use?: {
     primary?: string;
+    intended_purpose_imdrf?: string;
     target_population?: string;
+    intended_settings?: string[];
     human_oversight_required?: boolean;
     human_oversight_description?: string;
   };
@@ -87,7 +98,7 @@ export interface ModelCardMetadata {
       pair_ranking?: string;
     };
 
-    risk_output_validated?: string;
+    risk_output_level_status?: string;
     risk_output_rationale?: string;
 
     pair_evidence?: {
@@ -111,6 +122,7 @@ export interface ModelCardMetadata {
   fairness?: {
     audit_design?: {
       protected_attributes?: string[];
+      vulnerability_axes?: string[];
       metrics?: {
         name?: string;
         description?: string;
@@ -174,6 +186,14 @@ export interface ModelCardMetadata {
     strata?: string;
   };
 
+  explainability?: {
+    method?: string;
+    scope?: string;
+    global_importance?: string;
+    modifiable_risk_factors?: string;
+    design_rationale?: string;
+  };
+
   robustness?: {
     variation_sources_tested?: string[];
     variation_sources_not_tested?: string[];
@@ -215,8 +235,7 @@ export interface ModelCardMetadata {
     monitoring_validity?: string;
     monitoring_fairness?: string;
     update_triggers?: string[];
-    auc_reporting_threshold?: number;
-    auc_reporting_rationale?: string;
+    deployment_rule?: string;
     deployment_selection_basis?: string;
   };
 
@@ -258,10 +277,47 @@ export interface AppMetadata {
   metadata: SmartAppMetadata
 }
 
+export interface CalibrationBin {
+  bin: number;
+  n: number;
+  n_events: number;
+
+  mean_pred: number;
+  obs_rate: number;
+
+  obs_ci_95_lo: number;
+  obs_ci_95_hi: number;
+}
+
+export interface CalibrationCurve {
+  binning: string;
+  n_bins: number;
+  interval_method: string;
+
+  bins: CalibrationBin[];
+}
+
 export interface DiseasePerformance {
   disease: string;
 
   model_type?: string;
+
+  cohort?: string;
+
+  label_in_pipeline?: string;
+
+  flags?: {
+    discrimination_tier?: string;
+    ci_excludes_chance?: boolean;
+    wide_ci?: boolean;
+    risk_output_level_status?: string;
+  };
+
+  tuning_improvement?: {
+    delta_auc?: number | null;
+    ci_95_lo?: number | null;
+    ci_95_hi?: number | null;
+  };
 
   discrimination?: {
     auc?: number;
@@ -280,7 +336,26 @@ export interface DiseasePerformance {
     eo_ratio?: number;
     hosmer_lemeshow_stat?: number;
     hosmer_lemeshow_p?: number;
+
+    // Calibration confidence intervals
+    brier_score_ci_95_lo?: number | null;
+    brier_score_ci_95_hi?: number | null;
+
+    calibration_slope_ci_95_lo?: number | null;
+    calibration_slope_ci_95_hi?: number | null;
+
+    calibration_intercept_citl_ci_95_lo?: number | null;
+    calibration_intercept_citl_ci_95_hi?: number | null;
+
+    eo_ratio_ci_95_lo?: number | null;
+    eo_ratio_ci_95_hi?: number | null;
+
+    // Confidence interval estimation
+    ci_method?: string;
+    ci_n_boot?: number;
   };
+
+  calibration_curve?: CalibrationCurve;
 
   selected_features?: {
     k?: number;
@@ -308,7 +383,7 @@ export interface FairnessResult {
 
   n_events?: number;
 
-  stable?: boolean;
+  stable?: boolean | null;
 }
 
 export interface ModelCardStratum {
@@ -320,17 +395,18 @@ export interface ModelCardStratum {
 
   feature_set: string;
 
+  deployed?: boolean;
+
   per_disease: DiseasePerformance[];
 
   fairness?: {
-    by_age?: FairnessResult[];
-    by_ethnicity?: FairnessResult[];
+    [attribute: string]: FairnessResult[] | undefined;
   };
 
   deployment_policy?: {
     cohort_deployed?: string;
     cohort_rationale?: string;
-    risk_output_validated?: string;
+    risk_output_level_status?: string;
     risk_output_rationale?: string;
   };
 }

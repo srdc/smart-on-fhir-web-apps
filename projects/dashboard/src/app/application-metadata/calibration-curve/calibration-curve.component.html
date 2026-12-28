@@ -1,0 +1,56 @@
+<section
+  class="calibration-section"
+  *ngIf="disease">
+
+  <h5>Whether the Numbers Are Right</h5>
+
+  <ng-container *ngIf="hasData; else unavailable">
+
+    <div class="calibration-chart-container">
+
+      <div class="chart-subtitle">
+        Predicted against observed risk
+      </div>
+
+      <div class="calibration-chart">
+
+        <canvas
+          baseChart
+          [type]="'scatter'"
+          [data]="chartData"
+          [options]="chartOptions"
+          [plugins]="chartPlugins">
+        </canvas>
+
+      </div>
+
+    </div>
+
+    <p class="chart-description">
+
+      Each point represents a tenth of the test set,
+      ordered by predicted risk. The dashed diagonal
+      represents perfect agreement between predicted
+      and observed risk.
+
+      Points below the diagonal indicate predicted
+      risks higher than the observed event rates.
+      Points above it indicate the opposite.
+
+      The vertical bars represent 95% Wilson confidence
+      intervals for the observed event rates.
+
+    </p>
+
+  </ng-container>
+
+  <ng-template #unavailable>
+
+    <p class="unavailable-message">
+      Calibration curve data are not available
+      for the selected model.
+    </p>
+
+  </ng-template>
+
+</section>

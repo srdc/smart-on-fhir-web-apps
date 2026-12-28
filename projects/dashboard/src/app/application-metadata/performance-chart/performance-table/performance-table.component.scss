@@ -1,0 +1,286 @@
+:host {
+    display: block;
+    margin-top: 20px;
+  }
+  
+  
+  // Collapsible section
+  
+  .performance-table-section {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  
+  .performance-table-section summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  
+    padding: 14px 16px;
+  
+    color: #1e3a5f;
+    font-size: 14px;
+    font-weight: 500;
+  
+    cursor: pointer;
+    list-style: none;
+  }
+  
+  .performance-table-section summary::-webkit-details-marker {
+    display: none;
+  }
+  
+  .performance-table-section summary::after {
+    content: '';
+  
+    width: 9px;
+    height: 9px;
+  
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+  
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  
+  .performance-table-section[open] summary::after {
+    transform: rotate(225deg);
+  }
+  
+  .performance-table-section[open] summary {
+    border-bottom: 1px solid #dee2e6;
+  }
+  
+  
+  // Search and sorting controls
+  
+  .table-controls {
+    padding: 16px;
+  }
+  
+  .primary-controls {
+    display: grid;
+  
+    grid-template-columns:
+      minmax(180px, 1.5fr)
+      minmax(150px, 1fr)
+      minmax(130px, 0.7fr);
+  
+    gap: 16px;
+    align-items: end;
+  }
+  
+  .control-group {
+    display: flex;
+    flex-direction: column;
+  
+    gap: 6px;
+    min-width: 0;
+  }
+  
+  .control-group label {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  .control-group .form-control,
+  .control-group .form-select {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  
+  
+  // Metric filters
+  
+  .metric-filters {
+    margin-top: 16px;
+    padding: 14px;
+  
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+  }
+  
+  .filter-help {
+    font-size: 12px;
+    color: #6c757d;
+    margin-bottom: 12px;
+  }
+  
+  .filter-controls {
+    display: grid;
+  
+    grid-template-columns:
+      minmax(130px, 1fr)
+      minmax(220px, 1.5fr)
+      minmax(100px, 0.7fr)
+      auto;
+  
+    align-items: end;
+    gap: 12px;
+  }
+  
+  .filter-controls + .filter-controls {
+    margin-top: 12px;
+  }
+  
+  .filter-controls button {
+    min-height: 36px;
+  }
+  
+  
+  // Filter actions
+  
+  .filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+  
+    gap: 10px;
+    margin-top: 14px;
+  }
+  
+  .result-count {
+    margin-top: 16px;
+    margin-bottom: 0;
+  
+    font-size: 12px;
+    color: #6c757d;
+  }
+  
+  
+  // Table container
+  
+  .table-responsive {
+    overflow-x: auto;
+    padding: 0 16px 16px;
+  }
+  
+  
+  // Table
+  
+  .performance-table {
+    width: 100%;
+  
+    border-collapse: collapse;
+  
+    font-size: 13px;
+    color: #1e3a5f;
+  }
+  
+  .performance-table th,
+  .performance-table td {
+    padding: 12px 14px;
+    border: 1px solid #dee2e6;
+    white-space: nowrap;
+  }
+  
+  
+  // Column headers
+  
+  .performance-table thead th {
+    background-color: #1e3a5f;
+    color: #ffffff;
+  
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+  }
+  
+  
+  // Alternating row colors
+  
+  .performance-table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+  }
+  
+  .performance-table tbody tr:nth-child(even) {
+    background-color: #f5f7fa;
+  }
+  
+  .performance-table tbody tr:hover {
+    background-color: #edf2f7;
+  }
+  
+  
+  // Disease column
+  
+  .performance-table th:first-child,
+  .performance-table td:first-child {
+    min-width: 160px;
+    max-width: 200px;
+    white-space: normal;
+  }
+  
+  
+  // Numeric alignment
+  
+  .performance-table td {
+    font-variant-numeric: tabular-nums;
+  }
+  
+  
+  // AUROC tier colors
+  
+  .auc-high {
+    color: #2f9e44;
+    font-weight: 600;
+  }
+  
+  .auc-moderate {
+    color: #1971c2;
+    font-weight: 600;
+  }
+  
+  .auc-low {
+    color: #f08c00;
+    font-weight: 600;
+  }
+  
+  
+  // Responsive layout
+  
+  @media (max-width: 992px) {
+  
+    .primary-controls {
+      grid-template-columns: 1fr 1fr;
+    }
+  
+    .filter-controls {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  
+  @media (max-width: 576px) {
+  
+    .primary-controls,
+    .filter-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+  
+  .pagination-info {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+  
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .page-indicator {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #1e3a5f;
+  }  

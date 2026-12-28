@@ -1,0 +1,53 @@
+:host {
+    display: block;
+    padding-top: 24px;
+    padding-bottom: 16px;
+  }
+  
+  .calibration-section {
+    width: 100%;
+  }
+  
+  .section-title {
+    color: #1e3a5f;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  
+  .calibration-chart-container {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+  }
+  
+  .chart-subtitle {
+    color: #1e3a5f;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+  
+  .calibration-chart {
+    position: relative;
+    width: 100%;
+    height: 340px;
+  }
+  
+  .chart-description {
+    color: #64748b;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    margin-top: 14px;
+  }
+  
+  .unavailable-message {
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+  
+  @media (max-width: 768px) {
+  
+    .calibration-chart {
+      height: 280px;
+    }
+  
+  }

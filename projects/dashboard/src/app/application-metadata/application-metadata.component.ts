@@ -17,7 +17,10 @@ import {
 @Component({
   selector: 'app-application-metadata',
   templateUrl: './application-metadata.component.html',
-  styleUrl: './application-metadata.component.scss'
+  styleUrls: [
+    './application-metadata.component.scss',
+    './model_facts.css'
+  ]
 })
 export class ApplicationMetadataComponent {
 
@@ -32,12 +35,18 @@ export class ApplicationMetadataComponent {
   // Loaded pipeline performance JSON will be stored here
   modelCardPipeline: ModelCardPipeline | undefined;
 
+  // Feature sets supported by the dashboard
+  readonly supportedFeatureSets: string[] = ['srdc_poc'];
+
   // User-selected performance stratum
   selectedSex = '';
   selectedAgeGroup = '';
   selectedFeatureSet = '';
   selectedDiseaseName = '';
   selectedFairnessDiseaseName = '';
+  selectedFairnessAttribute = '';
+  // Model Facts accordion state
+  expandedModelFactSection: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -68,6 +77,9 @@ export class ApplicationMetadataComponent {
     this.selectedAgeGroup = '';
     this.selectedFeatureSet = '';
     this.selectedDiseaseName = '';
+    this.selectedFairnessDiseaseName = '';
+    this.selectedFairnessAttribute = '';
+    this.expandedModelFactSection = null;
 
     // Load model card only if this application has one
     if (this.appMetadata?.modelCardUrl) {
@@ -100,6 +112,9 @@ export class ApplicationMetadataComponent {
     this.http.get<ModelCardPipeline>(url).subscribe({
       next: modelCardPipeline => {
         this.modelCardPipeline = modelCardPipeline;
+  
+        this.initializeModelSelection();
+  
         console.log('Model card pipeline loaded:', modelCardPipeline);
       },
       error: error => {
@@ -109,24 +124,48 @@ export class ApplicationMetadataComponent {
     });
   }
 
+  private initializeModelSelection(): void {
+    const defaultStratum =
+      this.deployedStrata.find(stratum =>
+        stratum.sex.toLowerCase() === 'male' &&
+        stratum.age_group === '60plus' &&
+        stratum.feature_set === 'srdc_poc'
+      ) ?? this.deployedStrata[0];
+  
+    if (!defaultStratum) {
+      return;
+    }
+  
+    this.selectedSex = defaultStratum.sex;
+    this.selectedAgeGroup = defaultStratum.age_group;
+    this.selectedFeatureSet = defaultStratum.feature_set;
+  
+    const defaultDisease =
+      defaultStratum.per_disease.find(
+        disease => disease.disease === 'Diabetes Mellitus'
+      ) ?? defaultStratum.per_disease[0];
+  
+    this.selectedDiseaseName = defaultDisease?.disease ?? '';
+  }
+
   get availableSexes(): string[] {
     return this.uniqueValues(
-      this.pipelineStrata.map(stratum => stratum.sex)
+      this.deployedStrata.map(stratum => stratum.sex)
     );
   }
-
+  
   get availableAgeGroups(): string[] {
     return this.uniqueValues(
-      this.pipelineStrata.map(stratum => stratum.age_group)
+      this.deployedStrata.map(stratum => stratum.age_group)
     );
   }
-
+  
   get availableFeatureSets(): string[] {
     return this.uniqueValues(
-      this.pipelineStrata.map(stratum => stratum.feature_set)
+      this.deployedStrata.map(stratum => stratum.feature_set)
     );
   }
-
+  
   get selectedStratum(): ModelCardStratum | undefined {
     if (
       !this.selectedSex ||
@@ -135,8 +174,8 @@ export class ApplicationMetadataComponent {
     ) {
       return undefined;
     }
-
-    return this.pipelineStrata.find(stratum =>
+  
+    return this.deployedStrata.find(stratum =>
       stratum.sex === this.selectedSex &&
       stratum.age_group === this.selectedAgeGroup &&
       stratum.feature_set === this.selectedFeatureSet
@@ -155,38 +194,38 @@ export class ApplicationMetadataComponent {
 
   get aucPositionPercent(): number | undefined {
     const auc = this.selectedDisease?.discrimination?.auc;
-
-    return auc === undefined
+  
+    return auc == null
       ? undefined
       : this.scaleToPercentage(auc, 0, 1);
   }
-
+  
   get aucCiStartPercent(): number | undefined {
     const lowerBound =
       this.selectedDisease?.discrimination?.ci_95_lo;
-
-    return lowerBound === undefined
+  
+    return lowerBound == null
       ? undefined
       : this.scaleToPercentage(lowerBound, 0, 1);
   }
-
+  
   get aucCiWidthPercent(): number | undefined {
     const lowerBound =
       this.selectedDisease?.discrimination?.ci_95_lo;
-
+  
     const upperBound =
       this.selectedDisease?.discrimination?.ci_95_hi;
-
-    if (lowerBound === undefined || upperBound === undefined) {
+  
+    if (lowerBound == null || upperBound == null) {
       return undefined;
     }
-
+  
     const start =
       this.scaleToPercentage(lowerBound, 0, 1);
-
+  
     const end =
       this.scaleToPercentage(upperBound, 0, 1);
-
+  
     return Math.max(0, end - start);
   }
 
@@ -203,7 +242,7 @@ export class ApplicationMetadataComponent {
         this.selectedDiseaseName
       )
     ) {
-      return 'Category I — Non-serious / Inform';
+      return 'Category I — non-serious condition, inform';
     }
 
     if (
@@ -211,7 +250,7 @@ export class ApplicationMetadataComponent {
         this.selectedDiseaseName
       )
     ) {
-      return 'Category II — Serious / Inform';
+      return 'Category II — serious condition, inform';
     }
 
     return '-';
@@ -228,13 +267,13 @@ export class ApplicationMetadataComponent {
     if (
       perDisease.category_I_non_serious_inform?.includes(diseaseName)
     ) {
-      return 'Category I — Non-serious / Inform';
+      return 'Category I — non-serious condition, inform';
     }
 
     if (
       perDisease.category_II_serious_inform?.includes(diseaseName)
     ) {
-      return 'Category II — Serious / Inform';
+      return 'Category II — serious condition, inform';
     }
 
     return '-';
@@ -245,7 +284,7 @@ export class ApplicationMetadataComponent {
       return [];
     }
 
-    return (this.selectedStratum?.fairness?.by_age || []).filter(
+    return (this.selectedStratum?.fairness?.['by_age'] || []).filter(
       result => result.disease === this.selectedFairnessDiseaseName
     );
   }
@@ -255,27 +294,45 @@ export class ApplicationMetadataComponent {
       return [];
     }
 
-    return (this.selectedStratum?.fairness?.by_ethnicity || []).filter(
+    return (this.selectedStratum?.fairness?.['by_ethnicity'] || []).filter(
       result => result.disease === this.selectedFairnessDiseaseName
     );
   }
 
+  private updateDiseaseSelection(): void {
+    const diseaseStillAvailable = this.availableDiseases.some(
+      disease => disease.disease === this.selectedDiseaseName
+    );
+  
+    if (!diseaseStillAvailable) {
+      this.selectedDiseaseName =
+        this.availableDiseases[0]?.disease ?? '';
+    }
+  
+    this.selectedFairnessDiseaseName = '';
+    this.selectedFairnessAttribute = '';
+  }
+
   onSexChange(event: Event): void {
     this.selectedSex = (event.target as HTMLSelectElement).value;
-    this.selectedDiseaseName = '';
-    this.selectedFairnessDiseaseName = '';
+    this.updateDiseaseSelection();
   }
-
+  
   onAgeGroupChange(event: Event): void {
     this.selectedAgeGroup = (event.target as HTMLSelectElement).value;
-    this.selectedDiseaseName = '';
-    this.selectedFairnessDiseaseName = '';
+    this.updateDiseaseSelection();
   }
-
+  
   onFeatureSetChange(event: Event): void {
     this.selectedFeatureSet = (event.target as HTMLSelectElement).value;
-    this.selectedDiseaseName = '';
-    this.selectedFairnessDiseaseName = '';
+    this.updateDiseaseSelection();
+  }
+
+  toggleModelFactSection(section: string): void {
+    this.expandedModelFactSection =
+      this.expandedModelFactSection === section
+        ? null
+        : section;
   }
 
   onDiseaseChange(event: Event): void {
@@ -288,8 +345,47 @@ export class ApplicationMetadataComponent {
       (event.target as HTMLSelectElement).value;
   }
 
+  get predictionHorizonLabel(): string {
+    const horizon = this.modelCard?.training_data?.follow_up_horizon;
+  
+    if (!horizon) {
+      return '';
+    }
+  
+    const match = horizon.match(/^(\d+)\s+years?\b/i);
+  
+    return match ? `${match[1]}-year` : horizon;
+  }  
+
+  getFeatureSetLabel(featureSet: string): string {
+    const labels: Record<string, string> = {
+      srdc_poc: 'Clinical records',
+      abacus_poc: 'Self-reported only'
+    };
+  
+    return labels[featureSet] ?? featureSet;
+  }
+  
+  getAgeGroupLabel(ageGroup: string): string {
+    const labels: Record<string, string> = {
+      under60: 'Under 60',
+      '60plus': '60+',
+      all: 'All ages (reference)'
+    };
+  
+    return labels[ageGroup] ?? ageGroup;
+  }  
+
   private get pipelineStrata(): ModelCardStratum[] {
     return Object.values(this.modelCardPipeline?.strata || {});
+  }
+  
+  private get deployedStrata(): ModelCardStratum[] {
+    return this.pipelineStrata.filter(
+      stratum =>
+        stratum.deployed === true &&
+        this.supportedFeatureSets.includes(stratum.feature_set)
+    );
   }
 
   private scaleToPercentage(
