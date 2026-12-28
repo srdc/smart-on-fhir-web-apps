@@ -41,6 +41,7 @@ export class PerformanceTableComponent implements OnChanges {
   setSearch(event: Event): void {
     this.searchTerm =
       (event.target as HTMLInputElement).value;
+    this.resetPage();
   }
 
 
@@ -61,12 +62,15 @@ export class PerformanceTableComponent implements OnChanges {
   
     this.sortDirection =
       this.sortColumn?.numeric ? 'desc' : 'asc';
+
+    this.resetPage();
   
   }
   
   setSortDirection(direction: 'asc' | 'desc'): void {
   
     this.sortDirection = direction;
+    this.resetPage();
   
   }
 
@@ -84,11 +88,13 @@ export class PerformanceTableComponent implements OnChanges {
 
   removeFilter(index: number): void {
     this.metricFilters.splice(index, 1);
+    this.resetPage();
   }
 
   clearFilters(): void {
     this.searchTerm = '';
     this.metricFilters = [];
+    this.resetPage();
   }
 
   setFilterColumn(index: number, event: Event): void {
@@ -96,6 +102,7 @@ export class PerformanceTableComponent implements OnChanges {
       (event.target as HTMLSelectElement).value;
 
     this.metricFilters[index].value = null;
+    this.resetPage();
   }
 
   setFilterOperator(index: number, event: Event): void {
@@ -104,6 +111,7 @@ export class PerformanceTableComponent implements OnChanges {
 
     this.metricFilters[index].operator =
       value as MetricFilter['operator'];
+    this.resetPage();
   }
 
   setFilterValue(index: number, event: Event): void {
@@ -112,6 +120,7 @@ export class PerformanceTableComponent implements OnChanges {
 
     this.metricFilters[index].value =
       Number.isFinite(value) ? value : null;
+    this.resetPage();
   }
 
   private matchesMetricFilter(

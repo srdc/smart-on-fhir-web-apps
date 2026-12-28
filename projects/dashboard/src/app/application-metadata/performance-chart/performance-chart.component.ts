@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 
 import { ModelCardStratum } from '../../../environments/AppMetadata';
 
@@ -19,13 +19,30 @@ import {
   templateUrl: './performance-chart.component.html',
   styleUrls: ['./performance-chart.component.scss']
 })
-export class PerformanceChartComponent {
+export class PerformanceChartComponent implements OnChanges {
 
   @Input() stratum: ModelCardStratum | undefined;
 
   readonly metrics = PERFORMANCE_METRICS;
 
   selectedMetricId = 'auc';
+
+  performancePoints: PerformancePoint[] = [];
+
+  chartData: ChartData<'scatter'> = { datasets: [] };
+
+  chartOptions: ChartOptions<'scatter'> = {};
+
+  ngOnChanges(): void {
+    this.buildChart();
+  }
+
+  // Built only when the stratum or the metric changes, not on every change detection
+  private buildChart(): void {
+    this.performancePoints = this.getPerformancePoints();
+    this.chartData = this.createChartData();
+    this.chartOptions = this.createChartOptions();
+  }
 
   get selectedMetric(): PerformanceMetric {
     return this.metrics.find(
@@ -35,9 +52,10 @@ export class PerformanceChartComponent {
 
   selectMetric(metricId: string): void {
     this.selectedMetricId = metricId;
+    this.buildChart();
   }
 
-  get performancePoints(): PerformancePoint[] {
+  private getPerformancePoints(): PerformancePoint[] {
     const diseases = this.stratum?.per_disease ?? [];
     const metric = this.selectedMetric;
 
@@ -86,7 +104,7 @@ export class PerformanceChartComponent {
     }
   } 
 
-  get chartData(): ChartData<'scatter'> {
+  private createChartData(): ChartData<'scatter'> {
     const points = this.performancePoints;
   
     return {
@@ -110,7 +128,7 @@ export class PerformanceChartComponent {
     };
   }  
 
-  get chartOptions(): ChartOptions<'scatter'> {
+  private createChartOptions(): ChartOptions<'scatter'> {
     const points = this.performancePoints;
     const metric = this.selectedMetric;
   
