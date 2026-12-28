@@ -11,17 +11,17 @@
   "population": "Men 60 and over",
   "output_type": "log_odds",
   "output_unit": "log-odds",
-  "base_value": -3.161342
+  "base_value": -3.199113
  },
  "summary_data": {
   "scope": "global",
-  "num_samples": 250,
+  "num_samples": 1000,
   "sample_description": "synthetic personas generated from the training data distribution (no real UK Biobank participants)",
   "top_features": [
    {
     "feature_name": "Age 0.0",
     "display_name": "Age",
-    "mean_abs_shap": 0.213481,
+    "mean_abs_shap": 0.207141,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -29,9 +29,9 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.317847,
-     "max_shap": 0.41918,
-     "range_width": 0.737028
+     "min_shap": -0.359372,
+     "max_shap": 0.544519,
+     "range_width": 0.903892
     },
     "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
@@ -42,7 +42,7 @@
    {
     "feature_name": "Forced expiratory volume in 1-second (FEV1) 0.0",
     "display_name": "Forced expiratory volume in 1-second (FEV1)",
-    "mean_abs_shap": 0.147969,
+    "mean_abs_shap": 0.115511,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -50,9 +50,9 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.27518,
-     "max_shap": 0.251809,
-     "range_width": 0.526989
+     "min_shap": -0.272353,
+     "max_shap": 0.245815,
+     "range_width": 0.518168
     },
     "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
@@ -61,22 +61,22 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Domestic garden pct 1000m 0.0",
-    "display_name": "Domestic garden pct 1000m",
-    "mean_abs_shap": 0.130891,
-    "direction_pattern": "mixed_direction",
+    "feature_name": "Overall health rating_num",
+    "display_name": "Overall health rating",
+    "mean_abs_shap": 0.10266,
+    "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
-     "high_value_side": "mixed",
-     "low_value_side": "mixed"
+     "high_value_side": "left",
+     "low_value_side": "right"
     },
-    "spread_level": "moderate",
+    "spread_level": "high",
     "spread_range": {
-     "min_shap": 0.047996,
-     "max_shap": 0.22304,
-     "range_width": 0.175044
+     "min_shap": -0.21533,
+     "max_shap": 0.458778,
+     "range_width": 0.674108
     },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "mixed_behavior",
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
     "interaction_strength": "low"
@@ -84,7 +84,7 @@
    {
     "feature_name": "Cystatin C 0.0",
     "display_name": "Cystatin C",
-    "mean_abs_shap": 0.110754,
+    "mean_abs_shap": 0.099059,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -92,9 +92,9 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.180218,
-     "max_shap": 0.41171,
-     "range_width": 0.591928
+     "min_shap": -0.151236,
+     "max_shap": 0.414855,
+     "range_width": 0.566091
     },
     "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
@@ -105,7 +105,7 @@
    {
     "feature_name": "Systolic blood pressure_average",
     "display_name": "Systolic blood pressure (average)",
-    "mean_abs_shap": 0.062913,
+    "mean_abs_shap": 0.068665,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -113,74 +113,11 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.120693,
-     "max_shap": 0.262011,
-     "range_width": 0.382704
+     "min_shap": -0.181377,
+     "max_shap": 0.36547,
+     "range_width": 0.546847
     },
     "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "HbA1c 0.0",
-    "display_name": "HbA1c",
-    "mean_abs_shap": 0.060505,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "high",
-    "spread_range": {
-     "min_shap": -0.05926,
-     "max_shap": 0.385862,
-     "range_width": 0.445122
-    },
-    "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Lipoprotein A 0.0",
-    "display_name": "Lipoprotein A",
-    "mean_abs_shap": 0.053272,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.111704,
-     "max_shap": 0.139727,
-     "range_width": 0.251431
-    },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "White blood cell count 0.0",
-    "display_name": "White blood cell count",
-    "mean_abs_shap": 0.051903,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.064023,
-     "max_shap": 0.201767,
-     "range_width": 0.26579
-    },
-    "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
@@ -189,7 +126,7 @@
    {
     "feature_name": "Albumin 0.0",
     "display_name": "Albumin",
-    "mean_abs_shap": 0.04917,
+    "mean_abs_shap": 0.051938,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -197,9 +134,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.124646,
-     "max_shap": 0.217331,
-     "range_width": 0.341977
+     "min_shap": -0.198152,
+     "max_shap": 0.221088,
+     "range_width": 0.41924
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -208,9 +145,9 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Red blood cell distribution width 0.0",
-    "display_name": "Red blood cell distribution width",
-    "mean_abs_shap": 0.046504,
+    "feature_name": "Lipoprotein A 0.0",
+    "display_name": "Lipoprotein A",
+    "mean_abs_shap": 0.051297,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -218,9 +155,72 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.100758,
-     "max_shap": 0.11809,
-     "range_width": 0.218847
+     "min_shap": -0.140238,
+     "max_shap": 0.215029,
+     "range_width": 0.355267
+    },
+    "variability_pattern": "moderate_variability",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "HbA1c 0.0",
+    "display_name": "HbA1c",
+    "mean_abs_shap": 0.051064,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.085658,
+     "max_shap": 0.492281,
+     "range_width": 0.57794
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "SHBG 0.0",
+    "display_name": "SHBG",
+    "mean_abs_shap": 0.040229,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "moderate",
+    "spread_range": {
+     "min_shap": -0.120216,
+     "max_shap": 0.215439,
+     "range_width": 0.335655
+    },
+    "variability_pattern": "moderate_variability",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Gamma glutamyltransferase 0.0",
+    "display_name": "Gamma glutamyltransferase",
+    "mean_abs_shap": 0.035742,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "moderate",
+    "spread_range": {
+     "min_shap": -0.203695,
+     "max_shap": 0.100765,
+     "range_width": 0.30446
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -231,7 +231,7 @@
    {
     "feature_name": "Creatinine 0.0",
     "display_name": "Creatinine",
-    "mean_abs_shap": 0.045094,
+    "mean_abs_shap": 0.034611,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -239,9 +239,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.079327,
-     "max_shap": 0.188143,
-     "range_width": 0.267469
+     "min_shap": -0.062586,
+     "max_shap": 0.212711,
+     "range_width": 0.275297
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "context_dependent",
@@ -250,9 +250,30 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Mean time to correctly identify matches 0.0",
-    "display_name": "Mean time to correctly identify matches",
-    "mean_abs_shap": 0.040049,
+    "feature_name": "Reticulocyte percentage 0.0",
+    "display_name": "Reticulocyte percentage",
+    "mean_abs_shap": 0.033381,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "moderate",
+    "spread_range": {
+     "min_shap": -0.076213,
+     "max_shap": 0.258051,
+     "range_width": 0.334264
+    },
+    "variability_pattern": "moderate_variability",
+    "effect_stability": "context_dependent",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Diastolic blood pressure_average",
+    "display_name": "Diastolic blood pressure (average)",
+    "mean_abs_shap": 0.03211,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -260,20 +281,20 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.080671,
-     "max_shap": 0.490194,
-     "range_width": 0.570866
+     "min_shap": -0.06713,
+     "max_shap": 0.495407,
+     "range_width": 0.562537
     },
     "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
+    "effect_stability": "context_dependent",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Reticulocyte percentage 0.0",
-    "display_name": "Reticulocyte percentage",
-    "mean_abs_shap": 0.03985,
+    "feature_name": "Red blood cell distribution width 0.0",
+    "display_name": "Red blood cell distribution width",
+    "mean_abs_shap": 0.032033,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -281,9 +302,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.062983,
-     "max_shap": 0.201224,
-     "range_width": 0.264207
+     "min_shap": -0.06783,
+     "max_shap": 0.094442,
+     "range_width": 0.162272
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -292,30 +313,9 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Red blood cell count 0.0",
-    "display_name": "Red blood cell count",
-    "mean_abs_shap": 0.034191,
-    "direction_pattern": "higher_values_usually_decrease_prediction",
-    "color_pattern": {
-     "high_value_side": "left",
-     "low_value_side": "right"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.141083,
-     "max_shap": 0.128489,
-     "range_width": 0.269572
-    },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_some_patients_more_than_others",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Phosphate 0.0",
-    "display_name": "Phosphate",
-    "mean_abs_shap": 0.031989,
+    "feature_name": "PM10 concentration 2007 0.0",
+    "display_name": "PM10 concentration 2007",
+    "mean_abs_shap": 0.031396,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -323,51 +323,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.06204,
-     "max_shap": 0.19014,
-     "range_width": 0.25218
-    },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Mean platelet volume 0.0",
-    "display_name": "Mean platelet volume",
-    "mean_abs_shap": 0.02707,
-    "direction_pattern": "mixed_direction",
-    "color_pattern": {
-     "high_value_side": "mixed",
-     "low_value_side": "mixed"
-    },
-    "spread_level": "low",
-    "spread_range": {
-     "min_shap": 0.003648,
-     "max_shap": 0.060538,
-     "range_width": 0.05689
-    },
-    "variability_pattern": "low_variability",
-    "effect_stability": "mixed_behavior",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Gamma glutamyltransferase 0.0",
-    "display_name": "Gamma glutamyltransferase",
-    "mean_abs_shap": 0.026419,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.070629,
-     "max_shap": 0.110165,
-     "range_width": 0.180794
+     "min_shap": -0.057388,
+     "max_shap": 0.231922,
+     "range_width": 0.28931
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -378,7 +336,7 @@
    {
     "feature_name": "IGF-1 0.0",
     "display_name": "IGF-1",
-    "mean_abs_shap": 0.024138,
+    "mean_abs_shap": 0.029448,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -386,12 +344,54 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.044591,
-     "max_shap": 0.172819,
-     "range_width": 0.21741
+     "min_shap": -0.071654,
+     "max_shap": 0.172697,
+     "range_width": 0.244351
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "context_dependent",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "White blood cell count 0.0",
+    "display_name": "White blood cell count",
+    "mean_abs_shap": 0.029109,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "moderate",
+    "spread_range": {
+     "min_shap": -0.055855,
+     "max_shap": 0.180196,
+     "range_width": 0.236051
+    },
+    "variability_pattern": "moderate_variability",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Mean time to correctly identify matches 0.0",
+    "display_name": "Mean time to correctly identify matches",
+    "mean_abs_shap": 0.028972,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "moderate",
+    "spread_range": {
+     "min_shap": -0.090368,
+     "max_shap": 0.177093,
+     "range_width": 0.267462
+    },
+    "variability_pattern": "moderate_variability",
+    "effect_stability": "fairly_consistent_direction",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
     "interaction_strength": "low"
@@ -399,7 +399,7 @@
    {
     "feature_name": "Urea 0.0",
     "display_name": "Urea",
-    "mean_abs_shap": 0.023013,
+    "mean_abs_shap": 0.027105,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -407,9 +407,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.031246,
-     "max_shap": 0.101281,
-     "range_width": 0.132526
+     "min_shap": -0.051759,
+     "max_shap": 0.108985,
+     "range_width": 0.160744
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "context_dependent",
@@ -418,9 +418,9 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Alkaline phosphatase 0.0",
-    "display_name": "Alkaline phosphatase",
-    "mean_abs_shap": 0.022408,
+    "feature_name": "Phosphate 0.0",
+    "display_name": "Phosphate",
+    "mean_abs_shap": 0.02703,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -428,9 +428,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.03536,
-     "max_shap": 0.08485,
-     "range_width": 0.12021
+     "min_shap": -0.137945,
+     "max_shap": 0.181849,
+     "range_width": 0.319794
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",

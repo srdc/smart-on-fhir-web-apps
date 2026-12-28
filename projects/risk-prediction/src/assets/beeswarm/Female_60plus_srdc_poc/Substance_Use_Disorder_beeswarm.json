@@ -11,17 +11,17 @@
   "population": "Women 60 and over",
   "output_type": "log_odds",
   "output_unit": "log-odds",
-  "base_value": -5.16714
+  "base_value": -5.165659
  },
  "summary_data": {
   "scope": "global",
-  "num_samples": 250,
+  "num_samples": 1000,
   "sample_description": "synthetic personas generated from the training data distribution (no real UK Biobank participants)",
   "top_features": [
    {
-    "feature_name": "Mean corpuscular volume 0.0",
-    "display_name": "Mean corpuscular volume",
-    "mean_abs_shap": 0.256747,
+    "feature_name": "Alcohol intake frequency_num",
+    "display_name": "Alcohol intake frequency",
+    "mean_abs_shap": 0.199887,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -29,114 +29,9 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.426604,
-     "max_shap": 1.028741,
-     "range_width": 1.455345
-    },
-    "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Apolipoprotein A 0.0",
-    "display_name": "Apolipoprotein A",
-    "mean_abs_shap": 0.196969,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "high",
-    "spread_range": {
-     "min_shap": -0.324565,
-     "max_shap": 0.540644,
-     "range_width": 0.865209
-    },
-    "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Average weekly champagne plus white wine intake 0.0",
-    "display_name": "Average weekly champagne plus white wine intake",
-    "mean_abs_shap": 0.17811,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "high",
-    "spread_range": {
-     "min_shap": -0.297792,
-     "max_shap": 1.173836,
-     "range_width": 1.471628
-    },
-    "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Gamma glutamyltransferase 0.0",
-    "display_name": "Gamma glutamyltransferase",
-    "mean_abs_shap": 0.176097,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "high",
-    "spread_range": {
-     "min_shap": -0.423509,
-     "max_shap": 0.755707,
-     "range_width": 1.179216
-    },
-    "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Creatinine 0.0",
-    "display_name": "Creatinine",
-    "mean_abs_shap": 0.167467,
-    "direction_pattern": "higher_values_usually_decrease_prediction",
-    "color_pattern": {
-     "high_value_side": "left",
-     "low_value_side": "right"
-    },
-    "spread_level": "high",
-    "spread_range": {
-     "min_shap": -0.284596,
-     "max_shap": 0.532944,
-     "range_width": 0.81754
-    },
-    "variability_pattern": "highly_variable_across_patients",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Mean sphered cell volume 0.0",
-    "display_name": "Mean sphered cell volume",
-    "mean_abs_shap": 0.166279,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "high",
-    "spread_range": {
-     "min_shap": -0.322279,
-     "max_shap": 0.771001,
-     "range_width": 1.093279
+     "min_shap": -0.855773,
+     "max_shap": 0.249469,
+     "range_width": 1.105242
     },
     "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
@@ -147,49 +42,7 @@
    {
     "feature_name": "Average total household income before tax_num",
     "display_name": "Average total household income before tax",
-    "mean_abs_shap": 0.141024,
-    "direction_pattern": "higher_values_usually_decrease_prediction",
-    "color_pattern": {
-     "high_value_side": "left",
-     "low_value_side": "right"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.361073,
-     "max_shap": 0.290769,
-     "range_width": 0.651842
-    },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Creatinine in urine 0.0",
-    "display_name": "Creatinine in urine",
-    "mean_abs_shap": 0.133833,
-    "direction_pattern": "higher_values_usually_increase_prediction",
-    "color_pattern": {
-     "high_value_side": "right",
-     "low_value_side": "left"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.239381,
-     "max_shap": 0.353601,
-     "range_width": 0.592982
-    },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "Forced expiratory volume in 1-second (FEV1) 0.0",
-    "display_name": "Forced expiratory volume in 1-second (FEV1)",
-    "mean_abs_shap": 0.132827,
+    "mean_abs_shap": 0.158388,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -197,9 +50,9 @@
     },
     "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.200533,
-     "max_shap": 0.631035,
-     "range_width": 0.831568
+     "min_shap": -0.299262,
+     "max_shap": 0.343787,
+     "range_width": 0.643049
     },
     "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
@@ -208,40 +61,82 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Direct bilirubin 0.0",
-    "display_name": "Direct bilirubin",
-    "mean_abs_shap": 0.126361,
+    "feature_name": "Water intake 0.0",
+    "display_name": "Water intake",
+    "mean_abs_shap": 0.157307,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
      "low_value_side": "left"
     },
-    "spread_level": "moderate",
+    "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.226286,
-     "max_shap": 0.241282,
-     "range_width": 0.467567
+     "min_shap": -0.348679,
+     "max_shap": 0.42892,
+     "range_width": 0.777599
     },
-    "variability_pattern": "moderate_variability",
+    "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Cystatin C 0.0",
-    "display_name": "Cystatin C",
-    "mean_abs_shap": 0.125129,
+    "feature_name": "Cigarettes per day combined",
+    "display_name": "Cigarettes per day combined",
+    "mean_abs_shap": 0.153448,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
      "low_value_side": "left"
     },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.296409,
+     "max_shap": 0.406245,
+     "range_width": 0.702655
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Average weekly spirits intake 0.0",
+    "display_name": "Average weekly spirits intake",
+    "mean_abs_shap": 0.12025,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.129748,
+     "max_shap": 0.964147,
+     "range_width": 1.093895
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Creatinine 0.0",
+    "display_name": "Creatinine",
+    "mean_abs_shap": 0.116956,
+    "direction_pattern": "higher_values_usually_decrease_prediction",
+    "color_pattern": {
+     "high_value_side": "left",
+     "low_value_side": "right"
+    },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.235729,
-     "max_shap": 0.204646,
-     "range_width": 0.440375
+     "min_shap": -0.19176,
+     "max_shap": 0.311868,
+     "range_width": 0.503627
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -252,7 +147,7 @@
    {
     "feature_name": "Sodium in urine 0.0",
     "display_name": "Sodium in urine",
-    "mean_abs_shap": 0.116744,
+    "mean_abs_shap": 0.11383,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -260,9 +155,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.20954,
-     "max_shap": 0.290872,
-     "range_width": 0.500412
+     "min_shap": -0.173378,
+     "max_shap": 0.310235,
+     "range_width": 0.483613
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -271,30 +166,72 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Mean reticulocyte volume 0.0",
-    "display_name": "Mean reticulocyte volume",
-    "mean_abs_shap": 0.11432,
-    "direction_pattern": "higher_values_usually_decrease_prediction",
+    "feature_name": "Mean corpuscular volume 0.0",
+    "display_name": "Mean corpuscular volume",
+    "mean_abs_shap": 0.104813,
+    "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
-     "high_value_side": "left",
-     "low_value_side": "right"
+     "high_value_side": "right",
+     "low_value_side": "left"
     },
-    "spread_level": "moderate",
+    "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.298871,
-     "max_shap": 0.189937,
-     "range_width": 0.488808
+     "min_shap": -0.143494,
+     "max_shap": 0.599528,
+     "range_width": 0.743022
     },
-    "variability_pattern": "moderate_variability",
+    "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Triglycerides 0.0",
-    "display_name": "Triglycerides",
-    "mean_abs_shap": 0.104296,
+    "feature_name": "Average weekly beer plus cider intake 0.0",
+    "display_name": "Average weekly beer plus cider intake",
+    "mean_abs_shap": 0.098452,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.076039,
+     "max_shap": 0.663282,
+     "range_width": 0.739321
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Creatinine in urine 0.0",
+    "display_name": "Creatinine in urine",
+    "mean_abs_shap": 0.097652,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.237667,
+     "max_shap": 0.351997,
+     "range_width": 0.589664
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Waist-to-hip ratio",
+    "display_name": "Waist-to-hip ratio",
+    "mean_abs_shap": 0.097171,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -302,9 +239,72 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.224346,
-     "max_shap": 0.326961,
-     "range_width": 0.551307
+     "min_shap": -0.160016,
+     "max_shap": 0.337088,
+     "range_width": 0.497105
+    },
+    "variability_pattern": "moderate_variability",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Average weekly champagne plus white wine intake 0.0",
+    "display_name": "Average weekly champagne plus white wine intake",
+    "mean_abs_shap": 0.093125,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.189094,
+     "max_shap": 0.854338,
+     "range_width": 1.043431
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Mean sphered cell volume 0.0",
+    "display_name": "Mean sphered cell volume",
+    "mean_abs_shap": 0.090317,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.236925,
+     "max_shap": 0.614273,
+     "range_width": 0.851198
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Cystatin C 0.0",
+    "display_name": "Cystatin C",
+    "mean_abs_shap": 0.089838,
+    "direction_pattern": "higher_values_usually_increase_prediction",
+    "color_pattern": {
+     "high_value_side": "right",
+     "low_value_side": "left"
+    },
+    "spread_level": "moderate",
+    "spread_range": {
+     "min_shap": -0.204563,
+     "max_shap": 0.240076,
+     "range_width": 0.444639
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -315,7 +315,7 @@
    {
     "feature_name": "Basophil percentage 0.0",
     "display_name": "Basophil percentage",
-    "mean_abs_shap": 0.101659,
+    "mean_abs_shap": 0.08901,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -323,9 +323,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.124219,
-     "max_shap": 0.342661,
-     "range_width": 0.46688
+     "min_shap": -0.103367,
+     "max_shap": 0.315628,
+     "range_width": 0.418995
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -334,9 +334,30 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Alkaline phosphatase 0.0",
-    "display_name": "Alkaline phosphatase",
-    "mean_abs_shap": 0.099531,
+    "feature_name": "Forced expiratory volume in 1-second (FEV1) 0.0",
+    "display_name": "Forced expiratory volume in 1-second (FEV1)",
+    "mean_abs_shap": 0.085859,
+    "direction_pattern": "higher_values_usually_decrease_prediction",
+    "color_pattern": {
+     "high_value_side": "left",
+     "low_value_side": "right"
+    },
+    "spread_level": "high",
+    "spread_range": {
+     "min_shap": -0.102269,
+     "max_shap": 0.471357,
+     "range_width": 0.573626
+    },
+    "variability_pattern": "highly_variable_across_patients",
+    "effect_stability": "fairly_consistent_direction",
+    "subgroup_importance_pattern": "important_in_many_patients",
+    "interaction_hint": false,
+    "interaction_strength": "low"
+   },
+   {
+    "feature_name": "Mean reticulocyte volume 0.0",
+    "display_name": "Mean reticulocyte volume",
+    "mean_abs_shap": 0.077555,
     "direction_pattern": "higher_values_usually_decrease_prediction",
     "color_pattern": {
      "high_value_side": "left",
@@ -344,9 +365,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.157498,
-     "max_shap": 0.228956,
-     "range_width": 0.386454
+     "min_shap": -0.231378,
+     "max_shap": 0.131675,
+     "range_width": 0.363053
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -355,9 +376,9 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Waist circumference 0.0",
-    "display_name": "Waist circumference",
-    "mean_abs_shap": 0.097147,
+    "feature_name": "Apolipoprotein A 0.0",
+    "display_name": "Apolipoprotein A",
+    "mean_abs_shap": 0.077441,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -365,9 +386,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.249279,
-     "max_shap": 0.150409,
-     "range_width": 0.399688
+     "min_shap": -0.145555,
+     "max_shap": 0.266696,
+     "range_width": 0.412251
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -376,9 +397,9 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "Domestic garden pct 1000m 0.0",
-    "display_name": "Domestic garden pct 1000m",
-    "mean_abs_shap": 0.094541,
+    "feature_name": "PM2.5 concentration 2010 0.0",
+    "display_name": "PM2.5 concentration 2010",
+    "mean_abs_shap": 0.076681,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
@@ -386,9 +407,9 @@
     },
     "spread_level": "moderate",
     "spread_range": {
-     "min_shap": -0.140608,
-     "max_shap": 0.296875,
-     "range_width": 0.437483
+     "min_shap": -0.101347,
+     "max_shap": 0.248304,
+     "range_width": 0.349651
     },
     "variability_pattern": "moderate_variability",
     "effect_stability": "fairly_consistent_direction",
@@ -397,42 +418,21 @@
     "interaction_strength": "low"
    },
    {
-    "feature_name": "IGF-1 0.0",
-    "display_name": "IGF-1",
-    "mean_abs_shap": 0.089034,
-    "direction_pattern": "higher_values_usually_decrease_prediction",
-    "color_pattern": {
-     "high_value_side": "left",
-     "low_value_side": "right"
-    },
-    "spread_level": "moderate",
-    "spread_range": {
-     "min_shap": -0.287086,
-     "max_shap": 0.339158,
-     "range_width": 0.626244
-    },
-    "variability_pattern": "moderate_variability",
-    "effect_stability": "fairly_consistent_direction",
-    "subgroup_importance_pattern": "important_in_many_patients",
-    "interaction_hint": false,
-    "interaction_strength": "low"
-   },
-   {
-    "feature_name": "PM2.5 air pollution 0.0",
-    "display_name": "PM2.5 air pollution",
-    "mean_abs_shap": 0.084438,
+    "feature_name": "Average weekly red wine intake 0.0",
+    "display_name": "Average weekly red wine intake",
+    "mean_abs_shap": 0.076251,
     "direction_pattern": "higher_values_usually_increase_prediction",
     "color_pattern": {
      "high_value_side": "right",
      "low_value_side": "left"
     },
-    "spread_level": "moderate",
+    "spread_level": "high",
     "spread_range": {
-     "min_shap": -0.15605,
-     "max_shap": 0.176041,
-     "range_width": 0.332091
+     "min_shap": -0.094416,
+     "max_shap": 0.540873,
+     "range_width": 0.635289
     },
-    "variability_pattern": "moderate_variability",
+    "variability_pattern": "highly_variable_across_patients",
     "effect_stability": "fairly_consistent_direction",
     "subgroup_importance_pattern": "important_in_many_patients",
     "interaction_hint": false,
