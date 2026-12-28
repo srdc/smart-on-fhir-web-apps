@@ -3,12 +3,12 @@
  "title": "End-to-End Risk Prediction Storyboards with the STAGE WP7 Clinician Tools",
  "summary": [
   "STAGE develops person-centred decision support for healthy ageing with multimorbidity. Work package 7 (WP7) delivers the clinician-facing tools that bring the multimorbidity risk models of WP6 to the point of care: a SMART-on-FHIR risk-prediction application, a CDS-Hooks decision-support server, a FHIR-based feature extraction layer, an explainable ML service and the exchange of intervention plans with the LIVA coaching platform.",
-  "This document demonstrates how these tools work together, from the patient reporting questionnaire answers and daily routine in the Health Monitoring App, through the clinician's risk assessment, to the planning of interventions, through storyboards of four synthetic patients. Each patient represents one of the four population strata of the deployed models (women and men, younger and older than 60) and has a realistic clinical background whose data is consistent with medical knowledge and covers every input the models require.",
+  "This document demonstrates how these tools work together, from the patient reporting questionnaire answers and daily routine in the Health Monitoring App, through the clinician's risk assessment, to the planning of interventions, through storyboards of four synthetic patients. Each patient represents one of the four population strata of the deployed models (women and men, younger and older than 60) and has a realistic clinical background whose data is consistent with medical knowledge.",
   "For every patient the document describes the clinical story, the data recorded in the electronic health record and in the Health Monitoring App, the information the clinician completes on the risk questionnaire, the risk predictions and explanations the tools produce, and the interventions the clinician proposes."
  ],
  "modelText": [
-  "The storyboards use the WP6 proof-of-concept models deployed in the ML service (poc-srdc-v0.3). The models are trained on UK Biobank data and stratified by sex and age (under 60 / 60 and over), giving four SRDC strata. Each stratum contains one calibrated model per disease: 23 diseases per patient (24 in total, breast cancer for women and prostate cancer for men only), grouped as cardiovascular, metabolic, kidney and liver, respiratory, musculoskeletal, mental health and cancer.",
-  "The models use 110 inputs. They are collected from the patient record: demographics; observations (body measurements, blood pressure, grip strength, spirometry, 70 blood and urine biomarkers, routine events for sleep and fasting time, smoking and drinking status); conditions (hearing difficulty, fractures, dental problems, pain types); family history; and seven questionnaires the patient completes in the Health Monitoring App (WHO-5, PHQ-2, physical activity level and four HDI diet questionnaires); the app also records the daily routine used for sleep duration and fasting time. Twelve inputs that are not normally recorded in an EHR (e.g. sitting height, trunk fat percentage, household income, snoring, weekly alcohol by drink type) are asked on the risk questionnaire. Eleven environmental and cognitive inputs are not collected and are imputed by the models.",
+  "The storyboards use the WP6 proof-of-concept models deployed in the ML service (v0.5). The models are trained on UK Biobank data and stratified by sex and age (under 60 / 60 and over), giving four SRDC strata. Each stratum contains one calibrated model per disease: 21 diseases per patient, 23 for men of 60 and over (23 in total), grouped as cardiovascular, metabolic, kidney and liver, respiratory, musculoskeletal, neurological, mental health and cancer. Breast, colorectal and other cancers are not predicted by this version.",
+  "The models can use 210 inputs. They are collected from the patient record (demographics, measurements, laboratory results, conditions, family history), from the questionnaires the patient completes in the Health Monitoring App, and from the risk questionnaire. The storyboard patients have values for 121 to 124 inputs; the questions added to the risk questionnaire for this version are not answered in the storyboards, and the models impute them.",
   "The application classifies each predicted risk as low (< 5%), moderate (5–15%) or high (≥ 15%)."
  ],
  "steps": [
@@ -125,12 +125,12 @@
    "key": "plan",
    "title": "Intervention plan follow-up",
    "actionDescription": "Opens the intervention plan: suggested and active interventions with their status, related measurements; adds a measurement or shares the plan with the patient as a SMART Health Link.",
-   "system": "LIVA queries the active CarePlan and its Goals, the health coach accepts the goals (status 'active') and LIVA posts measurements (Observations with source LIVA), which appear under 'Related Measurements'.",
+   "system": "In the live integration, the health coaching app (LIVA) receives the active CarePlan and its Goals from the STAGE FHIR repository. The health coach accepts the goals, and the coaching app returns the patient's measurements as FHIR Observations, which appear under 'Related Measurements'. In this demo, the LIVA side is simulated.",
    "actor": "Clinician",
    "actions": [
     "In the risk-prediction app, the intervention plan shows the interventions you suggested as goals with the status \"proposed\".",
-    "Switch to the \"LIVA health coach\" tab above. As the health coach, accept the suggested goals.",
-    "Still in LIVA, send a measurement for an accepted goal, for example the daily steps or the weight.",
+    "Switch to the \"LIVA health coach (simulated)\" tab above. In the role of the health coach, accept the suggested goals.",
+    "Still in the simulated LIVA screen, send a measurement for an accepted goal, for example the daily steps or the weight. A realistic value is filled in for you.",
     "Switch back to the \"Risk-prediction app\" tab: the accepted goals are now active, and the measurement appears under \"Related Measurements\".",
     "This is the end of the story. Go back to \"All patients\" to try another patient, or click \"Start over\" for a fresh copy of this one."
    ],
@@ -151,7 +151,7 @@
    "visitReason": "Occupational health check-up: fasting glucose and HbA1c have increased over the last three years.",
    "summary": "No chronic problems except obesity (2024); no medications. Family history: mother type 2 diabetes and hypertension, father ischaemic heart disease. The history timeline shows weight 79 → 82 → 85 kg and HbA1c 37 → 40 → 42 mmol/mol.",
    "selectionNote": "Selects all diseases (Sarah has no chronic diagnoses).",
-   "resultsNote": "Diabetes mellitus is the highest risk (23.0%, high). HbA1c, waist circumference, triglycerides, BMI, low HDL and fasting glucose push the risk up: all are modifiable. Hypertension (11.7%) is driven by diastolic pressure, low HDL and central obesity. Osteoarthritis (11.3%) is driven by BMI and age. The clinician explains that weight loss and more activity address most of the factors at once.",
+   "resultsNote": "Diabetes mellitus is the highest risk (32.0%, high). Her self-rated health, HbA1c, triglycerides, low HDL and gamma-GT push the risk up, and so does the family history. Osteoarthritis (18.7%) is also high, driven by BMI, musculoskeletal pain and age, as is hypertension (17.2%), driven by diastolic pressure, waist circumference, low HDL and BMI. Depression (7.5%) and hyperlipidaemia (7.3%) are moderate. The clinician explains that weight loss and more activity address several of these factors at once.",
    "focus": [
     "Diabetes Mellitus",
     "Hypertension",
@@ -222,7 +222,14 @@
      "value": "3 slices of white bread/day, butter, fatty cheese, few vegetables",
      "interpretation": "Low fibre, high saturated fat"
     }
-   ]
+   ],
+   "livaValues": {
+    "29463-7": 84,
+    "41950-7": 6500,
+    "93832-4": 6.5,
+    "85354-9": "134/84",
+    "106724-8": 2
+   }
   },
   {
    "id": "sb-p2",
@@ -236,8 +243,8 @@
    "background": "Margaret (72) is a retired primary-school teacher who has lived alone since her husband died in 2024. She is slim and has lost about 4 kg over the last three years. In 2023 she fractured her left wrist after a fall on ice and a bone density scan afterwards showed osteopenia. She has hearing loss, wears partial dentures and has knee and hip pain that limits her walks, for which she takes paracetamol when needed. Since her husband's death she feels low on some days and has less interest in meeting friends. Her mother had a stroke, her father coronary heart disease and her sister breast cancer. She has never smoked and drinks a glass of red wine a week.",
    "visitReason": "Annual check-up; she reports knee pain, fear of falling and feeling low since her bereavement.",
    "summary": "Problems: hearing loss, osteopenia, wrist fracture (2023), knee and hip pain, dentures. Medication: paracetamol as needed. Family: mother stroke, father ischaemic heart disease, sister breast cancer. Timeline: weight 58 → 56 → 54 kg, vitamin D 41 → 38 → 32 nmol/L, grip strength decreasing.",
-   "selectionNote": "Selects all diseases; breast cancer is offered because she is female.",
-   "resultsNote": "Hypertension is the highest risk (23.0%), mainly explained by age; her low BMI and triglycerides lower it. Osteoarthritis (11.0%) and osteoporosis (9.1%) are moderate: for osteoporosis, low BMI, low fat-free mass, low IGF-1 and low grip strength increase the risk, in line with her fracture history. The chronic kidney disease risk (7.8%) is driven by creatinine and cystatin C. Depression is low (3.1%), which the clinician discusses against the PHQ-2 answers: the model does not see her bereavement.",
+   "selectionNote": "Selects all diseases.",
+   "resultsNote": "Hypertension is the highest risk (31.2%), mainly explained by age, self-rated health and systolic pressure. Osteoporosis (18.4%) and osteoarthritis (15.5%) are also high: for osteoporosis, low BMI, age, the earlier fracture and low fat-free mass increase the risk, in line with her history; for osteoarthritis, her low BMI and fat-free mass lower it. The chronic kidney disease risk (10.5%) is moderate, driven by age, cystatin C and creatinine. Depression is low (3.4%), which the clinician discusses against the PHQ-2 answers: the model does not see her bereavement.",
    "focus": [
     "Hypertension",
     "Osteoarthritis",
@@ -313,7 +320,14 @@
      "value": "Knee and hip pain, paracetamol as needed",
      "interpretation": "Limits walking"
     }
-   ]
+   ],
+   "livaValues": {
+    "29463-7": 54,
+    "41950-7": 4200,
+    "93832-4": 7,
+    "85354-9": "142/76",
+    "106724-8": 4
+   }
   },
   {
    "id": "sb-p3",
@@ -328,7 +342,7 @@
    "visitReason": "Driving-licence medical examination; elevated blood pressure and lipids, cough.",
    "summary": "Problems: tobacco dependence, back pain, gum problems; no medications. Family: father myocardial infarction at 58 and type 2 diabetes, mother and brother hypertension. Timeline: blood pressure 144/92 two years ago without follow-up; weight 92 → 94 → 96 kg.",
    "selectionNote": "Selects all diseases; prostate cancer is offered because he is male.",
-   "resultsNote": "Hypertension (17.9%) and hyperlipidaemia (17.1%) are high, coronary heart disease (10.0%) moderate. Diastolic and systolic pressure, low HDL, total cholesterol and CRP are the main contributors. COPD and lung cancer are low despite heavy smoking (see 'Observations and open issues'): the clinician uses the spirometry result and the smoking history rather than the model to address lung health.",
+   "resultsNote": "Hyperlipidaemia (18.8%) is high, hypertension and coronary heart disease (13.0% each) are moderate. Low HDL, total cholesterol, systolic and diastolic pressure, waist-to-hip ratio and self-rated health are the main contributors. COPD (2.7%) and lung cancer (0.4%) are low despite heavy smoking (see 'Observations and open issues'): the clinician uses the spirometry result and the smoking history rather than the model to address lung health.",
    "focus": [
     "Hypertension",
     "Hyperlipidemia",
@@ -404,7 +418,14 @@
      "value": "5 meat dishes/week, 4 slices deli meat/day, little fruit and vegetables",
      "interpretation": "High processed meat, low fibre"
     }
-   ]
+   ],
+   "livaValues": {
+    "29463-7": 95,
+    "41950-7": 5200,
+    "93832-4": 6,
+    "85354-9": "146/92",
+    "106724-8": 3
+   }
   },
   {
    "id": "sb-p4",
@@ -419,7 +440,7 @@
    "visitReason": "Diabetes follow-up visit: rising creatinine and albuminuria, HbA1c above target.",
    "summary": "Problems: hypertension, type 2 diabetes, hyperlipidaemia, hearing loss, knee pain, dentures; four medications. Family: father stroke, mother type 2 diabetes and hypertension. Timeline: creatinine 98 → 128 µmol/L and HbA1c 52 → 58 mmol/mol over three years.",
    "selectionNote": "Deselects Diabetes Mellitus, Hypertension and Hyperlipidemia, which are already diagnosed, and keeps the other diseases.",
-   "resultsNote": "After deselecting the known diagnoses, chronic kidney disease is the highest risk (47.4%), driven by creatinine, cystatin C, HbA1c, glucose and age, matching the trend in his record. Atrial fibrillation (26.3%), coronary heart disease (24.6%), stroke (18.8%), heart failure (18.4%) and peripheral vascular disease (16.8%) are all high; cystatin C is among the top contributors of each, and HbA1c of all but atrial fibrillation, which supports intensifying glycaemic and blood-pressure control and protecting kidney function.",
+   "resultsNote": "After deselecting the known diagnoses, chronic kidney disease is the highest risk (57.7%), driven by glucose, cystatin C, age, HbA1c and creatinine, matching the trend in his record. Coronary heart disease (31.3%), atrial fibrillation (27.8%), osteoarthritis (26.3%), heart failure (20.3%), stroke (19.8%) and COPD (15.1%) are all high. Cystatin C is among the top contributors of the four cardiovascular risks, and HbA1c of coronary heart disease, heart failure and stroke, which supports intensifying glycaemic and blood-pressure control and protecting kidney function.",
    "focus": [
     "Chronic Kidney Disease",
     "Atrial Fibrillation",
@@ -495,358 +516,363 @@
      "value": "Ex-smoker (25 pack-years, quit 2008); walks the dog 45 min/day; snores",
      "interpretation": "Active, overweight (BMI 29.1)"
     }
-   ]
+   ],
+   "livaValues": {
+    "29463-7": 88,
+    "41950-7": 4800,
+    "93832-4": 7.5,
+    "85354-9": "138/78",
+    "106724-8": 3
+   }
   }
  ],
  "model": {
   "sb-p1": {
    "stratum": "Female_under60_srdc_poc",
    "predictions": {
-    "Diabetes Mellitus": 0.2304677435475361,
-    "Hypertension": 0.11653256963256617,
-    "Osteoarthritis": 0.11253194062653332,
-    "Hyperlipidemia": 0.0589112139479114,
-    "Coronary Heart Disease": 0.04723099921300048,
-    "Anxiety": 0.04201195938039119,
-    "COPD": 0.03556616187692382,
-    "Depression": 0.03533582165620469,
-    "Chronic Liver Disease": 0.03334906284900028,
-    "Cancer Other": 0.030413897655775776,
-    "Cancer Breast": 0.02883533116200304,
-    "Hypothyroidism": 0.02330914658909147,
-    "Atrial Fibrillation": 0.022287903306465462,
-    "Chronic Kidney Disease": 0.015403869829510643,
-    "Sleep Apnea": 0.013496778772997297,
-    "Stroke Cerebrovascular": 0.011933775217295635,
-    "Rheumatoid Arthritis": 0.010924825814130219,
-    "Osteoporosis": 0.010335363939150787,
-    "Cancer Colorectal": 0.006164850591641431,
-    "Heart Failure": 0.005484551281086072,
-    "Cancer Lung": 0.004807962223658632,
-    "Peripheral Vascular Disease": 0.004119373188397656,
-    "Substance Use Disorder": 0.003594262455040944
+    "Diabetes Mellitus": 0.319975,
+    "Osteoarthritis": 0.18677,
+    "Hypertension": 0.171819,
+    "Depression": 0.075357,
+    "Hyperlipidemia": 0.072779,
+    "Chronic Liver Disease": 0.046808,
+    "Coronary Heart Disease": 0.046396,
+    "Anxiety": 0.045526,
+    "Hypothyroidism": 0.028101,
+    "Sleep Apnea": 0.026943,
+    "Atrial Fibrillation": 0.018043,
+    "Chronic Kidney Disease": 0.017599,
+    "Stroke Cerebrovascular": 0.013769,
+    "Rheumatoid Arthritis": 0.013762,
+    "Osteoporosis": 0.01163,
+    "COPD": 0.009512,
+    "Peripheral Vascular Disease": 0.005415,
+    "Heart Failure": 0.005237,
+    "Sleep Disorders": 0.002994,
+    "Cancer Lung": 0.002647,
+    "Substance Use Disorder": 0.002559
    },
    "shap": {
     "Diabetes Mellitus": {
-     "base": 0.014435170134821203,
-     "p": 0.2304677435475361,
+     "base": 0.005300083352407805,
+     "p": 0.319975,
      "top": [
       {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0852,
-       "value": 42.0,
+       "feature": "Overall health rating_num",
+       "shap": 0.0309,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "Waist circumference 0.0",
-       "shap": 0.0457,
-       "value": 102.0,
+       "feature": "HbA1c 0.0",
+       "shap": 0.0285,
+       "value": 42,
        "imputed": false
       },
       {
        "feature": "Triglycerides 0.0",
-       "shap": 0.0199,
+       "shap": 0.0273,
        "value": 2.4,
        "imputed": false
       },
       {
-       "feature": "BMI 0.0",
-       "shap": 0.0199,
-       "value": 31.2,
-       "imputed": false
-      },
-      {
        "feature": "HDL cholesterol 0.0",
-       "shap": 0.0194,
+       "shap": 0.0262,
        "value": 1.05,
        "imputed": false
       },
       {
-       "feature": "Glucose 0.0",
-       "shap": 0.0143,
-       "value": 6.3,
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": 0.0255,
+       "value": 48,
        "imputed": false
       },
       {
-       "feature": "Urea 0.0",
-       "shap": 0.0044,
-       "value": 4.8,
+       "feature": "Reticulocyte percentage 0.0",
+       "shap": -0.0253,
+       "value": 1.2,
        "imputed": false
       },
       {
-       "feature": "Alanine aminotransferase 0.0",
-       "shap": 0.0036,
-       "value": 38.0,
-       "imputed": false
-      }
-     ]
-    },
-    "Hypertension": {
-     "base": 0.0499030873455792,
-     "p": 0.11653256963256617,
-     "top": [
-      {
-       "feature": "Diastolic blood pressure_average",
-       "shap": 0.0124,
-       "value": 87.0,
+       "feature": "fam_metabolic",
+       "shap": 0.0249,
+       "value": 1,
        "imputed": false
       },
       {
-       "feature": "HDL cholesterol 0.0",
-       "shap": 0.0121,
-       "value": 1.05,
-       "imputed": false
-      },
-      {
-       "feature": "Waist circumference 0.0",
-       "shap": 0.0097,
-       "value": 102.0,
-       "imputed": false
-      },
-      {
-       "feature": "BMI 0.0",
-       "shap": 0.0096,
-       "value": 31.2,
-       "imputed": false
-      },
-      {
-       "feature": "HbA1c 0.0",
-       "shap": 0.009,
-       "value": 42.0,
-       "imputed": false
-      },
-      {
-       "feature": "Age 0.0",
-       "shap": 0.0052,
-       "value": 54.0,
-       "imputed": false
-      },
-      {
-       "feature": "Forced vital capacity (FVC) 0.0",
-       "shap": 0.0038,
-       "value": 3.3,
-       "imputed": false
-      },
-      {
-       "feature": "Systolic blood pressure_average",
-       "shap": 0.0021,
-       "value": 137.0,
+       "feature": "Urate 0.0",
+       "shap": 0.0244,
+       "value": 360,
        "imputed": false
       }
      ]
     },
     "Osteoarthritis": {
-     "base": 0.060576939893344395,
-     "p": 0.11253194062653332,
+     "base": 0.06374535708752457,
+     "p": 0.18677,
      "top": [
       {
+       "feature": "Overall health rating_num",
+       "shap": 0.0295,
+       "value": 2,
+       "imputed": false
+      },
+      {
        "feature": "BMI 0.0",
-       "shap": 0.0223,
+       "shap": 0.0253,
+       "value": 31.2,
+       "imputed": false
+      },
+      {
+       "feature": "pain_musculoskeletal",
+       "shap": 0.0253,
+       "value": 1,
+       "imputed": false
+      },
+      {
+       "feature": "Age 0.0",
+       "shap": 0.0234,
+       "value": 54,
+       "imputed": false
+      },
+      {
+       "feature": "Waist circumference 0.0",
+       "shap": 0.0128,
+       "value": 102,
+       "imputed": false
+      },
+      {
+       "feature": "Body fat-free mass 0.0",
+       "shap": 0.0125,
+       "value": 49.3,
+       "imputed": false
+      },
+      {
+       "feature": "Summer time outdoors 0.0",
+       "shap": 0.0123,
+       "value": 3.140232317685249,
+       "imputed": true
+      },
+      {
+       "feature": "Sleeplessness_num",
+       "shap": 0.0093,
+       "value": 2.400297412334421,
+       "imputed": true
+      }
+     ]
+    },
+    "Hypertension": {
+     "base": 0.02023777566162002,
+     "p": 0.171819,
+     "top": [
+      {
+       "feature": "Diastolic blood pressure_average",
+       "shap": 0.0237,
+       "value": 87.0,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0213,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Waist circumference 0.0",
+       "shap": 0.0204,
+       "value": 102,
+       "imputed": false
+      },
+      {
+       "feature": "HDL cholesterol 0.0",
+       "shap": 0.0168,
+       "value": 1.05,
+       "imputed": false
+      },
+      {
+       "feature": "BMI 0.0",
+       "shap": 0.0168,
        "value": 31.2,
        "imputed": false
       },
       {
        "feature": "Age 0.0",
-       "shap": 0.0178,
-       "value": 54.0,
+       "shap": 0.0153,
+       "value": 54,
        "imputed": false
       },
       {
-       "feature": "Average total household income before tax_num_missing",
-       "shap": -0.0073,
-       "value": 0,
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": 0.0151,
+       "value": 48,
        "imputed": false
       },
       {
-       "feature": "Body fat-free mass 0.0",
-       "shap": 0.0053,
-       "value": 49.3,
+       "feature": "HbA1c 0.0",
+       "shap": 0.015,
+       "value": 42,
+       "imputed": false
+      }
+     ]
+    },
+    "Depression": {
+     "base": 0.01741102484235579,
+     "p": 0.075357,
+     "top": [
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0102,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "Triglycerides 0.0",
-       "shap": 0.004,
-       "value": 2.4,
+       "feature": "HDL cholesterol 0.0",
+       "shap": 0.0082,
+       "value": 1.05,
        "imputed": false
       },
       {
-       "feature": "IGF-1 0.0",
-       "shap": 0.0039,
-       "value": 18.0,
+       "feature": "Frequency of unenthusiasm_num",
+       "shap": 0.0081,
+       "value": 1.5320201136526008,
+       "imputed": true
+      },
+      {
+       "feature": "Mood swings 0.0__Yes",
+       "shap": 0.0076,
+       "value": "Yes",
+       "imputed": true
+      },
+      {
+       "feature": "Frequency of tenseness_num",
+       "shap": 0.0074,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "Sitting height 0.0",
-       "shap": 0.0038,
-       "value": 86.0,
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": 0.0069,
+       "value": 48,
        "imputed": false
       },
       {
-       "feature": "Average total household income before tax_num",
-       "shap": 0.0029,
-       "value": 41.0,
+       "feature": "Longest period of depression 0.0_missing",
+       "shap": 0.0069,
+       "value": 1.0,
        "imputed": false
+      },
+      {
+       "feature": "Frequency of tiredness_num",
+       "shap": 0.0065,
+       "value": 3.3126924475435398,
+       "imputed": true
       }
      ]
     },
     "Hyperlipidemia": {
-     "base": 0.03611259752359339,
-     "p": 0.0589112139479114,
+     "base": 0.014670473815800694,
+     "p": 0.072779,
      "top": [
       {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0105,
-       "value": 42.0,
+       "feature": "Overall health rating_num",
+       "shap": 0.0099,
+       "value": 2,
        "imputed": false
       },
       {
        "feature": "HDL cholesterol 0.0",
-       "shap": 0.0098,
+       "shap": 0.0093,
        "value": 1.05,
        "imputed": false
       },
       {
        "feature": "Triglycerides 0.0",
-       "shap": 0.0071,
+       "shap": 0.0072,
        "value": 2.4,
        "imputed": false
       },
       {
-       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-       "shap": -0.0054,
-       "value": 2.65,
+       "feature": "HbA1c 0.0",
+       "shap": 0.0067,
+       "value": 42,
+       "imputed": false
+      },
+      {
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": 0.0062,
+       "value": 48,
        "imputed": false
       },
       {
        "feature": "Age 0.0",
-       "shap": 0.0032,
-       "value": 54.0,
+       "shap": 0.0061,
+       "value": 54,
        "imputed": false
       },
       {
-       "feature": "Systolic blood pressure_average",
-       "shap": 0.0032,
-       "value": 137.0,
-       "imputed": false
-      },
-      {
-       "feature": "MCH concentration 0.0",
-       "shap": -0.0028,
-       "value": 33.6,
-       "imputed": false
-      },
-      {
-       "feature": "Lipoprotein A 0.0",
-       "shap": -0.0025,
-       "value": 30.0,
-       "imputed": false
-      }
-     ]
-    },
-    "Coronary Heart Disease": {
-     "base": 0.019686907052090197,
-     "p": 0.04723099921300048,
-     "top": [
-      {
-       "feature": "HDL cholesterol 0.0",
+       "feature": "Cholesterol 0.0",
        "shap": 0.0059,
-       "value": 1.05,
+       "value": 5.9,
        "imputed": false
       },
       {
-       "feature": "Age 0.0",
-       "shap": 0.0052,
-       "value": 54.0,
-       "imputed": false
-      },
-      {
-       "feature": "Triglycerides 0.0",
+       "feature": "Waist-to-hip ratio",
        "shap": 0.0049,
-       "value": 2.4,
-       "imputed": false
-      },
-      {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0045,
-       "value": 42.0,
-       "imputed": false
-      },
-      {
-       "feature": "Systolic blood pressure_average",
-       "shap": 0.0021,
-       "value": 137.0,
-       "imputed": false
-      },
-      {
-       "feature": "Lymphocyte count 0.0",
-       "shap": 0.0014,
-       "value": 2.3,
-       "imputed": false
-      },
-      {
-       "feature": "Domestic garden pct 1000m 0.0",
-       "shap": 0.0012,
-       "value": null,
-       "imputed": true
-      },
-      {
-       "feature": "Forced vital capacity (FVC) 0.0",
-       "shap": 0.0011,
-       "value": 3.3,
+       "value": 0.8947368421052632,
        "imputed": false
       }
      ]
     },
-    "Anxiety": {
-     "base": 0.02818721034275293,
-     "p": 0.04201195938039119,
+    "Chronic Liver Disease": {
+     "base": 0.0036129932498384473,
+     "p": 0.046808,
      "top": [
       {
+       "feature": "Overall health rating_num",
+       "shap": 0.0061,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Waist circumference 0.0",
+       "shap": 0.0056,
+       "value": 102,
+       "imputed": false
+      },
+      {
+       "feature": "C-reactive protein 0.0",
+       "shap": 0.0055,
+       "value": 4.1,
+       "imputed": false
+      },
+      {
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.0054,
+       "value": 0.8947368421052632,
+       "imputed": false
+      },
+      {
+       "feature": "Alanine aminotransferase 0.0",
+       "shap": 0.005,
+       "value": 38,
+       "imputed": false
+      },
+      {
        "feature": "HDL cholesterol 0.0",
-       "shap": 0.0058,
+       "shap": 0.0043,
        "value": 1.05,
        "imputed": false
       },
       {
-       "feature": "SHBG 0.0",
-       "shap": -0.0031,
-       "value": 38.0,
+       "feature": "Urate 0.0",
+       "shap": 0.004,
+       "value": 360,
        "imputed": false
       },
       {
        "feature": "Triglycerides 0.0",
-       "shap": 0.0026,
+       "shap": 0.0038,
        "value": 2.4,
-       "imputed": false
-      },
-      {
-       "feature": "IGF-1 0.0",
-       "shap": 0.0018,
-       "value": 18.0,
-       "imputed": false
-      },
-      {
-       "feature": "Pulse rate, automated reading 0.0",
-       "shap": 0.0017,
-       "value": 78.0,
-       "imputed": false
-      },
-      {
-       "feature": "Aspartate aminotransferase 0.0",
-       "shap": 0.0014,
-       "value": 28.0,
-       "imputed": false
-      },
-      {
-       "feature": "Total MET-min/week",
-       "shap": 0.0011,
-       "value": 366.0,
-       "imputed": false
-      },
-      {
-       "feature": "Lymphocyte count 0.0",
-       "shap": 0.0009,
-       "value": 2.3,
        "imputed": false
       }
      ]
@@ -856,351 +882,349 @@
   "sb-p2": {
    "stratum": "Female_60plus_srdc_poc",
    "predictions": {
-    "Hypertension": 0.23022369387534594,
-    "Osteoarthritis": 0.11012616413796644,
-    "Osteoporosis": 0.09121692280812493,
-    "Chronic Kidney Disease": 0.07777213248793878,
-    "Hyperlipidemia": 0.07139045763560696,
-    "Atrial Fibrillation": 0.06738121302295075,
-    "Coronary Heart Disease": 0.0530128350458113,
-    "Stroke Cerebrovascular": 0.05175014420446221,
-    "COPD": 0.05106482563743099,
-    "Anxiety": 0.0457091515106778,
-    "Cancer Other": 0.04374134920414852,
-    "Depression": 0.031084240129229786,
-    "Hypothyroidism": 0.025275597549855918,
-    "Heart Failure": 0.023448358425198528,
-    "Cancer Breast": 0.022078283311549023,
-    "Peripheral Vascular Disease": 0.015441502370963534,
-    "Rheumatoid Arthritis": 0.013251538534355676,
-    "Cancer Colorectal": 0.012532161747382352,
-    "Cancer Lung": 0.011082492561414144,
-    "Diabetes Mellitus": 0.008579594266959905,
-    "Sleep Apnea": 0.002873703439801335,
-    "Chronic Liver Disease": 0.001464738997011183,
-    "Substance Use Disorder": 0.0014221484711977883
+    "Hypertension": 0.312116,
+    "Osteoporosis": 0.184125,
+    "Osteoarthritis": 0.155294,
+    "Chronic Kidney Disease": 0.104519,
+    "Hyperlipidemia": 0.103532,
+    "Coronary Heart Disease": 0.082727,
+    "Atrial Fibrillation": 0.075049,
+    "Anxiety": 0.065286,
+    "Stroke Cerebrovascular": 0.060415,
+    "COPD": 0.044985,
+    "Dementia (ICD10)": 0.040885,
+    "Depression": 0.033668,
+    "Hypothyroidism": 0.032933,
+    "Heart Failure": 0.030452,
+    "Peripheral Vascular Disease": 0.022993,
+    "Rheumatoid Arthritis": 0.019666,
+    "Diabetes Mellitus": 0.017941,
+    "Cancer Lung": 0.005686,
+    "Chronic Liver Disease": 0.00252,
+    "Sleep Apnea": 0.00173,
+    "Substance Use Disorder": 0.00143
    },
    "shap": {
     "Hypertension": {
-     "base": 0.19171009193805524,
-     "p": 0.23022369387534594,
+     "base": 0.061571446144242856,
+     "p": 0.312116,
      "top": [
       {
        "feature": "Age 0.0",
-       "shap": 0.068,
-       "value": 72.0,
+       "shap": 0.0863,
+       "value": 72,
        "imputed": false
       },
       {
-       "feature": "Lymphocyte percentage 0.0",
-       "shap": -0.0249,
-       "value": 31.5,
+       "feature": "Overall health rating_num",
+       "shap": 0.0818,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "BMI 0.0",
-       "shap": -0.0156,
-       "value": 21.1,
+       "feature": "Systolic blood pressure_average",
+       "shap": 0.065,
+       "value": 145.0,
        "imputed": false
       },
       {
-       "feature": "MCH concentration 0.0",
-       "shap": 0.0154,
-       "value": 32.6,
+       "feature": "Cystatin C 0.0",
+       "shap": 0.0232,
+       "value": 1.05,
        "imputed": false
       },
       {
-       "feature": "Triglycerides 0.0",
-       "shap": -0.0101,
-       "value": 1.1,
+       "feature": "HbA1c 0.0",
+       "shap": -0.0218,
+       "value": 37,
        "imputed": false
       },
       {
-       "feature": "Diastolic blood pressure_average",
-       "shap": -0.0075,
-       "value": 77.0,
+       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+       "shap": 0.0193,
+       "value": 1.95,
        "imputed": false
       },
       {
-       "feature": "Calcium 0.0",
-       "shap": 0.0069,
-       "value": 2.32,
+       "feature": "Sodium in urine 0.0",
+       "shap": -0.0179,
+       "value": 85,
        "imputed": false
       },
       {
-       "feature": "Albumin 0.0",
-       "shap": 0.006,
-       "value": 41.0,
-       "imputed": false
-      }
-     ]
-    },
-    "Osteoarthritis": {
-     "base": 0.17596817498933945,
-     "p": 0.11012616413796644,
-     "top": [
-      {
-       "feature": "BMI 0.0",
-       "shap": -0.0439,
-       "value": 21.1,
-       "imputed": false
-      },
-      {
-       "feature": "Age 0.0",
-       "shap": 0.0267,
-       "value": 72.0,
-       "imputed": false
-      },
-      {
-       "feature": "Body fat-free mass 0.0",
-       "shap": -0.0246,
-       "value": 37.260000000000005,
-       "imputed": false
-      },
-      {
-       "feature": "C-reactive protein 0.0",
-       "shap": -0.0139,
-       "value": 1.2,
-       "imputed": false
-      },
-      {
-       "feature": "Platelet distribution width 0.0",
-       "shap": -0.0091,
-       "value": 16.5,
-       "imputed": false
-      },
-      {
-       "feature": "Gamma glutamyltransferase 0.0",
-       "shap": -0.0082,
-       "value": 18.0,
-       "imputed": false
-      },
-      {
-       "feature": "Urea 0.0",
-       "shap": 0.0038,
-       "value": 6.4,
-       "imputed": false
-      },
-      {
-       "feature": "Red blood cell count 0.0",
-       "shap": 0.0028,
-       "value": 4.2,
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.0124,
+       "value": 0.8297872340425532,
        "imputed": false
       }
      ]
     },
     "Osteoporosis": {
-     "base": 0.03418686898820138,
-     "p": 0.09121692280812493,
+     "base": 0.03639210547696329,
+     "p": 0.184125,
      "top": [
       {
        "feature": "BMI 0.0",
-       "shap": 0.0171,
+       "shap": 0.0274,
        "value": 21.1,
        "imputed": false
       },
       {
        "feature": "Age 0.0",
-       "shap": 0.0141,
-       "value": 72.0,
+       "shap": 0.0247,
+       "value": 72,
+       "imputed": false
+      },
+      {
+       "feature": "Fractured bones 0.0__Yes",
+       "shap": 0.0233,
+       "value": "Yes",
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0229,
+       "value": 2,
        "imputed": false
       },
       {
        "feature": "Body fat-free mass 0.0",
-       "shap": 0.0095,
+       "shap": 0.0212,
        "value": 37.260000000000005,
        "imputed": false
       },
       {
+       "feature": "SHBG 0.0",
+       "shap": 0.0105,
+       "value": 72,
+       "imputed": false
+      },
+      {
        "feature": "Sitting height 0.0",
-       "shap": 0.0056,
-       "value": 83.0,
-       "imputed": false
-      },
-      {
-       "feature": "IGF-1 0.0",
-       "shap": 0.0033,
-       "value": 13.0,
-       "imputed": false
-      },
-      {
-       "feature": "Hand grip strength (left) 0.0",
-       "shap": 0.0023,
-       "value": 17.0,
-       "imputed": false
-      },
-      {
-       "feature": "Alanine aminotransferase 0.0",
-       "shap": 0.0021,
-       "value": 16.0,
+       "shap": 0.0094,
+       "value": 83,
        "imputed": false
       },
       {
        "feature": "Cystatin C 0.0",
-       "shap": 0.002,
+       "shap": 0.0091,
        "value": 1.05,
+       "imputed": false
+      }
+     ]
+    },
+    "Osteoarthritis": {
+     "base": 0.14523189666510578,
+     "p": 0.155294,
+     "top": [
+      {
+       "feature": "Age 0.0",
+       "shap": 0.0515,
+       "value": 72,
+       "imputed": false
+      },
+      {
+       "feature": "Body fat-free mass 0.0",
+       "shap": -0.0387,
+       "value": 37.260000000000005,
+       "imputed": false
+      },
+      {
+       "feature": "BMI 0.0",
+       "shap": -0.0289,
+       "value": 21.1,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0269,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "pain_musculoskeletal",
+       "shap": 0.0266,
+       "value": 1,
+       "imputed": false
+      },
+      {
+       "feature": "pain_any",
+       "shap": 0.0148,
+       "value": 1,
+       "imputed": false
+      },
+      {
+       "feature": "Vitamin D 0.0",
+       "shap": -0.0118,
+       "value": 32,
+       "imputed": false
+      },
+      {
+       "feature": "Total MET-min/week",
+       "shap": -0.0094,
+       "value": 330.0,
        "imputed": false
       }
      ]
     },
     "Chronic Kidney Disease": {
-     "base": 0.022969374349219654,
-     "p": 0.07777213248793878,
+     "base": 0.016139493253341342,
+     "p": 0.104519,
      "top": [
       {
-       "feature": "Creatinine 0.0",
-       "shap": 0.0289,
-       "value": 72.0,
+       "feature": "Age 0.0",
+       "shap": 0.0396,
+       "value": 72,
        "imputed": false
       },
       {
        "feature": "Cystatin C 0.0",
-       "shap": 0.0157,
+       "shap": 0.0295,
        "value": 1.05,
        "imputed": false
       },
       {
-       "feature": "Age 0.0",
-       "shap": 0.0145,
-       "value": 72.0,
+       "feature": "Overall health rating_num",
+       "shap": 0.02,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Creatinine 0.0",
+       "shap": 0.019,
+       "value": 72,
        "imputed": false
       },
       {
        "feature": "Haemoglobin concentration 0.0",
-       "shap": 0.0121,
+       "shap": 0.0077,
        "value": 12.6,
-       "imputed": false
-      },
-      {
-       "feature": "Triglycerides 0.0",
-       "shap": -0.0092,
-       "value": 1.1,
-       "imputed": false
-      },
-      {
-       "feature": "Gamma glutamyltransferase 0.0",
-       "shap": -0.007,
-       "value": 18.0,
-       "imputed": false
-      },
-      {
-       "feature": "Albumin 0.0",
-       "shap": 0.0042,
-       "value": 41.0,
-       "imputed": false
-      },
-      {
-       "feature": "Mean reticulocyte volume 0.0",
-       "shap": -0.0022,
-       "value": 106.0,
-       "imputed": false
-      }
-     ]
-    },
-    "Hyperlipidemia": {
-     "base": 0.09582204132018794,
-     "p": 0.07139045763560696,
-     "top": [
-      {
-       "feature": "Age 0.0",
-       "shap": 0.0213,
-       "value": 72.0,
-       "imputed": false
-      },
-      {
-       "feature": "HDL cholesterol 0.0",
-       "shap": -0.0141,
-       "value": 1.85,
-       "imputed": false
-      },
-      {
-       "feature": "Waist circumference 0.0",
-       "shap": -0.0106,
-       "value": 78.0,
-       "imputed": false
-      },
-      {
-       "feature": "C-reactive protein 0.0",
-       "shap": -0.0098,
-       "value": 1.2,
-       "imputed": false
-      },
-      {
-       "feature": "Triglycerides 0.0",
-       "shap": -0.0081,
-       "value": 1.1,
        "imputed": false
       },
       {
        "feature": "Gamma glutamyltransferase 0.0",
        "shap": -0.0061,
-       "value": 18.0,
+       "value": 18,
        "imputed": false
       },
       {
-       "feature": "Direct bilirubin 0.0",
-       "shap": 0.0032,
-       "value": 2.4,
+       "feature": "Cholesterol 0.0",
+       "shap": -0.0048,
+       "value": 6.1,
        "imputed": false
       },
       {
-       "feature": "Total bilirubin 0.0",
-       "shap": -0.0028,
-       "value": 9.0,
+       "feature": "Body fat-free mass 0.0",
+       "shap": -0.0046,
+       "value": 37.260000000000005,
        "imputed": false
       }
      ]
     },
-    "Atrial Fibrillation": {
-     "base": 0.05338802386988958,
-     "p": 0.06738121302295075,
+    "Hyperlipidemia": {
+     "base": 0.059036238299673756,
+     "p": 0.103532,
      "top": [
       {
-       "feature": "Body fat-free mass 0.0",
-       "shap": -0.0188,
-       "value": 37.260000000000005,
-       "imputed": false
-      },
-      {
        "feature": "Age 0.0",
-       "shap": 0.0159,
-       "value": 72.0,
+       "shap": 0.0252,
+       "value": 72,
        "imputed": false
       },
       {
-       "feature": "Direct bilirubin 0.0",
-       "shap": 0.0065,
-       "value": 2.4,
+       "feature": "Overall health rating_num",
+       "shap": 0.0232,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Lipoprotein A 0.0",
+       "shap": 0.0113,
+       "value": 95,
+       "imputed": false
+      },
+      {
+       "feature": "BMI 0.0",
+       "shap": -0.0103,
+       "value": 21.1,
+       "imputed": false
+      },
+      {
+       "feature": "HDL cholesterol 0.0",
+       "shap": -0.0061,
+       "value": 1.85,
+       "imputed": false
+      },
+      {
+       "feature": "Systolic blood pressure_average",
+       "shap": 0.0059,
+       "value": 145.0,
        "imputed": false
       },
       {
        "feature": "Cystatin C 0.0",
-       "shap": 0.0037,
+       "shap": 0.0052,
        "value": 1.05,
        "imputed": false
       },
       {
-       "feature": "Urea 0.0",
-       "shap": 0.0024,
-       "value": 6.4,
+       "feature": "Triglycerides 0.0",
+       "shap": -0.0051,
+       "value": 1.1,
+       "imputed": false
+      }
+     ]
+    },
+    "Coronary Heart Disease": {
+     "base": 0.051347386984289894,
+     "p": 0.082727,
+     "top": [
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0276,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "Platelet distribution width 0.0",
-       "shap": 0.0011,
-       "value": 16.5,
+       "feature": "Age 0.0",
+       "shap": 0.0173,
+       "value": 72,
        "imputed": false
       },
       {
-       "feature": "Forced vital capacity (FVC) 0.0",
-       "shap": 0.001,
-       "value": 2.5,
+       "feature": "MCH concentration 0.0",
+       "shap": -0.0055,
+       "value": 32.6,
        "imputed": false
       },
       {
-       "feature": "High light scatter reticulocyte pct 0.0",
-       "shap": 0.0008,
-       "value": 0.45,
+       "feature": "HDL cholesterol 0.0",
+       "shap": -0.0048,
+       "value": 1.85,
+       "imputed": false
+      },
+      {
+       "feature": "Lipoprotein A 0.0",
+       "shap": 0.0044,
+       "value": 95,
+       "imputed": false
+      },
+      {
+       "feature": "Age completed full-time education 0.0",
+       "shap": -0.0039,
+       "value": 16.25989263012966,
+       "imputed": true
+      },
+      {
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": -0.0035,
+       "value": 18,
+       "imputed": false
+      },
+      {
+       "feature": "Cystatin C 0.0",
+       "shap": 0.0033,
+       "value": 1.05,
        "imputed": false
       }
      ]
@@ -1210,349 +1234,349 @@
   "sb-p3": {
    "stratum": "Male_under60_srdc_poc",
    "predictions": {
-    "Hypertension": 0.17883590235922012,
-    "Hyperlipidemia": 0.1706371496016254,
-    "Coronary Heart Disease": 0.09956374141376531,
-    "Diabetes Mellitus": 0.0663641206045342,
-    "Osteoarthritis": 0.05915065944379871,
-    "Atrial Fibrillation": 0.027250007096884195,
-    "Chronic Liver Disease": 0.026996207973746366,
-    "COPD": 0.025571320940333424,
-    "Cancer Other": 0.025099553762178338,
-    "Sleep Apnea": 0.022209685991552482,
-    "Cancer Prostate": 0.02205463288146363,
-    "Anxiety": 0.021624176054845127,
-    "Depression": 0.020112333681285306,
-    "Substance Use Disorder": 0.01869533137602419,
-    "Stroke Cerebrovascular": 0.016426629154951574,
-    "Cancer Colorectal": 0.012399007584475869,
-    "Heart Failure": 0.012195675048216394,
-    "Chronic Kidney Disease": 0.011238255729914255,
-    "Peripheral Vascular Disease": 0.0083938798468491,
-    "Hypothyroidism": 0.006708115150404622,
-    "Cancer Lung": 0.0046655730613338504
+    "Hyperlipidemia": 0.187745,
+    "Hypertension": 0.130242,
+    "Coronary Heart Disease": 0.129613,
+    "Diabetes Mellitus": 0.081893,
+    "Osteoarthritis": 0.076209,
+    "Sleep Apnea": 0.045044,
+    "Atrial Fibrillation": 0.031245,
+    "COPD": 0.02697,
+    "Chronic Liver Disease": 0.024523,
+    "Substance Use Disorder": 0.022233,
+    "Cancer Prostate": 0.020141,
+    "Heart Failure": 0.017788,
+    "Depression": 0.017734,
+    "Anxiety": 0.017538,
+    "Stroke Cerebrovascular": 0.015874,
+    "Chronic Kidney Disease": 0.011293,
+    "Peripheral Vascular Disease": 0.00936,
+    "Hypothyroidism": 0.006923,
+    "Dementia (ICD10)": 0.003567,
+    "Cancer Lung": 0.003556,
+    "Sleep Disorders": 0.00278
    },
    "shap": {
-    "Hypertension": {
-     "base": 0.15800318283217007,
-     "p": 0.17883590235922012,
+    "Hyperlipidemia": {
+     "base": 0.030715898954039485,
+     "p": 0.187745,
      "top": [
       {
-       "feature": "Diastolic blood pressure_average",
-       "shap": 0.035,
-       "value": 95.0,
+       "feature": "HDL cholesterol 0.0",
+       "shap": 0.0182,
+       "value": 0.98,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0164,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Cholesterol 0.0",
+       "shap": 0.014,
+       "value": 6.4,
+       "imputed": false
+      },
+      {
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.0131,
+       "value": 1.0,
+       "imputed": false
+      },
+      {
+       "feature": "HbA1c 0.0",
+       "shap": 0.0126,
+       "value": 38,
+       "imputed": false
+      },
+      {
+       "feature": "Age 0.0",
+       "shap": 0.0125,
+       "value": 52,
        "imputed": false
       },
       {
        "feature": "Systolic blood pressure_average",
-       "shap": 0.0217,
+       "shap": 0.0125,
        "value": 151.0,
-       "imputed": false
-      },
-      {
-       "feature": "Creatinine 0.0",
-       "shap": -0.0192,
-       "value": 88.0,
        "imputed": false
       },
       {
        "feature": "Triglycerides 0.0",
-       "shap": -0.0128,
+       "shap": 0.0076,
        "value": 2.6,
-       "imputed": false
-      },
-      {
-       "feature": "Cystatin C 0.0",
-       "shap": -0.011,
-       "value": 0.88,
-       "imputed": false
-      },
-      {
-       "feature": "Age 0.0",
-       "shap": 0.0097,
-       "value": 52.0,
-       "imputed": false
-      },
-      {
-       "feature": "Mean corpuscular haemoglobin 0.0",
-       "shap": -0.0064,
-       "value": 31.2,
-       "imputed": false
-      },
-      {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0057,
-       "value": 38.0,
        "imputed": false
       }
      ]
     },
-    "Hyperlipidemia": {
-     "base": 0.06184975971756622,
-     "p": 0.1706371496016254,
+    "Hypertension": {
+     "base": 0.029669226789567942,
+     "p": 0.130242,
      "top": [
       {
-       "feature": "HDL cholesterol 0.0",
-       "shap": 0.0303,
-       "value": 0.98,
-       "imputed": false
-      },
-      {
        "feature": "Systolic blood pressure_average",
-       "shap": 0.0224,
+       "shap": 0.0241,
        "value": 151.0,
        "imputed": false
       },
       {
-       "feature": "Cholesterol 0.0",
-       "shap": 0.0184,
-       "value": 6.4,
+       "feature": "Diastolic blood pressure_average",
+       "shap": 0.0199,
+       "value": 95.0,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0166,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.016,
+       "value": 1.0,
        "imputed": false
       },
       {
        "feature": "HbA1c 0.0",
-       "shap": 0.0111,
-       "value": 38.0,
-       "imputed": false
-      },
-      {
-       "feature": "C-reactive protein 0.0",
-       "shap": 0.0075,
-       "value": 5.6,
+       "shap": 0.0114,
+       "value": 38,
        "imputed": false
       },
       {
        "feature": "Age 0.0",
-       "shap": 0.0075,
-       "value": 52.0,
+       "shap": 0.0112,
+       "value": 52,
        "imputed": false
       },
       {
-       "feature": "White blood cell count 0.0",
-       "shap": 0.0065,
-       "value": 9.4,
+       "feature": "Cystatin C 0.0",
+       "shap": -0.0098,
+       "value": 0.88,
        "imputed": false
       },
       {
-       "feature": "Greenspace pct 300m 0.0",
-       "shap": 0.0017,
-       "value": null,
-       "imputed": true
+       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+       "shap": 0.0088,
+       "value": 2.95,
+       "imputed": false
       }
      ]
     },
     "Coronary Heart Disease": {
-     "base": 0.057498577454454386,
-     "p": 0.09956374141376531,
+     "base": 0.03911815888156641,
+     "p": 0.129613,
      "top": [
       {
        "feature": "HDL cholesterol 0.0",
-       "shap": 0.012,
+       "shap": 0.0124,
        "value": 0.98,
        "imputed": false
       },
       {
+       "feature": "Overall health rating_num",
+       "shap": 0.0117,
+       "value": 2,
+       "imputed": false
+      },
+      {
        "feature": "Systolic blood pressure_average",
-       "shap": 0.0096,
+       "shap": 0.011,
        "value": 151.0,
        "imputed": false
       },
       {
-       "feature": "Cystatin C 0.0",
-       "shap": -0.0086,
-       "value": 0.88,
-       "imputed": false
-      },
-      {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0085,
-       "value": 38.0,
+       "feature": "Age 0.0",
+       "shap": 0.0103,
+       "value": 52,
        "imputed": false
       },
       {
        "feature": "C-reactive protein 0.0",
-       "shap": 0.0078,
+       "shap": 0.0092,
        "value": 5.6,
        "imputed": false
       },
       {
-       "feature": "Pulse rate, automated reading 0.0",
-       "shap": 0.0053,
-       "value": 84.0,
-       "imputed": false
-      },
-      {
-       "feature": "White blood cell count 0.0",
-       "shap": 0.0051,
-       "value": 9.4,
-       "imputed": false
-      },
-      {
-       "feature": "Greenspace pct 1000m 0.0",
-       "shap": 0.0015,
-       "value": null,
+       "feature": "Cigarettes per day combined",
+       "shap": 0.0089,
+       "value": 10.686751615985818,
        "imputed": true
+      },
+      {
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.008,
+       "value": 1.0,
+       "imputed": false
+      },
+      {
+       "feature": "Cystatin C 0.0",
+       "shap": -0.0074,
+       "value": 0.88,
+       "imputed": false
       }
      ]
     },
     "Diabetes Mellitus": {
-     "base": 0.027758111468047738,
-     "p": 0.0663641206045342,
+     "base": 0.009710574782703632,
+     "p": 0.081893,
      "top": [
       {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0296,
-       "value": 38.0,
+       "feature": "Overall health rating_num",
+       "shap": 0.0085,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "Cholesterol 0.0",
-       "shap": -0.0143,
-       "value": 6.4,
+       "feature": "HbA1c 0.0",
+       "shap": 0.0078,
+       "value": 38,
+       "imputed": false
+      },
+      {
+       "feature": "Waist circumference 0.0",
+       "shap": 0.0065,
+       "value": 106,
+       "imputed": false
+      },
+      {
+       "feature": "Alanine aminotransferase 0.0",
+       "shap": 0.0063,
+       "value": 52,
+       "imputed": false
+      },
+      {
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": 0.0061,
+       "value": 92,
+       "imputed": false
+      },
+      {
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.006,
+       "value": 1.0,
        "imputed": false
       },
       {
        "feature": "Glucose 0.0",
-       "shap": 0.007,
+       "shap": 0.0059,
        "value": 5.8,
        "imputed": false
       },
       {
-       "feature": "C-reactive protein 0.0",
-       "shap": 0.0046,
-       "value": 5.6,
+       "feature": "BMI 0.0",
+       "shap": 0.0059,
+       "value": 29.6,
        "imputed": false
-      },
-      {
-       "feature": "HDL cholesterol 0.0",
-       "shap": 0.0041,
-       "value": 0.98,
-       "imputed": false
-      },
-      {
-       "feature": "Forced vital capacity (FVC) 0.0",
-       "shap": 0.0026,
-       "value": 4.3,
-       "imputed": false
-      },
-      {
-       "feature": "Eosinophil percentage 0.0",
-       "shap": 0.0021,
-       "value": 2.1,
-       "imputed": false
-      },
-      {
-       "feature": "Average daytime noise 0.0",
-       "shap": 0.0018,
-       "value": null,
-       "imputed": true
       }
      ]
     },
     "Osteoarthritis": {
-     "base": 0.05997377806421011,
-     "p": 0.05915065944379871,
+     "base": 0.05256468203648612,
+     "p": 0.076209,
      "top": [
       {
+       "feature": "pain_musculoskeletal",
+       "shap": 0.018,
+       "value": 1,
+       "imputed": false
+      },
+      {
+       "feature": "Average weekly beer plus cider intake 0.0",
+       "shap": 0.0108,
+       "value": 12,
+       "imputed": false
+      },
+      {
+       "feature": "BMI 0.0",
+       "shap": 0.0101,
+       "value": 29.6,
+       "imputed": false
+      },
+      {
        "feature": "Total MET-min/week",
-       "shap": -0.0102,
-       "value": 123.0,
+       "shap": -0.0092,
+       "value": 99.0,
+       "imputed": false
+      },
+      {
+       "feature": "Red blood cell count 0.0",
+       "shap": -0.0068,
+       "value": 5.25,
        "imputed": false
       },
       {
        "feature": "Age 0.0",
-       "shap": 0.0064,
-       "value": 52.0,
-       "imputed": false
-      },
-      {
-       "feature": "Duration walking 0.0",
-       "shap": -0.0045,
-       "value": 15.0,
-       "imputed": false
-      },
-      {
-       "feature": "Mean sphered cell volume 0.0",
-       "shap": 0.0035,
-       "value": 87.0,
-       "imputed": false
-      },
-      {
-       "feature": "Mean reticulocyte volume 0.0",
-       "shap": 0.0025,
-       "value": 107.0,
-       "imputed": false
-      },
-      {
-       "feature": "Urea 0.0",
-       "shap": 0.002,
-       "value": 5.9,
-       "imputed": false
-      },
-      {
-       "feature": "Albumin 0.0",
-       "shap": 0.002,
-       "value": 45.0,
+       "shap": 0.0061,
+       "value": 52,
        "imputed": false
       },
       {
        "feature": "Phosphate 0.0",
-       "shap": -0.0012,
+       "shap": -0.005,
        "value": 0.95,
+       "imputed": false
+      },
+      {
+       "feature": "Body fat-free mass 0.0",
+       "shap": 0.0044,
+       "value": 69.12,
        "imputed": false
       }
      ]
     },
-    "Atrial Fibrillation": {
-     "base": 0.017913363440810688,
-     "p": 0.027250007096884195,
+    "Sleep Apnea": {
+     "base": 0.00808040953429543,
+     "p": 0.045044,
      "top": [
       {
-       "feature": "Urate 0.0",
+       "feature": "Snoring 0.0__Yes",
+       "shap": 0.0069,
+       "value": "Yes",
+       "imputed": false
+      },
+      {
+       "feature": "Waist circumference 0.0",
+       "shap": 0.0067,
+       "value": 106,
+       "imputed": false
+      },
+      {
+       "feature": "Daytime dozing_num",
+       "shap": 0.0059,
+       "value": 0.7481933542239521,
+       "imputed": true
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0047,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Frequency of tiredness_num",
        "shap": 0.0042,
-       "value": 430.0,
+       "value": 2.409505772705126,
+       "imputed": true
+      },
+      {
+       "feature": "Cholesterol 0.0",
+       "shap": -0.0022,
+       "value": 6.4,
        "imputed": false
       },
       {
-       "feature": "Age 0.0",
-       "shap": 0.0041,
-       "value": 52.0,
+       "feature": "HDL cholesterol 0.0",
+       "shap": 0.0019,
+       "value": 0.98,
        "imputed": false
       },
       {
-       "feature": "Weight 0.0",
-       "shap": 0.0022,
-       "value": 96.0,
-       "imputed": false
-      },
-      {
-       "feature": "SHBG 0.0",
-       "shap": -0.0018,
-       "value": 28.0,
-       "imputed": false
-      },
-      {
-       "feature": "Cystatin C 0.0",
-       "shap": -0.0017,
-       "value": 0.88,
-       "imputed": false
-      },
-      {
-       "feature": "Sodium in urine 0.0",
-       "shap": -0.0015,
-       "value": 160.0,
-       "imputed": false
-      },
-      {
-       "feature": "Lymphocyte percentage 0.0",
-       "shap": 0.0013,
-       "value": 25.5,
-       "imputed": false
-      },
-      {
-       "feature": "Systolic blood pressure_average",
-       "shap": 0.001,
-       "value": 151.0,
+       "feature": "Gamma glutamyltransferase 0.0",
+       "shap": 0.0019,
+       "value": 92,
        "imputed": false
       }
      ]
@@ -1562,351 +1586,351 @@
   "sb-p4": {
    "stratum": "Male_60plus_srdc_poc",
    "predictions": {
-    "Hypertension": 0.5101764578166726,
-    "Chronic Kidney Disease": 0.4743881273553585,
-    "Diabetes Mellitus": 0.4647424475258758,
-    "Osteoarthritis": 0.30565218805229966,
-    "Hyperlipidemia": 0.2720359103789319,
-    "Atrial Fibrillation": 0.2626988974545553,
-    "Coronary Heart Disease": 0.24641474585696857,
-    "Stroke Cerebrovascular": 0.1878069248008839,
-    "Heart Failure": 0.1835091122703943,
-    "Peripheral Vascular Disease": 0.16755964763139578,
-    "COPD": 0.13496647018905258,
-    "Cancer Other": 0.0975481531907097,
-    "Cancer Prostate": 0.05544267957850328,
-    "Sleep Apnea": 0.05421343377621611,
-    "Anxiety": 0.026140865978048447,
-    "Cancer Lung": 0.024121366124512513,
-    "Cancer Colorectal": 0.022865538468156383,
-    "Depression": 0.02282038613282592,
-    "Hypothyroidism": 0.019922236236985018,
-    "Chronic Liver Disease": 0.016999802807997105,
-    "Osteoporosis": 0.01396361931010184,
-    "Rheumatoid Arthritis": 0.011527391145136318,
-    "Substance Use Disorder": 0.009473282118833797
+    "Hypertension": 0.656707,
+    "Chronic Kidney Disease": 0.577024,
+    "Diabetes Mellitus": 0.509787,
+    "Coronary Heart Disease": 0.312524,
+    "Hyperlipidemia": 0.29537,
+    "Atrial Fibrillation": 0.277855,
+    "Osteoarthritis": 0.263136,
+    "Heart Failure": 0.202876,
+    "Stroke Cerebrovascular": 0.198207,
+    "COPD": 0.151144,
+    "Peripheral Vascular Disease": 0.12522,
+    "Sleep Apnea": 0.052858,
+    "Cancer Prostate": 0.049348,
+    "Dementia (ICD10)": 0.043906,
+    "Cancer Lung": 0.023997,
+    "Rheumatoid Arthritis": 0.022117,
+    "Chronic Liver Disease": 0.01818,
+    "Anxiety": 0.016464,
+    "Hypothyroidism": 0.01545,
+    "Osteoporosis": 0.014759,
+    "Sleep Disorders": 0.010394,
+    "Depression": 0.009913,
+    "Substance Use Disorder": 0.007041
    },
    "shap": {
     "Chronic Kidney Disease": {
-     "base": 0.03750590393839602,
-     "p": 0.4743881273553585,
+     "base": 0.02305423205084204,
+     "p": 0.577024,
      "top": [
       {
-       "feature": "Creatinine 0.0",
-       "shap": 0.1685,
-       "value": 128.0,
-       "imputed": false
-      },
-      {
-       "feature": "Cystatin C 0.0",
-       "shap": 0.0508,
-       "value": 1.45,
-       "imputed": false
-      },
-      {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0423,
-       "value": 58.0,
-       "imputed": false
-      },
-      {
        "feature": "Glucose 0.0",
-       "shap": 0.0387,
+       "shap": 0.052,
        "value": 8.2,
        "imputed": false
       },
       {
-       "feature": "Age 0.0",
-       "shap": 0.0369,
-       "value": 74.0,
+       "feature": "Cystatin C 0.0",
+       "shap": 0.0519,
+       "value": 1.45,
        "imputed": false
       },
-      {
-       "feature": "Cholesterol 0.0",
-       "shap": 0.0308,
-       "value": 4.2,
-       "imputed": false
-      },
-      {
-       "feature": "Red blood cell count 0.0",
-       "shap": 0.0203,
-       "value": 4.4,
-       "imputed": false
-      },
-      {
-       "feature": "Mean reticulocyte volume 0.0",
-       "shap": 0.0169,
-       "value": 105.0,
-       "imputed": false
-      }
-     ]
-    },
-    "Osteoarthritis": {
-     "base": 0.12210052231906428,
-     "p": 0.30565218805229966,
-     "top": [
       {
        "feature": "Age 0.0",
-       "shap": 0.0888,
-       "value": 74.0,
+       "shap": 0.0468,
+       "value": 74,
        "imputed": false
       },
       {
-       "feature": "Hand grip strength (right) 0.0",
-       "shap": 0.0252,
-       "value": 32.0,
+       "feature": "HbA1c 0.0",
+       "shap": 0.0462,
+       "value": 58,
+       "imputed": false
+      },
+      {
+       "feature": "Creatinine 0.0",
+       "shap": 0.0457,
+       "value": 128,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0434,
+       "value": 2,
        "imputed": false
       },
       {
        "feature": "Urea 0.0",
-       "shap": 0.0192,
+       "shap": 0.0378,
        "value": 9.1,
        "imputed": false
       },
       {
-       "feature": "Cystatin C 0.0",
-       "shap": 0.0111,
-       "value": 1.45,
-       "imputed": false
-      },
-      {
-       "feature": "Haemoglobin concentration 0.0",
-       "shap": 0.0093,
-       "value": 13.2,
-       "imputed": false
-      },
-      {
-       "feature": "Alkaline phosphatase 0.0",
-       "shap": 0.0091,
-       "value": 92.0,
-       "imputed": false
-      },
-      {
-       "feature": "Triglycerides 0.0",
-       "shap": 0.0062,
-       "value": 2.0,
-       "imputed": false
-      },
-      {
-       "feature": "Alanine aminotransferase 0.0",
-       "shap": 0.0054,
-       "value": 22.0,
-       "imputed": false
-      }
-     ]
-    },
-    "Atrial Fibrillation": {
-     "base": 0.09365631481857016,
-     "p": 0.2626988974545553,
-     "top": [
-      {
-       "feature": "Age 0.0",
-       "shap": 0.0325,
-       "value": 74.0,
-       "imputed": false
-      },
-      {
-       "feature": "Red blood cell distribution width 0.0",
-       "shap": 0.028,
-       "value": 14.6,
-       "imputed": false
-      },
-      {
-       "feature": "Cystatin C 0.0",
-       "shap": 0.0279,
-       "value": 1.45,
-       "imputed": false
-      },
-      {
-       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-       "shap": 0.0259,
-       "value": 2.45,
-       "imputed": false
-      },
-      {
        "feature": "Cholesterol 0.0",
-       "shap": 0.0168,
+       "shap": 0.0377,
        "value": 4.2,
-       "imputed": false
-      },
-      {
-       "feature": "Albumin 0.0",
-       "shap": 0.0125,
-       "value": 40.0,
-       "imputed": false
-      },
-      {
-       "feature": "Mean sphered cell volume 0.0",
-       "shap": 0.0097,
-       "value": 85.0,
-       "imputed": false
-      },
-      {
-       "feature": "Weight 0.0",
-       "shap": 0.0081,
-       "value": 89.0,
        "imputed": false
       }
      ]
     },
     "Coronary Heart Disease": {
-     "base": 0.11547668889677928,
-     "p": 0.24641474585696857,
+     "base": 0.10356838745362341,
+     "p": 0.312524,
      "top": [
       {
+       "feature": "Overall health rating_num",
+       "shap": 0.0267,
+       "value": 2,
+       "imputed": false
+      },
+      {
        "feature": "HbA1c 0.0",
-       "shap": 0.0553,
-       "value": 58.0,
-       "imputed": false
-      },
-      {
-       "feature": "Cystatin C 0.0",
-       "shap": 0.0155,
-       "value": 1.45,
-       "imputed": false
-      },
-      {
-       "feature": "Urea 0.0",
-       "shap": 0.0154,
-       "value": 9.1,
+       "shap": 0.0236,
+       "value": 58,
        "imputed": false
       },
       {
        "feature": "HDL cholesterol 0.0",
-       "shap": 0.0121,
+       "shap": 0.0211,
        "value": 1.1,
        "imputed": false
       },
       {
-       "feature": "Haemoglobin concentration 0.0",
-       "shap": 0.0121,
-       "value": 13.2,
+       "feature": "Cystatin C 0.0",
+       "shap": 0.021,
+       "value": 1.45,
+       "imputed": false
+      },
+      {
+       "feature": "Waist-to-hip ratio",
+       "shap": 0.0204,
+       "value": 1.0384615384615385,
+       "imputed": false
+      },
+      {
+       "feature": "Urea 0.0",
+       "shap": 0.0197,
+       "value": 9.1,
+       "imputed": false
+      },
+      {
+       "feature": "Age 0.0",
+       "shap": 0.0189,
+       "value": 74,
        "imputed": false
       },
       {
        "feature": "Forced vital capacity (FVC) 0.0",
-       "shap": 0.0063,
+       "shap": 0.0153,
        "value": 3.3,
-       "imputed": false
-      },
-      {
-       "feature": "Albumin 0.0",
-       "shap": 0.0041,
-       "value": 40.0,
-       "imputed": false
-      },
-      {
-       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-       "shap": 0.0039,
-       "value": 2.45,
        "imputed": false
       }
      ]
     },
-    "Stroke Cerebrovascular": {
-     "base": 0.04104727457474668,
-     "p": 0.1878069248008839,
+    "Atrial Fibrillation": {
+     "base": 0.08755661218058071,
+     "p": 0.277855,
      "top": [
       {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0331,
-       "value": 58.0,
-       "imputed": false
-      },
-      {
        "feature": "Age 0.0",
-       "shap": 0.0326,
-       "value": 74.0,
-       "imputed": false
-      },
-      {
-       "feature": "Cystatin C 0.0",
-       "shap": 0.0207,
-       "value": 1.45,
-       "imputed": false
-      },
-      {
-       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-       "shap": 0.0175,
-       "value": 2.45,
+       "shap": 0.0244,
+       "value": 74,
        "imputed": false
       },
       {
        "feature": "Red blood cell distribution width 0.0",
-       "shap": 0.015,
+       "shap": 0.0218,
        "value": 14.6,
        "imputed": false
       },
       {
-       "feature": "Glucose 0.0",
-       "shap": 0.0079,
-       "value": 8.2,
-       "imputed": false
-      },
-      {
-       "feature": "IGF-1 0.0",
-       "shap": 0.0058,
-       "value": 14.0,
-       "imputed": false
-      },
-      {
-       "feature": "Urea 0.0",
-       "shap": 0.0057,
-       "value": 9.1,
-       "imputed": false
-      }
-     ]
-    },
-    "Heart Failure": {
-     "base": 0.03340483951550317,
-     "p": 0.1835091122703943,
-     "top": [
-      {
        "feature": "Cystatin C 0.0",
-       "shap": 0.0456,
+       "shap": 0.0217,
        "value": 1.45,
        "imputed": false
       },
       {
-       "feature": "HbA1c 0.0",
-       "shap": 0.0304,
-       "value": 58.0,
+       "feature": "Overall health rating_num",
+       "shap": 0.0212,
+       "value": 2,
        "imputed": false
       },
       {
-       "feature": "Age 0.0",
-       "shap": 0.0235,
-       "value": 74.0,
+       "feature": "Albumin 0.0",
+       "shap": 0.0207,
+       "value": 40,
        "imputed": false
       },
       {
        "feature": "Urea 0.0",
-       "shap": 0.0185,
+       "shap": 0.0197,
        "value": 9.1,
        "imputed": false
       },
       {
        "feature": "Cholesterol 0.0",
-       "shap": 0.0066,
+       "shap": 0.0176,
        "value": 4.2,
        "imputed": false
       },
       {
+       "feature": "Creatinine 0.0",
+       "shap": -0.0173,
+       "value": 128,
+       "imputed": false
+      }
+     ]
+    },
+    "Osteoarthritis": {
+     "base": 0.11310849416108934,
+     "p": 0.263136,
+     "top": [
+      {
+       "feature": "Age 0.0",
+       "shap": 0.0399,
+       "value": 74,
+       "imputed": false
+      },
+      {
+       "feature": "pain_musculoskeletal",
+       "shap": 0.0395,
+       "value": 1,
+       "imputed": false
+      },
+      {
+       "feature": "pain_any",
+       "shap": 0.0245,
+       "value": 1,
+       "imputed": false
+      },
+      {
+       "feature": "BMI 0.0",
+       "shap": 0.0183,
+       "value": 29.1,
+       "imputed": false
+      },
+      {
+       "feature": "Urea 0.0",
+       "shap": 0.0173,
+       "value": 9.1,
+       "imputed": false
+      },
+      {
+       "feature": "Hand grip strength (right) 0.0",
+       "shap": 0.0145,
+       "value": 32,
+       "imputed": false
+      },
+      {
+       "feature": "Total MET-min/week",
+       "shap": -0.0126,
+       "value": 891.0,
+       "imputed": false
+      },
+      {
+       "feature": "HbA1c 0.0",
+       "shap": -0.0116,
+       "value": 58,
+       "imputed": false
+      }
+     ]
+    },
+    "Heart Failure": {
+     "base": 0.03302085235074769,
+     "p": 0.202876,
+     "top": [
+      {
+       "feature": "Cystatin C 0.0",
+       "shap": 0.0216,
+       "value": 1.45,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0216,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Age 0.0",
+       "shap": 0.021,
+       "value": 74,
+       "imputed": false
+      },
+      {
+       "feature": "HbA1c 0.0",
+       "shap": 0.0202,
+       "value": 58,
+       "imputed": false
+      },
+      {
+       "feature": "Albumin 0.0",
+       "shap": 0.0201,
+       "value": 40,
+       "imputed": false
+      },
+      {
        "feature": "Red blood cell distribution width 0.0",
-       "shap": 0.0065,
+       "shap": 0.0189,
        "value": 14.6,
        "imputed": false
       },
       {
-       "feature": "Red blood cell count 0.0",
-       "shap": 0.0054,
-       "value": 4.4,
+       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+       "shap": 0.0184,
+       "value": 2.45,
        "imputed": false
       },
       {
-       "feature": "Glucose 0.0",
-       "shap": 0.0052,
-       "value": 8.2,
+       "feature": "Urea 0.0",
+       "shap": 0.0182,
+       "value": 9.1,
+       "imputed": false
+      }
+     ]
+    },
+    "Stroke Cerebrovascular": {
+     "base": 0.039703508508686286,
+     "p": 0.198207,
+     "top": [
+      {
+       "feature": "Cystatin C 0.0",
+       "shap": 0.0196,
+       "value": 1.45,
+       "imputed": false
+      },
+      {
+       "feature": "HbA1c 0.0",
+       "shap": 0.0176,
+       "value": 58,
+       "imputed": false
+      },
+      {
+       "feature": "Age 0.0",
+       "shap": 0.0152,
+       "value": 74,
+       "imputed": false
+      },
+      {
+       "feature": "Overall health rating_num",
+       "shap": 0.0149,
+       "value": 2,
+       "imputed": false
+      },
+      {
+       "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+       "shap": 0.0147,
+       "value": 2.45,
+       "imputed": false
+      },
+      {
+       "feature": "Lipoprotein A 0.0",
+       "shap": 0.0095,
+       "value": 60,
+       "imputed": false
+      },
+      {
+       "feature": "Red blood cell distribution width 0.0",
+       "shap": 0.0092,
+       "value": 14.6,
+       "imputed": false
+      },
+      {
+       "feature": "Albumin 0.0",
+       "shap": 0.0089,
+       "value": 40,
        "imputed": false
       }
      ]
@@ -1915,544 +1939,57 @@
   }
  },
  "modelInputs": {
-  "version": "poc-srdc-v0.3.1",
+  "version": "v0.5",
   "featureSelection": "outputs/c4_survey_excl/feature_selection",
   "strata": {
    "Female_under60_srdc_poc": [
     {
-     "feature": "Cholesterol 0.0",
+     "feature": "Alkaline phosphatase 0.0",
      "diseases": 57,
      "produced": true
     },
     {
-     "feature": "Phosphate 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell distribution width 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Sodium in urine 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Urea 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine 0.0",
+     "feature": "Cholesterol 0.0",
      "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Gamma glutamyltransferase 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Glucose 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Total protein 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "HbA1c 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "IGF-1 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Testosterone 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Total bilirubin 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Lipoprotein A 0.0",
-     "diseases": 53,
-     "produced": true
-    },
-    {
-     "feature": "Sum road lengths near home 0.0",
-     "diseases": 53,
-     "produced": false
-    },
-    {
-     "feature": "Body fat-free mass 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Mean platelet volume 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Urate 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Alkaline phosphatase 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Cystatin C 0.0",
-     "diseases": 51,
      "produced": true
     },
     {
      "feature": "HDL cholesterol 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "MCH concentration 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "C-reactive protein 0.0",
-     "diseases": 50,
-     "produced": true
-    },
-    {
-     "feature": "Eosinophil percentage 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "SHBG 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Triglycerides 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Vitamin D 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Monocyte percentage 0.0",
-     "diseases": 48,
-     "produced": true
-    },
-    {
-     "feature": "Platelet distribution width 0.0",
-     "diseases": 48,
-     "produced": true
-    },
-    {
-     "feature": "Albumin 0.0",
-     "diseases": 47,
-     "produced": true
-    },
-    {
-     "feature": "Aspartate aminotransferase 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Mean time to correctly identify matches 0.0",
-     "diseases": 46,
-     "produced": false
-    },
-    {
-     "feature": "Calcium 0.0",
-     "diseases": 45,
-     "produced": true
-    },
-    {
-     "feature": "Mean reticulocyte volume 0.0",
-     "diseases": 45,
-     "produced": true
-    },
-    {
-     "feature": "Potassium in urine 0.0",
-     "diseases": 45,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine in urine 0.0",
-     "diseases": 44,
-     "produced": true
-    },
-    {
-     "feature": "Greenspace pct 1000m 0.0",
-     "diseases": 44,
-     "produced": false
-    },
-    {
-     "feature": "Mean sphered cell volume 0.0",
-     "diseases": 44,
-     "produced": true
-    },
-    {
-     "feature": "Lymphocyte count 0.0",
-     "diseases": 42,
-     "produced": true
-    },
-    {
-     "feature": "Lymphocyte percentage 0.0",
-     "diseases": 42,
-     "produced": true
-    },
-    {
-     "feature": "Haemoglobin concentration 0.0",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Domestic garden pct 1000m 0.0",
-     "diseases": 40,
-     "produced": false
-    },
-    {
-     "feature": "Alanine aminotransferase 0.0",
-     "diseases": 39,
-     "produced": true
-    },
-    {
-     "feature": "Average daytime noise 0.0",
-     "diseases": 36,
-     "produced": false
-    },
-    {
-     "feature": "Greenspace pct 300m 0.0",
-     "diseases": 36,
-     "produced": false
-    },
-    {
-     "feature": "Age 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "Forced vital capacity (FVC) 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "Immature reticulocyte fraction 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "Mean corpuscular volume 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "PM10 air pollution 0.0",
-     "diseases": 33,
-     "produced": false
-    },
-    {
-     "feature": "Platelet crit 0.0",
-     "diseases": 33,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell count 0.0",
-     "diseases": 33,
-     "produced": true
-    },
-    {
-     "feature": "BMI 0.0",
-     "diseases": 32,
-     "produced": true
-    },
-    {
-     "feature": "Systolic blood pressure_average",
-     "diseases": 32,
-     "produced": true
-    },
-    {
-     "feature": "Pulse rate, automated reading 0.0",
-     "diseases": 30,
-     "produced": true
-    },
-    {
-     "feature": "Reticulocyte percentage 0.0",
-     "diseases": 25,
-     "produced": true
-    },
-    {
-     "feature": "NOx air pollution 0.0",
-     "diseases": 24,
-     "produced": false
-    },
-    {
-     "feature": "Platelet count 0.0",
-     "diseases": 24,
-     "produced": true
-    },
-    {
-     "feature": "Basophil percentage 0.0",
-     "diseases": 23,
-     "produced": true
-    },
-    {
-     "feature": "PM coarse fraction 0.0",
-     "diseases": 19,
-     "produced": false
-    },
-    {
-     "feature": "Neutrophil count 0.0",
-     "diseases": 18,
-     "produced": true
-    },
-    {
-     "feature": "Diastolic blood pressure_average",
-     "diseases": 17,
-     "produced": true
-    },
-    {
-     "feature": "Waist circumference 0.0",
-     "diseases": 15,
-     "produced": true
-    },
-    {
-     "feature": "White blood cell count 0.0",
-     "diseases": 15,
-     "produced": true
-    },
-    {
-     "feature": "Hip circumference 0.0",
-     "diseases": 14,
-     "produced": true
-    },
-    {
-     "feature": "Mean corpuscular haemoglobin 0.0",
-     "diseases": 14,
-     "produced": true
-    },
-    {
-     "feature": "Monocyte count 0.0",
-     "diseases": 11,
-     "produced": true
-    },
-    {
-     "feature": "Overall health rating_num",
-     "diseases": 11,
-     "produced": true
-    },
-    {
-     "feature": "Standing height 0.0",
-     "diseases": 11,
-     "produced": true
-    },
-    {
-     "feature": "High light scatter reticulocyte pct 0.0",
-     "diseases": 9,
-     "produced": true
-    },
-    {
-     "feature": "Hand grip strength (right) 0.0",
-     "diseases": 7,
-     "produced": true
-    },
-    {
-     "feature": "PM2.5 air pollution 0.0",
-     "diseases": 7,
-     "produced": false
-    },
-    {
-     "feature": "Sitting height 0.0",
-     "diseases": 7,
-     "produced": true
-    },
-    {
-     "feature": "Total MET-min/week",
-     "diseases": 7,
-     "produced": true
-    },
-    {
-     "feature": "Average total household income before tax_num",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Average total household income before tax_num_missing",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Duration moderate activity 0.0",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Duration walking 0.0",
-     "diseases": 5,
-     "produced": true
-    },
-    {
-     "feature": "Hand grip strength (left) 0.0",
-     "diseases": 4,
-     "produced": true
-    },
-    {
-     "feature": "PM2.5 absorbance 0.0",
-     "diseases": 4,
-     "produced": false
-    },
-    {
-     "feature": "Average weekly champagne plus white wine intake 0.0",
-     "diseases": 2,
-     "produced": true
-    },
-    {
-     "feature": "Basophil count 0.0",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "Bread intake 0.0",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "High light scatter reticulocyte count 0.0",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "Sleep duration 0.0",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "Variation in diet_num",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "fam_cardio",
-     "diseases": 1,
-     "produced": true
-    }
-   ],
-   "Female_60plus_srdc_poc": [
-    {
-     "feature": "Alkaline phosphatase 0.0",
-     "diseases": 59,
-     "produced": true
-    },
-    {
-     "feature": "SHBG 0.0",
-     "diseases": 59,
-     "produced": true
-    },
-    {
-     "feature": "IGF-1 0.0",
-     "diseases": 58,
+     "diseases": 55,
      "produced": true
     },
     {
      "feature": "Testosterone 0.0",
-     "diseases": 57,
+     "diseases": 54,
      "produced": true
     },
     {
-     "feature": "Albumin 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Urate 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Alanine aminotransferase 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Cholesterol 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Phosphate 0.0",
-     "diseases": 55,
+     "feature": "Creatinine 0.0",
+     "diseases": 53,
      "produced": true
     },
     {
      "feature": "Total protein 0.0",
-     "diseases": 55,
+     "diseases": 53,
      "produced": true
     },
     {
      "feature": "Gamma glutamyltransferase 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Lipoprotein A 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Urea 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Vitamin D 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "C-reactive protein 0.0",
-     "diseases": 53,
-     "produced": true
-    },
-    {
-     "feature": "Platelet distribution width 0.0",
-     "diseases": 53,
-     "produced": true
-    },
-    {
-     "feature": "Cystatin C 0.0",
      "diseases": 52,
      "produced": true
     },
     {
-     "feature": "Lymphocyte percentage 0.0",
+     "feature": "Phosphate 0.0",
      "diseases": 52,
      "produced": true
     },
     {
-     "feature": "Mean platelet volume 0.0",
+     "feature": "Sodium in urine 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "Waist-to-hip ratio",
      "diseases": 52,
      "produced": true
     },
@@ -2462,22 +1999,22 @@
      "produced": true
     },
     {
-     "feature": "Mean reticulocyte volume 0.0",
+     "feature": "Total bilirubin 0.0",
      "diseases": 51,
      "produced": true
     },
     {
-     "feature": "Mean time to correctly identify matches 0.0",
-     "diseases": 51,
-     "produced": false
-    },
-    {
-     "feature": "Creatinine 0.0",
+     "feature": "Cystatin C 0.0",
      "diseases": 50,
      "produced": true
     },
     {
-     "feature": "Sodium in urine 0.0",
+     "feature": "IGF-1 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Lipoprotein A 0.0",
      "diseases": 50,
      "produced": true
     },
@@ -2487,232 +2024,317 @@
      "produced": true
     },
     {
-     "feature": "MCH concentration 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Systolic blood pressure_average",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Total bilirubin 0.0",
-     "diseases": 48,
-     "produced": true
-    },
-    {
-     "feature": "Calcium 0.0",
-     "diseases": 47,
-     "produced": true
-    },
-    {
-     "feature": "Domestic garden pct 1000m 0.0",
-     "diseases": 47,
-     "produced": false
-    },
-    {
-     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-     "diseases": 47,
-     "produced": true
-    },
-    {
-     "feature": "Monocyte percentage 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell count 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell distribution width 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine in urine 0.0",
-     "diseases": 45,
+     "feature": "Vitamin D 0.0",
+     "diseases": 50,
      "produced": true
     },
     {
      "feature": "HbA1c 0.0",
-     "diseases": 45,
+     "diseases": 49,
      "produced": true
     },
     {
-     "feature": "Potassium in urine 0.0",
-     "diseases": 45,
+     "feature": "Red blood cell distribution width 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Urate 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "C-reactive protein 0.0",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Overall health rating_num",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Urea 0.0",
+     "diseases": 48,
      "produced": true
     },
     {
      "feature": "Aspartate aminotransferase 0.0",
-     "diseases": 43,
+     "diseases": 47,
      "produced": true
     },
     {
-     "feature": "Immature reticulocyte fraction 0.0",
-     "diseases": 43,
+     "feature": "Lymphocyte percentage 0.0",
+     "diseases": 46,
      "produced": true
     },
     {
-     "feature": "Platelet crit 0.0",
-     "diseases": 43,
-     "produced": true
-    },
-    {
-     "feature": "Sum road lengths near home 0.0",
-     "diseases": 43,
+     "feature": "Mean time to correctly identify matches 0.0",
+     "diseases": 46,
      "produced": false
+    },
+    {
+     "feature": "SHBG 0.0",
+     "diseases": 46,
+     "produced": true
     },
     {
      "feature": "Body fat-free mass 0.0",
-     "diseases": 42,
+     "diseases": 44,
      "produced": true
     },
     {
-     "feature": "Mean sphered cell volume 0.0",
-     "diseases": 42,
+     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+     "diseases": 44,
      "produced": true
     },
     {
-     "feature": "Direct bilirubin 0.0",
-     "diseases": 41,
+     "feature": "Alanine aminotransferase 0.0",
+     "diseases": 43,
      "produced": true
     },
     {
-     "feature": "Apolipoprotein A 0.0",
-     "diseases": 40,
+     "feature": "Albumin 0.0",
+     "diseases": 43,
      "produced": true
     },
     {
-     "feature": "Greenspace pct 1000m 0.0",
-     "diseases": 40,
+     "feature": "Monocyte percentage 0.0",
+     "diseases": 43,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2007 0.0",
+     "diseases": 43,
      "produced": false
     },
     {
-     "feature": "Haemoglobin concentration 0.0",
+     "feature": "Potassium in urine 0.0",
+     "diseases": 43,
+     "produced": true
+    },
+    {
+     "feature": "Eosinophil percentage 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "Mean platelet volume 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "Mean reticulocyte volume 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "Systolic blood pressure_average",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "MCH concentration 0.0",
      "diseases": 40,
      "produced": true
     },
     {
+     "feature": "Daytime noise level 0.0",
+     "diseases": 39,
+     "produced": false
+    },
+    {
      "feature": "Lymphocyte count 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "BMI 0.0",
      "diseases": 38,
      "produced": true
     },
     {
+     "feature": "Calcium 0.0",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Mean sphered cell volume 0.0",
+     "diseases": 37,
+     "produced": true
+    },
+    {
+     "feature": "Traffic intensity on nearest major road 0.0",
+     "diseases": 37,
+     "produced": false
+    },
+    {
+     "feature": "Creatinine in urine 0.0",
+     "diseases": 36,
+     "produced": true
+    },
+    {
      "feature": "Forced vital capacity (FVC) 0.0",
+     "diseases": 36,
+     "produced": true
+    },
+    {
+     "feature": "Age 0.0",
      "diseases": 35,
      "produced": true
     },
     {
-     "feature": "Platelet count 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "Pulse rate, automated reading 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "BMI 0.0",
+     "feature": "Platelet distribution width 0.0",
      "diseases": 34,
      "produced": true
     },
     {
-     "feature": "Mean corpuscular volume 0.0",
+     "feature": "Haemoglobin concentration 0.0",
      "diseases": 32,
      "produced": true
     },
     {
-     "feature": "PM10 air pollution 0.0",
+     "feature": "Red blood cell count 0.0",
      "diseases": 31,
-     "produced": false
-    },
-    {
-     "feature": "Age 0.0",
-     "diseases": 29,
      "produced": true
     },
     {
-     "feature": "HDL cholesterol 0.0",
-     "diseases": 29,
-     "produced": true
-    },
-    {
-     "feature": "Neutrophil count 0.0",
-     "diseases": 29,
-     "produced": true
-    },
-    {
-     "feature": "Greenspace pct 300m 0.0",
+     "feature": "Immature reticulocyte fraction 0.0",
      "diseases": 28,
-     "produced": false
-    },
-    {
-     "feature": "NOx air pollution 0.0",
-     "diseases": 28,
-     "produced": false
-    },
-    {
-     "feature": "Basophil percentage 0.0",
-     "diseases": 25,
      "produced": true
-    },
-    {
-     "feature": "Diastolic blood pressure_average",
-     "diseases": 25,
-     "produced": true
-    },
-    {
-     "feature": "Average daytime noise 0.0",
-     "diseases": 24,
-     "produced": false
-    },
-    {
-     "feature": "White blood cell count 0.0",
-     "diseases": 20,
-     "produced": true
-    },
-    {
-     "feature": "PM coarse fraction 0.0",
-     "diseases": 18,
-     "produced": false
     },
     {
      "feature": "Waist circumference 0.0",
-     "diseases": 16,
+     "diseases": 27,
      "produced": true
     },
     {
-     "feature": "PM2.5 air pollution 0.0",
-     "diseases": 15,
+     "feature": "Employment_recoded__Disabled",
+     "diseases": 25,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 concentration 2010 0.0",
+     "diseases": 25,
      "produced": false
     },
     {
-     "feature": "Monocyte count 0.0",
-     "diseases": 13,
+     "feature": "Mean corpuscular volume 0.0",
+     "diseases": 24,
      "produced": true
     },
     {
-     "feature": "Reticulocyte percentage 0.0",
-     "diseases": 8,
+     "feature": "Platelet crit 0.0",
+     "diseases": 24,
      "produced": true
     },
     {
-     "feature": "Standing height 0.0",
-     "diseases": 8,
+     "feature": "Platelet count 0.0",
+     "diseases": 22,
+     "produced": true
+    },
+    {
+     "feature": "Inverse distance to nearest major road 0.0",
+     "diseases": 21,
+     "produced": false
+    },
+    {
+     "feature": "NO2 concentration 2005 0.0",
+     "diseases": 21,
+     "produced": false
+    },
+    {
+     "feature": "Pulse rate, automated reading 0.0",
+     "diseases": 21,
      "produced": true
     },
     {
      "feature": "Total MET-min/week",
+     "diseases": 21,
+     "produced": true
+    },
+    {
+     "feature": "Diastolic blood pressure_average",
+     "diseases": 20,
+     "produced": true
+    },
+    {
+     "feature": "Mean corpuscular haemoglobin 0.0",
+     "diseases": 19,
+     "produced": true
+    },
+    {
+     "feature": "White blood cell count 0.0",
+     "diseases": 19,
+     "produced": true
+    },
+    {
+     "feature": "Reticulocyte percentage 0.0",
+     "diseases": 18,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num",
+     "diseases": 17,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num_missing",
+     "diseases": 17,
+     "produced": true
+    },
+    {
+     "feature": "Basophil percentage 0.0",
+     "diseases": 16,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2010 0.0",
+     "diseases": 16,
+     "produced": false
+    },
+    {
+     "feature": "Cigarettes per day combined",
+     "diseases": 13,
+     "produced": true
+    },
+    {
+     "feature": "Cigarettes per day combined_missing",
+     "diseases": 13,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (left) 0.0",
+     "diseases": 12,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (right) 0.0",
+     "diseases": 11,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num_missing",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Hip circumference 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Neutrophil count 0.0",
      "diseases": 8,
      "produced": true
     },
     {
-     "feature": "Eosinophil count 0.0",
+     "feature": "Alcohol intake frequency_num",
      "diseases": 7,
      "produced": true
     },
@@ -2722,48 +2344,138 @@
      "produced": true
     },
     {
-     "feature": "Mean corpuscular haemoglobin 0.0",
-     "diseases": 7,
-     "produced": true
-    },
-    {
-     "feature": "PM2.5 absorbance 0.0",
+     "feature": "PM coarse fraction 0.0",
      "diseases": 7,
      "produced": false
     },
     {
-     "feature": "Sitting height 0.0",
+     "feature": "Usual walking pace 0.0__Slow pace",
+     "diseases": 7,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num",
      "diseases": 6,
      "produced": true
     },
     {
+     "feature": "Frequency of unenthusiasm_num_missing",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "NO2 concentration 2010 0.0",
+     "diseases": 6,
+     "produced": false
+    },
+    {
+     "feature": "Tobacco smoking 0.0__Yes, on most or all days",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num_missing",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 absorbance 0.0",
+     "diseases": 5,
+     "produced": false
+    },
+    {
+     "feature": "Duration walking 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "High light scatter reticulocyte count 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Mood swings 0.0__Yes",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Nerves 0.0__Yes",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Sitting height 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Standing height 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Summer time outdoors 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
      "feature": "Duration moderate activity 0.0",
-     "diseases": 5,
+     "diseases": 3,
      "produced": true
     },
     {
-     "feature": "Hand grip strength (left) 0.0",
-     "diseases": 5,
+     "feature": "Fractured bones 0.0__Yes",
+     "diseases": 3,
      "produced": true
     },
     {
-     "feature": "Average total household income before tax_num",
-     "diseases": 4,
+     "feature": "Loneliness 0.0__Yes",
+     "diseases": 3,
      "produced": true
     },
     {
-     "feature": "Average total household income before tax_num_missing",
-     "diseases": 4,
+     "feature": "Monocyte count 0.0",
+     "diseases": 3,
      "produced": true
     },
     {
-     "feature": "Hand grip strength (right) 0.0",
-     "diseases": 4,
+     "feature": "Sleeplessness_num",
+     "diseases": 3,
      "produced": true
     },
     {
-     "feature": "Hip circumference 0.0",
-     "diseases": 4,
+     "feature": "Sleeplessness_num_missing",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "fam_cardio",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "fam_metabolic",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "pain_generalized",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "pain_musculoskeletal",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Age started smoking_missing",
+     "diseases": 2,
      "produced": true
     },
     {
@@ -2772,454 +2484,12 @@
      "produced": true
     },
     {
-     "feature": "Reticulocyte count 0.0",
+     "feature": "Average weekly red wine intake 0.0",
      "diseases": 2,
      "produced": true
     },
     {
-     "feature": "Basophil count 0.0",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "Overall health rating_num",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "Variation in diet_num",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "fam_cardio",
-     "diseases": 1,
-     "produced": true
-    }
-   ],
-   "Male_under60_srdc_poc": [
-    {
-     "feature": "Albumin 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Gamma glutamyltransferase 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "IGF-1 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Phosphate 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Sodium in urine 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Total protein 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "C-reactive protein 0.0",
-     "diseases": 53,
-     "produced": true
-    },
-    {
-     "feature": "Mean time to correctly identify matches 0.0",
-     "diseases": 53,
-     "produced": false
-    },
-    {
-     "feature": "Alkaline phosphatase 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Cystatin C 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Eosinophil percentage 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "HbA1c 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Lipoprotein A 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell distribution width 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "SHBG 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Urate 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Urea 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Cholesterol 0.0",
-     "diseases": 50,
-     "produced": true
-    },
-    {
-     "feature": "Glucose 0.0",
-     "diseases": 50,
-     "produced": true
-    },
-    {
-     "feature": "Mean platelet volume 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Vitamin D 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Calcium 0.0",
-     "diseases": 48,
-     "produced": true
-    },
-    {
-     "feature": "HDL cholesterol 0.0",
-     "diseases": 48,
-     "produced": true
-    },
-    {
-     "feature": "Lymphocyte percentage 0.0",
-     "diseases": 47,
-     "produced": true
-    },
-    {
-     "feature": "Alanine aminotransferase 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "MCH concentration 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Potassium in urine 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Greenspace pct 1000m 0.0",
-     "diseases": 45,
-     "produced": false
-    },
-    {
-     "feature": "Direct bilirubin 0.0",
-     "diseases": 44,
-     "produced": true
-    },
-    {
-     "feature": "Domestic garden pct 1000m 0.0",
-     "diseases": 44,
-     "produced": false
-    },
-    {
-     "feature": "Testosterone 0.0",
-     "diseases": 44,
-     "produced": true
-    },
-    {
-     "feature": "Sum road lengths near home 0.0",
-     "diseases": 43,
-     "produced": false
-    },
-    {
-     "feature": "Aspartate aminotransferase 0.0",
-     "diseases": 42,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine in urine 0.0",
-     "diseases": 42,
-     "produced": true
-    },
-    {
-     "feature": "Mean reticulocyte volume 0.0",
-     "diseases": 42,
-     "produced": true
-    },
-    {
-     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Immature reticulocyte fraction 0.0",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Platelet distribution width 0.0",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Systolic blood pressure_average",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Triglycerides 0.0",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Age 0.0",
-     "diseases": 40,
-     "produced": true
-    },
-    {
-     "feature": "Lymphocyte count 0.0",
-     "diseases": 40,
-     "produced": true
-    },
-    {
-     "feature": "Forced vital capacity (FVC) 0.0",
-     "diseases": 39,
-     "produced": true
-    },
-    {
-     "feature": "Monocyte percentage 0.0",
-     "diseases": 39,
-     "produced": true
-    },
-    {
-     "feature": "Haematocrit percentage 0.0",
-     "diseases": 36,
-     "produced": true
-    },
-    {
-     "feature": "Mean sphered cell volume 0.0",
-     "diseases": 36,
-     "produced": true
-    },
-    {
-     "feature": "Total bilirubin 0.0",
-     "diseases": 36,
-     "produced": true
-    },
-    {
-     "feature": "Trunk fat percentage 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "Mean corpuscular haemoglobin 0.0",
-     "diseases": 32,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell count 0.0",
-     "diseases": 32,
-     "produced": true
-    },
-    {
-     "feature": "PM10 air pollution 0.0",
-     "diseases": 31,
-     "produced": false
-    },
-    {
-     "feature": "Platelet crit 0.0",
-     "diseases": 31,
-     "produced": true
-    },
-    {
-     "feature": "Mean corpuscular volume 0.0",
-     "diseases": 30,
-     "produced": true
-    },
-    {
-     "feature": "Platelet count 0.0",
-     "diseases": 30,
-     "produced": true
-    },
-    {
-     "feature": "Pulse rate, automated reading 0.0",
-     "diseases": 30,
-     "produced": true
-    },
-    {
-     "feature": "White blood cell count 0.0",
-     "diseases": 29,
-     "produced": true
-    },
-    {
-     "feature": "Diastolic blood pressure_average",
-     "diseases": 28,
-     "produced": true
-    },
-    {
-     "feature": "BMI 0.0",
-     "diseases": 27,
-     "produced": true
-    },
-    {
-     "feature": "Basophil percentage 0.0",
-     "diseases": 25,
-     "produced": true
-    },
-    {
-     "feature": "Neutrophil count 0.0",
-     "diseases": 25,
-     "produced": true
-    },
-    {
-     "feature": "Average daytime noise 0.0",
-     "diseases": 24,
-     "produced": false
-    },
-    {
-     "feature": "Greenspace pct 300m 0.0",
-     "diseases": 23,
-     "produced": false
-    },
-    {
-     "feature": "Body fat-free mass 0.0",
-     "diseases": 21,
-     "produced": true
-    },
-    {
-     "feature": "NOx air pollution 0.0",
-     "diseases": 15,
-     "produced": false
-    },
-    {
-     "feature": "PM coarse fraction 0.0",
-     "diseases": 11,
-     "produced": false
-    },
-    {
-     "feature": "PM2.5 air pollution 0.0",
-     "diseases": 11,
-     "produced": false
-    },
-    {
-     "feature": "Monocyte count 0.0",
-     "diseases": 10,
-     "produced": true
-    },
-    {
-     "feature": "Reticulocyte count 0.0",
-     "diseases": 10,
-     "produced": true
-    },
-    {
-     "feature": "Hand grip strength (right) 0.0",
-     "diseases": 9,
-     "produced": true
-    },
-    {
-     "feature": "Weight 0.0",
-     "diseases": 9,
-     "produced": true
-    },
-    {
-     "feature": "Hand grip strength (left) 0.0",
-     "diseases": 8,
-     "produced": true
-    },
-    {
-     "feature": "High light scatter reticulocyte pct 0.0",
-     "diseases": 8,
-     "produced": true
-    },
-    {
-     "feature": "PM2.5 absorbance 0.0",
-     "diseases": 8,
-     "produced": false
-    },
-    {
-     "feature": "Total MET-min/week",
-     "diseases": 7,
-     "produced": true
-    },
-    {
-     "feature": "Average total household income before tax_num",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Average total household income before tax_num_missing",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Sitting height 0.0",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Bread intake 0.0",
-     "diseases": 4,
-     "produced": true
-    },
-    {
-     "feature": "Average weekly beer plus cider intake 0.0",
-     "diseases": 3,
-     "produced": true
-    },
-    {
-     "feature": "Duration moderate activity 0.0",
-     "diseases": 3,
-     "produced": true
-    },
-    {
-     "feature": "Standing height 0.0",
-     "diseases": 3,
-     "produced": true
-    },
-    {
-     "feature": "Summer time outdoors 0.0",
-     "diseases": 3,
-     "produced": false
-    },
-    {
-     "feature": "Waist circumference 0.0",
-     "diseases": 3,
-     "produced": true
-    },
-    {
-     "feature": "Average weekly red wine intake 0.0",
+     "feature": "Average weekly spirits intake 0.0",
      "diseases": 2,
      "produced": true
     },
@@ -3229,27 +2499,2098 @@
      "produced": true
     },
     {
-     "feature": "Duration vigorous activity 0.0",
+     "feature": "Sleep duration 0.0",
      "diseases": 2,
      "produced": true
     },
     {
-     "feature": "Duration walking 0.0",
+     "feature": "Worrier feelings 0.0__Yes",
      "diseases": 2,
      "produced": true
     },
     {
-     "feature": "Frequency of tenseness_num",
+     "feature": "fam_mental",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_respiratory",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "pain_any",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Accommodation own/rent_recoded__Renter",
      "diseases": 1,
      "produced": true
     },
     {
-     "feature": "Hip circumference 0.0",
+     "feature": "Basophil count 0.0",
      "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Cheese intake_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Day nap_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Fed-up feelings 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Getting up_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Longest period of depression 0.0_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Miserableness 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Nervous feelings 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Non-oily fish intake_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Smoking early onset",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Smoking early onset_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Snoring 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Brisk pace",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Water intake 0.0",
+     "diseases": 1,
+     "produced": true
+    }
+   ],
+   "Female_60plus_srdc_poc": [
+    {
+     "feature": "Cholesterol 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "IGF-1 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "Phosphate 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "Creatinine 0.0",
+     "diseases": 55,
+     "produced": true
+    },
+    {
+     "feature": "Alkaline phosphatase 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Cystatin C 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Mean time to correctly identify matches 0.0",
+     "diseases": 53,
+     "produced": false
+    },
+    {
+     "feature": "SHBG 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Urea 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Vitamin D 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "C-reactive protein 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "Sodium in urine 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "Testosterone 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "Urate 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "Gamma glutamyltransferase 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Mean platelet volume 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Systolic blood pressure_average",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Waist-to-hip ratio",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Albumin 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Glucose 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Mean sphered cell volume 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Red blood cell distribution width 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Total protein 0.0",
+     "diseases": 49,
      "produced": true
     },
     {
      "feature": "Overall health rating_num",
+     "diseases": 47,
+     "produced": true
+    },
+    {
+     "feature": "Red blood cell count 0.0",
+     "diseases": 47,
+     "produced": true
+    },
+    {
+     "feature": "Triglycerides 0.0",
+     "diseases": 47,
+     "produced": true
+    },
+    {
+     "feature": "Calcium 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Lipoprotein A 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Alanine aminotransferase 0.0",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "HbA1c 0.0",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "Lymphocyte percentage 0.0",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+     "diseases": 44,
+     "produced": true
+    },
+    {
+     "feature": "MCH concentration 0.0",
+     "diseases": 43,
+     "produced": true
+    },
+    {
+     "feature": "Traffic intensity on nearest major road 0.0",
+     "diseases": 43,
+     "produced": false
+    },
+    {
+     "feature": "Daytime noise level 0.0",
+     "diseases": 42,
+     "produced": false
+    },
+    {
+     "feature": "PM10 concentration 2007 0.0",
+     "diseases": 42,
+     "produced": false
+    },
+    {
+     "feature": "Potassium in urine 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "Forced vital capacity (FVC) 0.0",
+     "diseases": 41,
+     "produced": true
+    },
+    {
+     "feature": "Creatinine in urine 0.0",
+     "diseases": 40,
+     "produced": true
+    },
+    {
+     "feature": "Haemoglobin concentration 0.0",
+     "diseases": 40,
+     "produced": true
+    },
+    {
+     "feature": "Age 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "Mean reticulocyte volume 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "Aspartate aminotransferase 0.0",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Body fat-free mass 0.0",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Monocyte percentage 0.0",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Platelet distribution width 0.0",
+     "diseases": 37,
+     "produced": true
+    },
+    {
+     "feature": "Apolipoprotein A 0.0",
+     "diseases": 36,
+     "produced": true
+    },
+    {
+     "feature": "Platelet crit 0.0",
+     "diseases": 36,
+     "produced": true
+    },
+    {
+     "feature": "BMI 0.0",
+     "diseases": 35,
+     "produced": true
+    },
+    {
+     "feature": "Direct bilirubin 0.0",
+     "diseases": 34,
+     "produced": true
+    },
+    {
+     "feature": "Lymphocyte count 0.0",
+     "diseases": 33,
+     "produced": true
+    },
+    {
+     "feature": "Immature reticulocyte fraction 0.0",
+     "diseases": 32,
+     "produced": true
+    },
+    {
+     "feature": "Diastolic blood pressure_average",
+     "diseases": 30,
+     "produced": true
+    },
+    {
+     "feature": "Neutrophil count 0.0",
+     "diseases": 30,
+     "produced": true
+    },
+    {
+     "feature": "Mean corpuscular volume 0.0",
+     "diseases": 29,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 concentration 2010 0.0",
+     "diseases": 29,
+     "produced": false
+    },
+    {
+     "feature": "HDL cholesterol 0.0",
+     "diseases": 28,
+     "produced": true
+    },
+    {
+     "feature": "Total bilirubin 0.0",
+     "diseases": 27,
+     "produced": true
+    },
+    {
+     "feature": "Pulse rate, automated reading 0.0",
+     "diseases": 25,
+     "produced": true
+    },
+    {
+     "feature": "Platelet count 0.0",
+     "diseases": 23,
+     "produced": true
+    },
+    {
+     "feature": "Inverse distance to nearest major road 0.0",
+     "diseases": 22,
+     "produced": false
+    },
+    {
+     "feature": "Total MET-min/week",
+     "diseases": 19,
+     "produced": true
+    },
+    {
+     "feature": "Waist circumference 0.0",
+     "diseases": 18,
+     "produced": true
+    },
+    {
+     "feature": "White blood cell count 0.0",
+     "diseases": 17,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2010 0.0",
+     "diseases": 16,
+     "produced": false
+    },
+    {
+     "feature": "NO2 concentration 2005 0.0",
+     "diseases": 15,
+     "produced": false
+    },
+    {
+     "feature": "Hand grip strength (right) 0.0",
+     "diseases": 14,
+     "produced": true
+    },
+    {
+     "feature": "Cigarettes per day combined",
+     "diseases": 13,
+     "produced": true
+    },
+    {
+     "feature": "Cigarettes per day combined_missing",
+     "diseases": 13,
+     "produced": true
+    },
+    {
+     "feature": "Mean corpuscular haemoglobin 0.0",
+     "diseases": 13,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (left) 0.0",
+     "diseases": 12,
+     "produced": true
+    },
+    {
+     "feature": "PM coarse fraction 0.0",
+     "diseases": 11,
+     "produced": false
+    },
+    {
+     "feature": "Monocyte count 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Standing height 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num",
+     "diseases": 9,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num_missing",
+     "diseases": 9,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Slow pace",
+     "diseases": 9,
+     "produced": true
+    },
+    {
+     "feature": "Eosinophil count 0.0",
+     "diseases": 8,
+     "produced": true
+    },
+    {
+     "feature": "NO2 concentration 2010 0.0",
+     "diseases": 8,
+     "produced": false
+    },
+    {
+     "feature": "Basophil percentage 0.0",
+     "diseases": 7,
+     "produced": true
+    },
+    {
+     "feature": "Reticulocyte percentage 0.0",
+     "diseases": 7,
+     "produced": true
+    },
+    {
+     "feature": "High light scatter reticulocyte pct 0.0",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Hip circumference 0.0",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num_missing",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Nerves 0.0__Yes",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Sitting height 0.0",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Tobacco smoking 0.0__Yes, on most or all days",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Age completed full-time education 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Age started smoking_missing",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Alcohol intake frequency_num",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num_missing",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "High light scatter reticulocyte count 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Mood swings 0.0__Yes",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 absorbance 0.0",
+     "diseases": 4,
+     "produced": false
+    },
+    {
+     "feature": "pain_any",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Fractured bones 0.0__Yes",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "pain_musculoskeletal",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly champagne plus white wine intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly red wine intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly spirits intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num_missing",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Nervous feelings 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Reticulocyte count 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Sleeplessness_num",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Sleeplessness_num_missing",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Time spent driving 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Water intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Worrier feelings 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_cardio",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_metabolic",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_respiratory",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "pain_generalized",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly beer plus cider intake 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Basophil count 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Cheese intake_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Coffee intake 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Day nap_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Duration moderate activity 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Fed-up feelings 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Getting up_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Loneliness 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Longest period of depression 0.0_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Miserableness 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Sleep duration 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Snoring 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Summer time outdoors 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Brisk pace",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Weekly phone use_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "dental_problems_count",
+     "diseases": 1,
+     "produced": true
+    }
+   ],
+   "Male_under60_srdc_poc": [
+    {
+     "feature": "Creatinine 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "Urea 0.0",
+     "diseases": 55,
+     "produced": true
+    },
+    {
+     "feature": "IGF-1 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Red blood cell distribution width 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Gamma glutamyltransferase 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Urate 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Vitamin D 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "C-reactive protein 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "HDL cholesterol 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Total protein 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Albumin 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Alkaline phosphatase 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Cholesterol 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "HbA1c 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Cystatin C 0.0",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Eosinophil percentage 0.0",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Overall health rating_num",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Systolic blood pressure_average",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Phosphate 0.0",
+     "diseases": 47,
+     "produced": true
+    },
+    {
+     "feature": "SHBG 0.0",
+     "diseases": 47,
+     "produced": true
+    },
+    {
+     "feature": "Calcium 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Lipoprotein A 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Lymphocyte percentage 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Waist-to-hip ratio",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Alanine aminotransferase 0.0",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "MCH concentration 0.0",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "Aspartate aminotransferase 0.0",
+     "diseases": 44,
+     "produced": true
+    },
+    {
+     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+     "diseases": 44,
+     "produced": true
+    },
+    {
+     "feature": "Mean time to correctly identify matches 0.0",
+     "diseases": 44,
+     "produced": false
+    },
+    {
+     "feature": "Potassium in urine 0.0",
+     "diseases": 44,
+     "produced": true
+    },
+    {
+     "feature": "Sodium in urine 0.0",
+     "diseases": 44,
+     "produced": true
+    },
+    {
+     "feature": "Age 0.0",
+     "diseases": 43,
+     "produced": true
+    },
+    {
+     "feature": "Glucose 0.0",
+     "diseases": 40,
+     "produced": true
+    },
+    {
+     "feature": "Mean reticulocyte volume 0.0",
+     "diseases": 40,
+     "produced": true
+    },
+    {
+     "feature": "Daytime noise level 0.0",
+     "diseases": 39,
+     "produced": false
+    },
+    {
+     "feature": "Haematocrit percentage 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "Direct bilirubin 0.0",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Creatinine in urine 0.0",
+     "diseases": 37,
+     "produced": true
+    },
+    {
+     "feature": "Platelet distribution width 0.0",
+     "diseases": 37,
+     "produced": true
+    },
+    {
+     "feature": "Testosterone 0.0",
+     "diseases": 37,
+     "produced": true
+    },
+    {
+     "feature": "Mean platelet volume 0.0",
+     "diseases": 36,
+     "produced": true
+    },
+    {
+     "feature": "Total bilirubin 0.0",
+     "diseases": 35,
+     "produced": true
+    },
+    {
+     "feature": "Mean sphered cell volume 0.0",
+     "diseases": 34,
+     "produced": true
+    },
+    {
+     "feature": "Forced vital capacity (FVC) 0.0",
+     "diseases": 33,
+     "produced": true
+    },
+    {
+     "feature": "Triglycerides 0.0",
+     "diseases": 32,
+     "produced": true
+    },
+    {
+     "feature": "Mean corpuscular volume 0.0",
+     "diseases": 31,
+     "produced": true
+    },
+    {
+     "feature": "Monocyte percentage 0.0",
+     "diseases": 30,
+     "produced": true
+    },
+    {
+     "feature": "Pulse rate, automated reading 0.0",
+     "diseases": 30,
+     "produced": true
+    },
+    {
+     "feature": "Traffic intensity on nearest major road 0.0",
+     "diseases": 30,
+     "produced": false
+    },
+    {
+     "feature": "Lymphocyte count 0.0",
+     "diseases": 29,
+     "produced": true
+    },
+    {
+     "feature": "Red blood cell count 0.0",
+     "diseases": 29,
+     "produced": true
+    },
+    {
+     "feature": "Trunk fat percentage 0.0",
+     "diseases": 29,
+     "produced": true
+    },
+    {
+     "feature": "BMI 0.0",
+     "diseases": 28,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2007 0.0",
+     "diseases": 28,
+     "produced": false
+    },
+    {
+     "feature": "Body fat-free mass 0.0",
+     "diseases": 27,
+     "produced": true
+    },
+    {
+     "feature": "Neutrophil count 0.0",
+     "diseases": 25,
+     "produced": true
+    },
+    {
+     "feature": "Immature reticulocyte fraction 0.0",
+     "diseases": 24,
+     "produced": true
+    },
+    {
+     "feature": "NO2 concentration 2005 0.0",
+     "diseases": 24,
+     "produced": false
+    },
+    {
+     "feature": "Diastolic blood pressure_average",
+     "diseases": 23,
+     "produced": true
+    },
+    {
+     "feature": "Platelet count 0.0",
+     "diseases": 22,
+     "produced": true
+    },
+    {
+     "feature": "White blood cell count 0.0",
+     "diseases": 22,
+     "produced": true
+    },
+    {
+     "feature": "Basophil percentage 0.0",
+     "diseases": 20,
+     "produced": true
+    },
+    {
+     "feature": "Inverse distance to nearest major road 0.0",
+     "diseases": 20,
+     "produced": false
+    },
+    {
+     "feature": "Mean corpuscular haemoglobin 0.0",
+     "diseases": 20,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 concentration 2010 0.0",
+     "diseases": 20,
+     "produced": false
+    },
+    {
+     "feature": "Platelet crit 0.0",
+     "diseases": 19,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num",
+     "diseases": 17,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num_missing",
+     "diseases": 17,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2010 0.0",
+     "diseases": 17,
+     "produced": false
+    },
+    {
+     "feature": "Cigarettes per day combined",
+     "diseases": 16,
+     "produced": true
+    },
+    {
+     "feature": "Cigarettes per day combined_missing",
+     "diseases": 16,
+     "produced": true
+    },
+    {
+     "feature": "Total MET-min/week",
+     "diseases": 16,
+     "produced": true
+    },
+    {
+     "feature": "Employment_recoded__Disabled",
+     "diseases": 14,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Slow pace",
+     "diseases": 13,
+     "produced": true
+    },
+    {
+     "feature": "High light scatter reticulocyte pct 0.0",
+     "diseases": 12,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (right) 0.0",
+     "diseases": 11,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (left) 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Reticulocyte count 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Weight 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Monocyte count 0.0",
+     "diseases": 9,
+     "produced": true
+    },
+    {
+     "feature": "Waist circumference 0.0",
+     "diseases": 9,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly beer plus cider intake 0.0",
+     "diseases": 8,
+     "produced": true
+    },
+    {
+     "feature": "Tobacco smoking 0.0__Yes, on most or all days",
+     "diseases": 8,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num_missing",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "PM coarse fraction 0.0",
+     "diseases": 5,
+     "produced": false
+    },
+    {
+     "feature": "Summer time outdoors 0.0",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Age started smoking_missing",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Cereal intake 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num_missing",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Duration walking 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num_missing",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "High light scatter reticulocyte count 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Mood swings 0.0__Yes",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 absorbance 0.0",
+     "diseases": 4,
+     "produced": false
+    },
+    {
+     "feature": "Smoking status enriched__Current_early",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Accommodation own/rent_recoded__Renter",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Alcohol intake frequency_num",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "NO2 concentration 2010 0.0",
+     "diseases": 3,
+     "produced": false
+    },
+    {
+     "feature": "Nerves 0.0__Yes",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Sitting height 0.0",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Worrier feelings 0.0__Yes",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "fam_metabolic",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly red wine intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly spirits intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Fed-up feelings 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Fractured bones 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num_missing",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Miserableness 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Nervous feelings 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Sleeplessness_num",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Sleeplessness_num_missing",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Standing height 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Time spent driving 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Time spent watching television 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_cardio",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "pain_musculoskeletal",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Bread intake 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Cheese intake_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Day nap_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Duration moderate activity 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Ethnic_recode__Asian",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Loneliness 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Sleep duration 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Smoking early onset",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Smoking early onset_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Snoring 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Brisk pace",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Weekly phone use_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Winter time outdoors 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "fam_mental",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "pain_any",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "pain_generalized",
+     "diseases": 1,
+     "produced": true
+    }
+   ],
+   "Male_60plus_srdc_poc": [
+    {
+     "feature": "Vitamin D 0.0",
+     "diseases": 59,
+     "produced": true
+    },
+    {
+     "feature": "C-reactive protein 0.0",
+     "diseases": 57,
+     "produced": true
+    },
+    {
+     "feature": "Creatinine 0.0",
+     "diseases": 57,
+     "produced": true
+    },
+    {
+     "feature": "Lipoprotein A 0.0",
+     "diseases": 57,
+     "produced": true
+    },
+    {
+     "feature": "Cystatin C 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "Gamma glutamyltransferase 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "HbA1c 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "Red blood cell distribution width 0.0",
+     "diseases": 56,
+     "produced": true
+    },
+    {
+     "feature": "Creatinine in urine 0.0",
+     "diseases": 55,
+     "produced": true
+    },
+    {
+     "feature": "Phosphate 0.0",
+     "diseases": 55,
+     "produced": true
+    },
+    {
+     "feature": "Sodium in urine 0.0",
+     "diseases": 55,
+     "produced": true
+    },
+    {
+     "feature": "Albumin 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Alkaline phosphatase 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Urate 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Urea 0.0",
+     "diseases": 54,
+     "produced": true
+    },
+    {
+     "feature": "Calcium 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Cholesterol 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "SHBG 0.0",
+     "diseases": 53,
+     "produced": true
+    },
+    {
+     "feature": "Glucose 0.0",
+     "diseases": 52,
+     "produced": true
+    },
+    {
+     "feature": "Alanine aminotransferase 0.0",
+     "diseases": 51,
+     "produced": true
+    },
+    {
+     "feature": "HDL cholesterol 0.0",
+     "diseases": 51,
+     "produced": true
+    },
+    {
+     "feature": "Mean time to correctly identify matches 0.0",
+     "diseases": 51,
+     "produced": false
+    },
+    {
+     "feature": "Potassium in urine 0.0",
+     "diseases": 51,
+     "produced": true
+    },
+    {
+     "feature": "Waist-to-hip ratio",
+     "diseases": 51,
+     "produced": true
+    },
+    {
+     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "IGF-1 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Monocyte percentage 0.0",
+     "diseases": 50,
+     "produced": true
+    },
+    {
+     "feature": "Eosinophil percentage 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Haemoglobin concentration 0.0",
+     "diseases": 49,
+     "produced": true
+    },
+    {
+     "feature": "Mean platelet volume 0.0",
+     "diseases": 48,
+     "produced": true
+    },
+    {
+     "feature": "Testosterone 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Triglycerides 0.0",
+     "diseases": 46,
+     "produced": true
+    },
+    {
+     "feature": "Aspartate aminotransferase 0.0",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "Systolic blood pressure_average",
+     "diseases": 45,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2007 0.0",
+     "diseases": 44,
+     "produced": false
+    },
+    {
+     "feature": "Platelet distribution width 0.0",
+     "diseases": 44,
+     "produced": true
+    },
+    {
+     "feature": "Lymphocyte percentage 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "MCH concentration 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "Red blood cell count 0.0",
+     "diseases": 42,
+     "produced": true
+    },
+    {
+     "feature": "Mean reticulocyte volume 0.0",
+     "diseases": 41,
+     "produced": true
+    },
+    {
+     "feature": "Overall health rating_num",
+     "diseases": 41,
+     "produced": true
+    },
+    {
+     "feature": "Total protein 0.0",
+     "diseases": 41,
+     "produced": true
+    },
+    {
+     "feature": "Age 0.0",
+     "diseases": 40,
+     "produced": true
+    },
+    {
+     "feature": "Direct bilirubin 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "Immature reticulocyte fraction 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "Mean sphered cell volume 0.0",
+     "diseases": 39,
+     "produced": true
+    },
+    {
+     "feature": "Body fat-free mass 0.0",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Diastolic blood pressure_average",
+     "diseases": 38,
+     "produced": true
+    },
+    {
+     "feature": "Forced vital capacity (FVC) 0.0",
+     "diseases": 35,
+     "produced": true
+    },
+    {
+     "feature": "Daytime noise level 0.0",
+     "diseases": 34,
+     "produced": false
+    },
+    {
+     "feature": "Total bilirubin 0.0",
+     "diseases": 34,
+     "produced": true
+    },
+    {
+     "feature": "Platelet crit 0.0",
+     "diseases": 33,
+     "produced": true
+    },
+    {
+     "feature": "Reticulocyte percentage 0.0",
+     "diseases": 32,
+     "produced": true
+    },
+    {
+     "feature": "Lymphocyte count 0.0",
+     "diseases": 31,
+     "produced": true
+    },
+    {
+     "feature": "Platelet count 0.0",
+     "diseases": 31,
+     "produced": true
+    },
+    {
+     "feature": "Traffic intensity on nearest major road 0.0",
+     "diseases": 30,
+     "produced": false
+    },
+    {
+     "feature": "BMI 0.0",
+     "diseases": 29,
+     "produced": true
+    },
+    {
+     "feature": "Mean corpuscular volume 0.0",
+     "diseases": 29,
+     "produced": true
+    },
+    {
+     "feature": "Trunk fat percentage 0.0",
+     "diseases": 28,
+     "produced": true
+    },
+    {
+     "feature": "NO2 concentration 2005 0.0",
+     "diseases": 26,
+     "produced": false
+    },
+    {
+     "feature": "Pulse rate, automated reading 0.0",
+     "diseases": 26,
+     "produced": true
+    },
+    {
+     "feature": "Neutrophil count 0.0",
+     "diseases": 23,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 concentration 2010 0.0",
+     "diseases": 23,
+     "produced": false
+    },
+    {
+     "feature": "Cigarettes per day combined",
+     "diseases": 22,
+     "produced": true
+    },
+    {
+     "feature": "Cigarettes per day combined_missing",
+     "diseases": 22,
+     "produced": true
+    },
+    {
+     "feature": "High light scatter reticulocyte pct 0.0",
+     "diseases": 22,
+     "produced": true
+    },
+    {
+     "feature": "Inverse distance to nearest major road 0.0",
+     "diseases": 21,
+     "produced": false
+    },
+    {
+     "feature": "Basophil percentage 0.0",
+     "diseases": 20,
+     "produced": true
+    },
+    {
+     "feature": "Mean corpuscular haemoglobin 0.0",
+     "diseases": 19,
+     "produced": true
+    },
+    {
+     "feature": "White blood cell count 0.0",
+     "diseases": 18,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (right) 0.0",
+     "diseases": 17,
+     "produced": true
+    },
+    {
+     "feature": "PM10 concentration 2010 0.0",
+     "diseases": 15,
+     "produced": false
+    },
+    {
+     "feature": "Total MET-min/week",
+     "diseases": 15,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Slow pace",
+     "diseases": 14,
+     "produced": true
+    },
+    {
+     "feature": "Monocyte count 0.0",
+     "diseases": 12,
+     "produced": true
+    },
+    {
+     "feature": "Hand grip strength (left) 0.0",
+     "diseases": 11,
+     "produced": true
+    },
+    {
+     "feature": "NO2 concentration 2010 0.0",
+     "diseases": 11,
+     "produced": false
+    },
+    {
+     "feature": "Waist circumference 0.0",
+     "diseases": 11,
+     "produced": true
+    },
+    {
+     "feature": "Weight 0.0",
+     "diseases": 10,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num",
+     "diseases": 8,
+     "produced": true
+    },
+    {
+     "feature": "Average total household income before tax_num_missing",
+     "diseases": 8,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly beer plus cider intake 0.0",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tenseness_num_missing",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of tiredness_num_missing",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Standing height 0.0",
+     "diseases": 6,
+     "produced": true
+    },
+    {
+     "feature": "Nerves 0.0__Yes",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "PM coarse fraction 0.0",
+     "diseases": 5,
+     "produced": false
+    },
+    {
+     "feature": "Past tobacco smoking 0.0__Smoked on most or all days",
+     "diseases": 5,
+     "produced": true
+    },
+    {
+     "feature": "Time spent driving 0.0",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Tobacco smoking 0.0__Yes, on most or all days",
+     "diseases": 4,
+     "produced": true
+    },
+    {
+     "feature": "Age started smoking_missing",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Alcohol intake frequency_num",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly red wine intake 0.0",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Frequency of unenthusiasm_num_missing",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Miserableness 0.0__Yes",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "PM2.5 absorbance 0.0",
+     "diseases": 3,
+     "produced": false
+    },
+    {
+     "feature": "Sleep duration 0.0",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Smoking early onset",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Smoking early onset_missing",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Weekly phone use_num",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Worrier feelings 0.0__Yes",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "pain_musculoskeletal",
+     "diseases": 3,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly champagne plus white wine intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Average weekly spirits intake 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Mood swings 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Nervous feelings 0.0__Yes",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Sitting height 0.0",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_mental",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "fam_metabolic",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "pain_any",
+     "diseases": 2,
+     "produced": true
+    },
+    {
+     "feature": "Basophil count 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Bread intake 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Cheese intake_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Daytime dozing_num_missing",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Difference phone use_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Fractured bones 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Getting up_num",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Loneliness 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Smoking status enriched__Current_early",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Snoring 0.0__Yes",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Time spent watching television 0.0",
+     "diseases": 1,
+     "produced": true
+    },
+    {
+     "feature": "Usual walking pace 0.0__Brisk pace",
      "diseases": 1,
      "produced": true
     },
@@ -3262,453 +4603,11 @@
      "feature": "fam_cardio",
      "diseases": 1,
      "produced": true
-    }
-   ],
-   "Male_60plus_srdc_poc": [
-    {
-     "feature": "Phosphate 0.0",
-     "diseases": 62,
-     "produced": true
-    },
-    {
-     "feature": "Calcium 0.0",
-     "diseases": 60,
-     "produced": true
-    },
-    {
-     "feature": "Sodium in urine 0.0",
-     "diseases": 60,
-     "produced": true
-    },
-    {
-     "feature": "Vitamin D 0.0",
-     "diseases": 60,
-     "produced": true
-    },
-    {
-     "feature": "Albumin 0.0",
-     "diseases": 59,
-     "produced": true
-    },
-    {
-     "feature": "Alkaline phosphatase 0.0",
-     "diseases": 59,
-     "produced": true
-    },
-    {
-     "feature": "Eosinophil percentage 0.0",
-     "diseases": 59,
-     "produced": true
-    },
-    {
-     "feature": "HbA1c 0.0",
-     "diseases": 59,
-     "produced": true
-    },
-    {
-     "feature": "C-reactive protein 0.0",
-     "diseases": 58,
-     "produced": true
-    },
-    {
-     "feature": "Mean time to correctly identify matches 0.0",
-     "diseases": 58,
-     "produced": false
-    },
-    {
-     "feature": "Red blood cell distribution width 0.0",
-     "diseases": 58,
-     "produced": true
-    },
-    {
-     "feature": "HDL cholesterol 0.0",
-     "diseases": 57,
-     "produced": true
-    },
-    {
-     "feature": "Potassium in urine 0.0",
-     "diseases": 57,
-     "produced": true
-    },
-    {
-     "feature": "Cystatin C 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Gamma glutamyltransferase 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Lipoprotein A 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Mean platelet volume 0.0",
-     "diseases": 56,
-     "produced": true
-    },
-    {
-     "feature": "Monocyte percentage 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "SHBG 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Urate 0.0",
-     "diseases": 55,
-     "produced": true
-    },
-    {
-     "feature": "Alanine aminotransferase 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine in urine 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Domestic garden pct 1000m 0.0",
-     "diseases": 54,
-     "produced": false
-    },
-    {
-     "feature": "Forced expiratory volume in 1-second (FEV1) 0.0",
-     "diseases": 54,
-     "produced": true
-    },
-    {
-     "feature": "Lymphocyte percentage 0.0",
-     "diseases": 53,
-     "produced": true
-    },
-    {
-     "feature": "Testosterone 0.0",
-     "diseases": 53,
-     "produced": true
-    },
-    {
-     "feature": "Triglycerides 0.0",
-     "diseases": 52,
-     "produced": true
-    },
-    {
-     "feature": "Cholesterol 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Creatinine 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "MCH concentration 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Platelet distribution width 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Urea 0.0",
-     "diseases": 51,
-     "produced": true
-    },
-    {
-     "feature": "Total protein 0.0",
-     "diseases": 50,
-     "produced": true
-    },
-    {
-     "feature": "Glucose 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "IGF-1 0.0",
-     "diseases": 49,
-     "produced": true
-    },
-    {
-     "feature": "Sum road lengths near home 0.0",
-     "diseases": 48,
-     "produced": false
-    },
-    {
-     "feature": "Aspartate aminotransferase 0.0",
-     "diseases": 47,
-     "produced": true
-    },
-    {
-     "feature": "Platelet crit 0.0",
-     "diseases": 47,
-     "produced": true
-    },
-    {
-     "feature": "Haemoglobin concentration 0.0",
-     "diseases": 46,
-     "produced": true
-    },
-    {
-     "feature": "Forced vital capacity (FVC) 0.0",
-     "diseases": 45,
-     "produced": true
-    },
-    {
-     "feature": "Systolic blood pressure_average",
-     "diseases": 44,
-     "produced": true
-    },
-    {
-     "feature": "Body fat-free mass 0.0",
-     "diseases": 43,
-     "produced": true
-    },
-    {
-     "feature": "Lymphocyte count 0.0",
-     "diseases": 43,
-     "produced": true
-    },
-    {
-     "feature": "Mean reticulocyte volume 0.0",
-     "diseases": 43,
-     "produced": true
-    },
-    {
-     "feature": "Red blood cell count 0.0",
-     "diseases": 43,
-     "produced": true
-    },
-    {
-     "feature": "Mean sphered cell volume 0.0",
-     "diseases": 41,
-     "produced": true
-    },
-    {
-     "feature": "Total bilirubin 0.0",
-     "diseases": 39,
-     "produced": true
-    },
-    {
-     "feature": "Direct bilirubin 0.0",
-     "diseases": 38,
-     "produced": true
-    },
-    {
-     "feature": "Trunk fat percentage 0.0",
-     "diseases": 38,
-     "produced": true
-    },
-    {
-     "feature": "Greenspace pct 1000m 0.0",
-     "diseases": 37,
-     "produced": false
-    },
-    {
-     "feature": "Reticulocyte percentage 0.0",
-     "diseases": 37,
-     "produced": true
-    },
-    {
-     "feature": "Mean corpuscular volume 0.0",
-     "diseases": 35,
-     "produced": true
-    },
-    {
-     "feature": "Average daytime noise 0.0",
-     "diseases": 34,
-     "produced": false
-    },
-    {
-     "feature": "Immature reticulocyte fraction 0.0",
-     "diseases": 34,
-     "produced": true
-    },
-    {
-     "feature": "Pulse rate, automated reading 0.0",
-     "diseases": 34,
-     "produced": true
-    },
-    {
-     "feature": "Diastolic blood pressure_average",
-     "diseases": 32,
-     "produced": true
-    },
-    {
-     "feature": "Age 0.0",
-     "diseases": 31,
-     "produced": true
-    },
-    {
-     "feature": "Basophil percentage 0.0",
-     "diseases": 30,
-     "produced": true
-    },
-    {
-     "feature": "Greenspace pct 300m 0.0",
-     "diseases": 30,
-     "produced": false
-    },
-    {
-     "feature": "PM10 air pollution 0.0",
-     "diseases": 29,
-     "produced": false
-    },
-    {
-     "feature": "Platelet count 0.0",
-     "diseases": 27,
-     "produced": true
-    },
-    {
-     "feature": "BMI 0.0",
-     "diseases": 22,
-     "produced": true
-    },
-    {
-     "feature": "High light scatter reticulocyte pct 0.0",
-     "diseases": 21,
-     "produced": true
-    },
-    {
-     "feature": "Neutrophil count 0.0",
-     "diseases": 21,
-     "produced": true
-    },
-    {
-     "feature": "Mean corpuscular haemoglobin 0.0",
-     "diseases": 18,
-     "produced": true
-    },
-    {
-     "feature": "NOx air pollution 0.0",
-     "diseases": 18,
-     "produced": false
-    },
-    {
-     "feature": "White blood cell count 0.0",
-     "diseases": 16,
-     "produced": true
-    },
-    {
-     "feature": "Monocyte count 0.0",
-     "diseases": 13,
-     "produced": true
-    },
-    {
-     "feature": "PM coarse fraction 0.0",
-     "diseases": 11,
-     "produced": false
-    },
-    {
-     "feature": "Total MET-min/week",
-     "diseases": 11,
-     "produced": true
-    },
-    {
-     "feature": "Hand grip strength (right) 0.0",
-     "diseases": 10,
-     "produced": true
-    },
-    {
-     "feature": "Standing height 0.0",
-     "diseases": 10,
-     "produced": true
-    },
-    {
-     "feature": "Weight 0.0",
-     "diseases": 9,
-     "produced": true
-    },
-    {
-     "feature": "PM2.5 absorbance 0.0",
-     "diseases": 7,
-     "produced": false
-    },
-    {
-     "feature": "Hand grip strength (left) 0.0",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "Waist circumference 0.0",
-     "diseases": 6,
-     "produced": true
-    },
-    {
-     "feature": "PM2.5 air pollution 0.0",
-     "diseases": 5,
-     "produced": false
-    },
-    {
-     "feature": "Average weekly beer plus cider intake 0.0",
-     "diseases": 4,
-     "produced": true
-    },
-    {
-     "feature": "Average weekly red wine intake 0.0",
-     "diseases": 3,
-     "produced": true
-    },
-    {
-     "feature": "Duration moderate activity 0.0",
-     "diseases": 3,
-     "produced": true
-    },
-    {
-     "feature": "Sitting height 0.0",
-     "diseases": 2,
-     "produced": true
     },
     {
-     "feature": "Average total household income before tax_num",
+     "feature": "pain_generalized",
      "diseases": 1,
      "produced": true
-    },
-    {
-     "feature": "Average total household income before tax_num_missing",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "Basophil count 0.0",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "Bread intake 0.0",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "Difference phone use_num",
-     "diseases": 1,
-     "produced": false
-    },
-    {
-     "feature": "Hip circumference 0.0",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "Snoring 0.0__Yes",
-     "diseases": 1,
-     "produced": true
-    },
-    {
-     "feature": "Variation in diet_num",
-     "diseases": 1,
-     "produced": false
     }
    ]
   }

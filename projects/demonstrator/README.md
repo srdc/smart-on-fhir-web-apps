@@ -8,7 +8,7 @@ https://stage.srdc.com.tr/demonstrator/
 - **Story** (after the login): the nine steps of the storyboard (what the user does, what happens behind the screen,
   what is particular to the patient), next to the **risk-prediction app in a frame**, following the app's pages.
 - **Simulated partner applications**: the Health Monitoring App (ABACUS) shows the questionnaires the patient completed
-  and stores new answers as QuestionnaireResponses; the LIVA health coach accepts the goals of the care plan and posts
+  and stores new answers as QuestionnaireResponses; the simulated LIVA screen accepts the goals of the care plan and posts
   measurements (Observations with `meta.source` LIVA). They can be replaced by the partners' web interfaces later
   (`STEP_SCREENS` in `storyboard.service.ts`).
 
@@ -39,8 +39,8 @@ https://stage.srdc.com.tr/demonstrator/
   forgotten once the story has opened: ng-smart-on-fhir reloads the callback page once more after some logins.
 - **What changes the risks.** `export_storyboard.py` also exports the inputs of the deployed models
   (`shap-client/data/models/*/metadata.json`, feature selection per stratum) and whether the STAGE feature extraction
-  produces them; the risk questionnaire step lists the inputs a visitor can change. With poc-srdc-v0.3.1
-  (`c4_survey_excl`) the questionnaires of the Health Monitoring App are not model inputs.
+  produces them; the risk questionnaire step lists the inputs a visitor can change. With v0.5 some
+  answers of the Health Monitoring App questionnaires are model inputs.
 - **Cleanup.** `scripts/cleanup_demo_copies.py` deletes the copies older than a day with everything that references
   them (what the visitors saved). Run it daily on the deployment:
 
@@ -61,7 +61,8 @@ so that the document and the demonstrator tell the same story. After changing th
 python projects/demonstrator/scripts/export_storyboard.py      # STAGE_ROOT: the STAGE folder, if not ../..
 ```
 
-What the visitor does in each step (`actions`) and whether the step can be left without doing it (`canSkip`) are
+What the visitor does in each step (`actions`), whether the step can be left without doing it (`canSkip`) and the
+values offered in the LIVA simulator (`livaValues`, by LOINC code) are
 written in `storyboard.json` itself; the export keeps them.
 
 The login and patient selection screenshots (`src/assets/storyboard/screenshots/`) are copies of

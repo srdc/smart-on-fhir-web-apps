@@ -36,6 +36,8 @@ interface LivaMeasurement extends Omit<GoalMeasurement, 'kind'> {
 export class LivaSimulatorComponent implements OnInit {
   @Input({required: true}) patientId!: string;
   @Input() patientName = '';
+  /** realistic values of the patient's story offered for the measurements, by the code of the measure */
+  @Input() suggestedValues: Record<string, number | string> = {};
   /** the plan or its measurements changed */
   @Output() changed = new EventEmitter<void>();
 
@@ -69,6 +71,12 @@ export class LivaSimulatorComponent implements OnInit {
       this.carePlan = resources.find((r: any): r is fhir4.CarePlan => r?.resourceType === 'CarePlan');
       this.goals = resources.filter((r: any): r is fhir4.Goal => r?.resourceType === 'Goal');
       this.measurements = LivaSimulatorComponent.measurementsOf(this.goals.filter(g => this.accepted(g)));
+      for (const m of this.measurements) {
+        const code = m.key.split('|').pop()!;
+        if (!(m.key in this.values) && code in this.suggestedValues) {   // once: a sent value is not offered again
+          this.values[m.key] = this.suggestedValues[code];
+        }
+      }
       this.posted = (observations.entry || []).map(e => e.resource!).filter(r => r?.resourceType === 'Observation');
     } catch (err: any) {
       this.error = 'The care plan could not be loaded: ' + (err?.message || err);
@@ -123,7 +131,7 @@ export class LivaSimulatorComponent implements OnInit {
     });
   }
 
-  /** LIVA posts a measurement of the patient (e.g. from a device or the patient's diary) */
+  /** Post a simulated measurement, as LIVA would (e.g. from a device or the patient's diary) */
   async post(m: LivaMeasurement) {
     const value = this.values[m.key];
     if (value === undefined || value === null || value === '') {
@@ -147,7 +155,7 @@ export class LivaSimulatorComponent implements OnInit {
       };
       await this.sof.create(observation);
       this.values[m.key] = undefined;
-      this.message = `Measurement posted: ${m.label}.`;
+      this.message = `Simulated measurement saved: ${m.label}.`;
     });
   }
 

@@ -167,7 +167,7 @@ export class StoryComponent implements OnInit {
   }
 
   simulatorName(step?: StoryStep): string {
-    return this.screen(step).simulator === 'liva' ? 'LIVA health coach' : 'Health Monitoring App';
+    return this.screen(step).simulator === 'liva' ? 'LIVA health coach (simulated)' : 'Health Monitoring App';
   }
 
   get initials(): string {

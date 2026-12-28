@@ -1,14 +1,15 @@
 <div class="demo-sim">
   <div class="demo-sim-note">
-    <i class="bi bi-info-circle me-1"></i><b>Simulated.</b> LIVA is the health-coaching platform. Through the STAGE FHIR
-    repository its health coach receives the interventions the clinician suggested for {{ patientName }}, agrees the
-    goals with the patient, and LIVA sends back the patient's measurements. Switch to the risk-prediction app to see them
-    in the intervention plan.
+    <i class="bi bi-info-circle me-1"></i><b>Simulated.</b> LIVA is a health-coaching platform. In the live integration, its health
+    coach would receive the interventions the clinician suggested for {{ patientName }} from the STAGE FHIR repository and
+    agree the goals with the patient, and LIVA would send back the patient's measurements. In this demo, all LIVA actions
+    and data are simulated; no data comes from Liva or from any real patient. Switch to the risk-prediction app to see the
+    simulated measurements in the intervention plan.
   </div>
 
   <div class="card">
     <div class="card-header d-flex align-items-center gap-2" style="background: var(--demo-liva); color: #fff">
-      <i class="bi bi-heart-pulse"></i><span class="fw-semibold">LIVA · health coach</span>
+      <i class="bi bi-heart-pulse"></i><span class="fw-semibold">LIVA · health coach (simulated)</span>
       <span class="ms-auto small opacity-75">{{ patientName }}</span>
     </div>
     <div class="card-body">
@@ -47,7 +48,7 @@
           }
         </ul>
 
-        <h3 class="h6 fw-semibold">Send a measurement</h3>
+        <h3 class="h6 fw-semibold">Simulate a measurement</h3>
         @if (!measurements.length) {
           <p class="small text-muted">Accept goals with a measurable target first.</p>
         }
@@ -74,7 +75,7 @@
         }
 
         @if (posted.length) {
-          <h3 class="h6 fw-semibold mt-3">Sent by LIVA</h3>
+          <h3 class="h6 fw-semibold mt-3">Simulated LIVA measurements</h3>
           <ul class="list-unstyled small mb-0">
             @for (o of posted; track o.id) {
               <li>{{ o.effectiveDateTime | date: 'd MMM, HH:mm' }} · {{ o.code.coding?.[0]?.display || o.code.text }}:

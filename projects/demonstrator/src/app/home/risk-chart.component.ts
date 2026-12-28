@@ -1,11 +1,11 @@
 import {Component, Input} from '@angular/core';
 import {PatientModelOutput} from '../storyboard.service';
 
-/** The highest disease risks of a storyboard patient, as computed for the storyboard document */
+/** The highest disease risks of a storyboard patient, as computed with the deployed models */
 @Component({
   selector: 'demo-risk-chart',
   template: `
-    <div class="small text-muted mb-1">Risks in the storyboard document</div>
+    <div class="small text-muted mb-1">Predicted risks</div>
     @for (risk of risks; track risk.disease) {
       <div class="risk-row">
         <span class="risk-label text-truncate" [title]="risk.disease">{{ risk.disease }}</span>

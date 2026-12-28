@@ -36,6 +36,8 @@ export interface StoryPatient {
   deselect: string[];
   interventions: { measure: string, goal: string }[];
   findings: { measure: string, value: string, interpretation: string }[];
+  /** values offered in the LIVA simulator, by the code of the measure (written in storyboard.json itself) */
+  livaValues?: Record<string, number | string>;
 }
 
 export interface ShapContribution {
@@ -148,7 +150,7 @@ export const STEP_SCREENS: Record<StepKey, StepScreen> = {
   'plan': {
     route: '/intervention-plan',
     simulator: 'liva',
-    hint: 'Accept the suggested goals as the LIVA health coach and record measurements: they appear in the plan.'
+    hint: 'Accept the suggested goals in the simulated LIVA screen and record simulated measurements: they appear in the plan.'
   }
 };
 

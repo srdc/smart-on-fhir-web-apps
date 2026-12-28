@@ -40,9 +40,12 @@ assert len(C.GENERIC_STEPS) == len(STEP_KEYS), "GENERIC_STEPS changed: update ST
 # what the visitor does in each step and whether they may go on without doing it (actions, canSkip) are written in
 # storyboard.json itself, not in the document: kept from the current file
 try:
-    current = {s["key"]: s for s in json.load(open(OUT / "storyboard.json", encoding="utf-8"))["steps"]}
+    previous = json.load(open(OUT / "storyboard.json", encoding="utf-8"))
 except FileNotFoundError:
-    current = {}
+    previous = {"steps": [], "patients": []}
+current = {s["key"]: s for s in previous["steps"]}
+# the values offered in the LIVA simulator are written there too
+liva_values = {p["id"]: p.get("livaValues", {}) for p in previous["patients"]}
 steps = [{"key": key, "title": s[0], "actionDescription": s[1], "system": s[2],
           "actor": s[4] if len(s) > 4 else "Clinician",
           "actions": current.get(key, {}).get("actions", []), "canSkip": current.get(key, {}).get("canSkip", True)}
@@ -101,6 +104,7 @@ out = {
         "resultsNote": p["results_note"], "focus": p["focus"], "deselect": p["deselect"],
         "interventions": [{"measure": m, "goal": g} for m, g in p["interventions"]],
         "findings": [{"measure": m, "value": v, "interpretation": i} for m, v, i in p["findings"]],
+        "livaValues": liva_values.get(p["id"], {}),
     } for p in patients],
     "model": model,
     "modelInputs": model_inputs(),
