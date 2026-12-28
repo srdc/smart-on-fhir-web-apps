@@ -2,7 +2,7 @@
   "_meta": {
     "description": "Transparency metadata for the STAGE WP6 multimorbidity prediction pipeline, structured following the CHAI Applied Model Card v0.2 with FUTURE-AI extensions. Complements model_card_pipeline.json (auto-generated performance data). Together they populate the CDS Hooks model card display.",
     "template_version": "0.2",
-    "last_updated": "2026-09-07",
+    "last_updated": "2026-10-20",
     "updated_by": "alvaro_passisolar@ub.edu",
     "chai_sections_covered": [
       "header", "summary", "intended_use", "cautioned_out_of_scope_uses",
@@ -24,13 +24,22 @@
       "wp6_lead": "alvaro_passisolar@ub.edu"
     },
     "release_stage": "proof_of_concept",
-    "version": "1.0",
-    "version_date": "2026-08-01",
+    "version": "1.1",
+    "version_date": "2026-10-20",
     "global_availability": "Research use within the STAGE consortium. Not publicly deployed. Planned proof-of-concept integration with CDS and health monitoring platforms.",
     "regulatory_status": "Not applicable at current stage. Design informed by EU AI Act Articles 9 (risk management) and 13 (transparency) and by the FUTURE-AI guideline. No conformity assessment has been carried out and no claim of alignment is made."
   },
 
-  "summary": "The STAGE WP6 pipeline predicts 10-year incident risk for chronic conditions using UK Biobank data (N≈502,462; Application 295277). The architecture uses one independent LightGBM classifier per disease plus 1 XGBoost for Substance Use Disorder (with Depression out-of-fold augmentation), each trained on disease-specific top-50 features selected by gain importance. between 21 and 23 diseases are deployed per stratum; model_card_pipeline.json is authoritative. The pipeline includes Platt scaling calibration, SHAP explainability, per-subgroup fairness auditing, and was shaped by multi-stakeholder co-creation with clinicians, researchers, ethicists, and citizens.",
+  "summary": "A research proof of concept predicting 10-year incident risk for chronic conditions from UK Biobank data. Not for clinical use.",
+
+  "summary_points": [
+    "23 of 30 modelled conditions deployed; 21 to 23 scored in any one stratum. deployed_conditions.json is the promoted verdict, model_card_pipeline.json authoritative per stratum.",
+    "One LightGBM model per condition, plus XGBoost for Substance Use Disorder, each on its own top-50 features chosen by gain.",
+    "Separate models per sex and age band, in two feature sets: clinical records, and self-reportable data only.",
+    "Platt-scaled probabilities, a SHAP explanation per prediction, fairness audited across nine subgroup axes.",
+    "Trained on UK Biobank (N≈502,462; Application 295277), England train / Scotland and Wales test.",
+    "Shaped by co-creation with clinicians, researchers, ethicists and citizens."
+  ],
 
   "model_architecture": {
     "default_estimator": "LightGBM (gradient boosted decision trees)",
@@ -50,10 +59,10 @@
       },
       "abacus_poc": {
         "description": "Health monitoring feature set — self-reported features only, collectible without clinical infrastructure",
-        "n_candidate_features": 114
+        "n_candidate_features": 141
       }
     },
-    "strata": "2 sexes × 3 age groups (all, under60, 60plus) × 2 feature sets = 12 production strata"
+    "strata": "2 sexes × 3 age groups (all, under60, 60plus) × 2 feature sets = 12 trained strata, of which the 8 sex x age band x feature set combinations are deployed"
   },
 
   "intended_use": {
@@ -70,15 +79,15 @@
   },
 
   "cautioned_out_of_scope_uses": [
-    "This is a research proof-of-concept. It has not been validated for clinical deployment and must not be used for real patient care decisions.",
+    "This is a research proof-of-concept. Its performance has been measured on one held-out partition of one volunteer cohort, and it must not be used for real patient care decisions.",
     "Risk scores are population-level estimates and must not be used for individual diagnostic confirmation.",
-    "Absolute risk is not validated for display. Under the England-train / Scotland+Wales-test geographic split, expected-to-observed ratios run 2-3x for hospital-ascertained conditions while registry-ascertained cancers sit near 1.0. Calibration slope is near 1.0 throughout, so rank-based output (deciles, tiers) is supportable and percentages are not, pending recalibration in D6.3.",
-    "Not validated for populations outside UK Biobank demographics (predominantly White British, UK-resident, aged 40–69 at recruitment).",
+    "Displayed rates are indicative. Under the England-train / Scotland+Wales-test geographic split, expected-to-observed ratios (e/o — predicted events over recorded events) run at a median of 2.01 (range 0.48–3.81) for hospital-ascertained conditions, while registry-ascertained cancers sit much closer to parity at a median of 1.16, so displayed percentages are systematically higher than observed counts in the test partition. That deficit is incomplete hospital-record ascertainment in Scotland and Wales (6 diagnostic codes per episode against England's 20; Clifton et al. 2026), not model miscalibration: the Platt calibrators are fitted on England out-of-fold predictions, are near-identity, and cannot correct a cross-national ascertainment shift. Calibration slope is near 1.0 throughout, so the ordering is sound and the absolute level should be read with caution. Formal calibration evaluation is deferred to D6.3 (Task 6.4).",
+    "No evidence here bears on populations outside UK Biobank demographics (predominantly White British, UK-resident, aged 40–69 at recruitment).",
     "Not intended for use without clinician interpretation."
   ],
 
   "imdrf_risk_classification": {
-    "description": "PROPOSED, NOT VALIDATED. This IMDRF SaMD risk classification was assigned by WP6 and has not been reviewed by a regulatory specialist or by the STAGE embedded ethics team. Several assignments are arguable, notably the Category I placement of Obesity and Cancer Other. It is provided for transparency and to support that review, not as a regulatory determination. All predictions serve an 'inform' purpose; condition significance varies per disease.",
+    "description": "PROPOSED, NOT REVIEWED. This IMDRF SaMD risk classification was assigned by WP6 and has not been reviewed by a regulatory specialist or by the STAGE embedded ethics team. Several assignments are arguable, notably the Category I placement of Obesity and Cancer Other. It is provided for transparency and to support that review, not as a regulatory determination. All predictions serve an 'inform' purpose; condition significance varies per disease.",
     "intended_purpose": "inform",
     "per_disease": {
       "category_I_non_serious_inform": [
@@ -88,7 +97,8 @@
         "Hypothyroidism",
         "Sleep Apnea",
         "Rheumatoid Arthritis",
-        "Cancer Other"
+        "Cancer Other",
+        "Sleep Disorders"
       ],
       "category_II_serious_inform": [
         "Hypertension",
@@ -108,10 +118,11 @@
         "Cancer Breast",
         "Cancer Lung",
         "Cancer Colorectal",
-        "Cancer Prostate"
+        "Cancer Prostate",
+        "Dementia (ICD10)"
       ]
     },
-    "note": "Classification covers 25 conditions (7 Category I + 18 Category II). Cancer Breast is female-only and Cancer Prostate is male-only, and the number actually deployed varies by stratum with post-exclusion event counts. Five conditions are excluded from the deployed set because discrimination was too close to chance to support clinical display: Dementia (ICD10), Parkinsons, Multiple Sclerosis, Severe Mental Illness, Sleep Disorders. Final IMDRF classification to be reviewed with the STAGE embedded ethics team."
+    "note": "Classification covers 27 conditions (8 Category I + 19 Category II). Cancer Breast is female-only and Cancer Prostate is male-only, and the number actually deployed varies by stratum with post-exclusion event counts. Seven conditions are excluded from the deployed set by the deployment rule (mean test AUROC ≥ 0.60 in each feature set, and at least one deployed stratum clearing the 30-event floor): Cancer Breast, Cancer Colorectal, Cancer Other and Parkinson's disease on discrimination, and Multiple Sclerosis, Obesity and Severe Mental Illness on the event floor. deployed_conditions.json is the promoted verdict. Final IMDRF classification to be reviewed with the STAGE embedded ethics team."
   },
 
   "training_data": {
@@ -128,15 +139,14 @@
   },
 
   "known_limitations": [
-    "Label ascertainment relies on hospital ICD-10 codes; conditions managed entirely in primary care may be underascertained.",
     "Temporal context: baseline features collected 2006–2010; clinical practice and population health profiles have evolved.",
     "Healthy volunteer bias: UKB participants are not representative of the UK general population.",
     "Ethnic composition: ~94% White British — model performance for non-White subgroups requires careful interpretation.",
-    "GP-linkage outcome validation is planned but not yet completed.",
-    "Geographic ascertainment: Scotland and Wales record a maximum of 6 diagnostic codes per hospital episode against England's 20 (Clifton et al. 2026), systematically undercounting hospital-ascertained conditions in the test set. Test-set discrimination is therefore a conservative lower bound for non-cancer outcomes and unbiased for registry-ascertained cancers.",
+    "Outcomes come from hospital records only. Primary-care (GP) linkage is not part of this analysis, so conditions managed entirely in primary care are underascertained by design rather than pending further analysis.",
+    "Geographic ascertainment: Scotland and Wales record a maximum of 6 diagnostic codes per hospital episode against England's 20 (Clifton et al. 2026), systematically undercounting hospital-ascertained conditions in the test set. Geographic differences in outcome ascertainment may affect discrimination and calibration estimates. The direction and magnitude of these effects have not been established, including for registry-ascertained cancers.",
     "Obesity is not deployable. After exclusion of participants with baseline BMI >= 30, incident ICD-10 E66 events in the Scotland+Wales test set fall below the 30-event minimum in every deployed stratum. E66 is recorded as a secondary hospital code and is the type most affected by the Scotland/Wales coding-depth cap. This is an outcome-ascertainment limit, not a model failure.",
     "Ethnicity fairness is not assessable in the current test set. The geographic hold-out places Scotland and Wales in the test set, and those assessment centres are 96.7-98.7% White, leaving 146-498 non-White participants per deployed stratum. Against a minimum of 30 incident events per subgroup, 0 of 196 disease-by-stratum cells are estimable for the non-White subgroup in the deployed cohort; the closest was Coronary Heart Disease in Male_under60 at 25 events. The White subgroup is estimable in 734 of 736 cells across all strata and label tiers. No ethnicity fairness gap is reported and no fairness figure is produced: this is not evidence of parity, it is evidence that the test set cannot support the comparison. The England-only validation design planned for D6.3 restores an ethnically diverse test set and makes this audit tractable.",
-    "Five conditions are excluded from the deployed set because discrimination was too close to chance to support clinical display: Dementia (ICD10), Parkinsons, Multiple Sclerosis, Severe Mental Illness, Sleep Disorders. Their models were trained and evaluated; the results are reported in D6.2 for completeness."
+    "Seven conditions are excluded from the deployed set by the deployment rule (mean test AUROC ≥ 0.60 in each feature set, and at least one deployed stratum clearing the 30-event floor): Cancer Breast, Cancer Colorectal, Cancer Other and Parkinson's disease on discrimination, and Multiple Sclerosis, Obesity and Severe Mental Illness on the event floor. Parkinson's disease was deployed at v0.4 and withheld at v0.5. It clears the threshold on the clinical feature set (mean AUROC 0.638) and fails it on the self-reportable one (0.579); the rule requires both, so the condition is withheld from the deployed set entirely rather than offered in one configuration and not the other. deployed_conditions.json is the promoted verdict. Their models were trained and evaluated; the results are reported in D6.2 for completeness."
   ],
 
   "validation_status": {
@@ -154,25 +164,34 @@
     },
     "gp_linkage_validation": {
       "description": "Sensitivity analysis using GP-linked primary care outcomes",
-      "status": "planned"
+      "status": "not in scope — outcomes come from hospital records only"
     }
   },
 
   "fairness": {
     "audit_design": {
-      "protected_attributes": ["sex", "age_group", "ethnicity"],
+      "protected_attributes": ["sex", "age_group", "age_band", "ethnicity", "deprivation", "income", "education", "skin_colour"],
+      "vulnerability_axes": ["prevalent_burden"],
       "metrics": [
-        {"name": "AUC", "description": "Area under the ROC curve — overall discriminative ability per subgroup"},
-        {"name": "TPR at FPR 0.10", "description": "True positive rate when the false positive rate is fixed at 10% — sensitivity at a clinically relevant specificity threshold"},
-        {"name": "Calibration slope", "description": "Slope of predicted vs observed probabilities — values near 1.0 indicate well-calibrated predictions"},
-        {"name": "Positive rate difference", "description": "Difference in disease prevalence across subgroups — contextualises performance disparities"}
+        {"name": "AUC", "description": "Area under the ROC curve — overall discriminative ability per subgroup, with a Hanley-McNeil standard error"},
+        {"name": "TPR at FPR 0.10", "description": "True positive rate when the false positive rate is fixed at 10% WITHIN each subgroup. Because it equalises FPR by construction it cannot detect a predictive-equality violation; the shared-threshold metrics below can."},
+        {"name": "TPR / FPR / FNR / PPV at a shared threshold", "description": "Error rates at ONE cut, set at the top 10% of predicted risk across the whole stratum and applied inside every subgroup. Rank-based rather than an absolute probability because prevalence spans two orders of magnitude across the disease panel."},
+        {"name": "Calibration slope, intercept, calibration-in-the-large, O:E", "description": "Slope near 1.0 indicates correct spread; the intercept and O:E capture systematic over- or under-prediction, which the slope alone cannot show. This is the primary fairness evidence now that rates are displayed."},
+        {"name": "Flag rate and positive rate", "description": "Share of each subgroup above the shared threshold, and observed prevalence — the demographic-parity check, read against differing base rates."},
+        {"name": "Minimum detectable AUC difference", "description": "For cells below the 30-event floor: the smallest gap the available events could have revealed (alpha 0.05, power 0.80, reference AUC 0.70). Turns 'not estimable' into a quantity."}
       ],
-      "approach": "Per-disease × per-subgroup evaluation on geographic hold-out test set. Results available in model_card_pipeline.json under each stratum's fairness block."
+      "approach": "Per-disease × per-subgroup evaluation on the geographic hold-out test set, scoring the CALIBRATED output so the audit describes what predict.py returns. Protected attributes are joined on eid from an unencoded lookup (create_input/c1_5_fairness_attributes.py), never reconstructed from the model matrix, which is z-scored and one-hot encoded with dropped reference levels. Results in model_card_pipeline.json under each stratum's fairness block."
     },
     "attributes_considered": {
       "sex": "Addressed by architecture — separate models trained per sex eliminate within-stratum sex disparity by construction.",
-      "ethnicity": "Disaggregated evaluation by White / non-White subgroups, taken from the Ethnic_recode categorical variable (White = White_British or White_Other). Ethnicity is retained as a model feature: it is one-hot encoded with White_British as the dropped reference level, and the resulting indicators are eligible for gain-based feature selection. Removing it would not prevent proxy encoding through deprivation, diet and anthropometric variables, and retaining it can improve calibration in minority subgroups. Whether to exclude it, and the effect of doing so, is a bias-mitigation question deferred to D6.3 (Task 6.3). Gaps are computed within stratum and only where both subgroups have at least 30 events; cells below that are reported as not estimable rather than as a zero gap. In the current geographic hold-out no deployed disease-by-stratum cell clears that floor for the non-White subgroup, so no gap is reported for any deployed model.",
-      "age_group": "Evaluated in all-ages strata (fairness_by_age). Age-stratified models (under60/60plus) also trained separately."
+      "ethnicity": "Disaggregated evaluation by White / non-White subgroups, taken from the Ethnic_recode categorical variable (White = White_British or White_Other). Ethnicity is retained as a model feature: it is one-hot encoded with White_British as the dropped reference level, and the resulting indicators are eligible for gain-based feature selection. Removing it would not prevent proxy encoding through deprivation, diet and anthropometric variables, and retaining it can improve calibration in minority subgroups. Whether to exclude it, and the effect of doing so, is a bias-mitigation question deferred to D6.3 (Task 6.3). Gaps are computed within stratum and only where both subgroups have at least 30 events; cells below that are reported as not estimable rather than as a zero gap. In the current geographic hold-out no deployed disease-by-stratum cell clears that floor for the non-White subgroup, so no gap is reported for any deployed model. The audit now also reports what it could have detected: the median minimum detectable White vs non-White AUC difference is 0.350 in the age-pooled reference strata and 0.484 in the deployed strata — larger than the entire observed spread on any other attribute. 'Not estimable' is therefore a statement about the design's power, not a null result.",
+      "age_group": "Evaluated in all-ages strata (fairness_by_age). Age-stratified models (under60/60plus) also trained separately. Additionally audited as five-year age bands within every stratum: within a deployed stratum the range is narrow by construction, but the gradient is real (AUC 0.698 in 60-64 against 0.669 in 65plus in Female_60plus_abacus_poc, across 50 comparable diseases). Part of that decline is range restriction rather than degradation, since age is itself a strong predictor.",
+      "deprivation": "Townsend deprivation index in quintiles, cut on the full cohort so Q5 means the same population position in every stratum and on both sides of the geographic split. The only socioeconomic attribute the models never observe: Townsend and every IMD field are SRDC_POC=0 / ABACUS_POC=0, dropped from both deployment feature sets as UK-specific. Any gap is therefore the model's behaviour on an attribute it has not seen. Townsend rather than IMD because IMD scores are country-specific and not comparable between England, Scotland and Wales — the axis the geographic split runs along. Observed pattern: AUC flat across quintiles, flag rate rising 5.8% to 19.6% from Q1 to Q5, and O:E flat at 0.59-0.65, so the ascertainment deficit is not socially patterned within the test partition.",
+      "income": "Household income bands reconstructed from midpoints, with prefer-not-to-answer and do-not-know retained as their own levels rather than merged into a missing category: refusal on income is itself socially patterned (15% of the cohort). Income IS a model feature in both deployment sets. Band composition differs sharply by age stratum (31% under GBP 18k in Female_60plus against 20% in the all-ages stratum), so income subgroups are comparable within a stratum and not across strata.",
+      "education": "Highest qualification (Qualification_recoded). A model feature in both deployment sets.",
+      "skin_colour": "Light / Darker binary built for stratification only; the underlying skin-colour field is a model feature but this grouping is not. Reported for completeness against a public commitment to audit it. Not a proxy for non-White ethnicity: 'Darker' is dominated by Dark olive and Brown, and in the deployed strata it is estimable in only 1-18 disease cells, so it inherits ethnicity's estimability problem rather than solving it.",
+      "prevalent_burden": "Baseline condition count (0 / 1 / 2+), excluding the target disease. Not a protected characteristic — a vulnerability axis, reported separately so the EU AI Act framing is not muddled. It is the most clinically pointed axis for a multimorbidity tool: discrimination falls monotonically with burden (AUC 0.749 / 0.721 / 0.692 in Female_all_srdc_poc), so the model performs worst among the people it would most often be used on. Some of that decline is range restriction, since the 2+ group has a compressed risk distribution by construction.",
+      "interpretation_caveat": "For attributes the model receives as inputs (ethnicity, income, education, skin colour, age), a narrow subgroup gap does not establish insensitivity to the attribute: it may reflect group-specific adjustments learned from it. Whether removing them narrows or widens the gap is a bias-mitigation question deferred to D6.3 (Task 6.3). Deprivation and prevalent burden are the only axes free of that ambiguity."
     },
     "attributes_not_considered": {
       "language": "Not available in UK Biobank baseline data.",
@@ -205,8 +224,7 @@
       "Identified performance drift",
       "Updated disease definitions"
     ],
-    "auc_reporting_threshold": 0.70,
-    "auc_reporting_rationale": "Standard reporting threshold per the Hosmer-Lemeshow discrimination framework and TRIPOD guidelines (Collins et al. 2015). It sets the Moderate/Low discrimination tier boundary and is not itself a deployment criterion.",
+    "deployment_rule": "A condition is deployed if it clears the 30-event floor in at least one deployed stratum and its mean test AUROC across its estimable deployed strata is at least 0.60 in each feature set (D6.2 3.7.1).",
     "deployment_selection_basis": "Every model in the deployed set is shipped. Discrimination is communicated by the discrimination_tier flag and the bootstrap confidence interval; no model is withheld on the basis of the reporting threshold alone."
   },
 
@@ -296,18 +314,25 @@
       "expected_condition_count": "Sum of the eligible singleton probabilities.",
       "count_distribution": "Exact P(N = k) via Poisson-binomial dynamic programming over the eligible probabilities.",
       "probability_at_least": "Tail sums of that distribution, reported for k = 1 to 4.",
-      "pair_ranking": "Pairs ranked by p_j * p_k, each labelled validated or unvalidated."
+      "pair_ranking": "Pairs ranked by p_j * p_k, each labelled evaluated or not evaluated.",
+      "triplet_ranking": "Triplets ranked by p_j * p_k * p_l, each labelled evaluated or not evaluated on the same rule as pairs."
     },
-    "risk_output_validated": "rank_only",
-    "risk_output_rationale": "Absolute joint risk is LESS deployable than absolute singleton risk, not more. A pair probability multiplies two singleton estimates, so the 2-3x expected-to-observed error on hospital-ascertained conditions compounds to roughly 4-9x for pairs and 8-27x for triplets. Counts and pair scores rank a patient relative to the modelled population and must not be rendered as percentages.",
-    "pair_evidence": {
-      "definition": "A pair is reported as 'validated' only where that specific pair cleared a 30 co-event minimum in the D6.2 test-set evaluation for the patient's stratum, so that joint discrimination could be measured. Everything else is 'unvalidated': the arithmetic is identical but no empirical discrimination was measurable, and a consumer must not present it with the same confidence.",
-      "coverage": "Uneven by design, following the incident-event counts of the underlying strata: 29 evaluable pairs in Male 60+, 17 in Female 60+, 7 in Male under 60, 2 in Female under 60.",
+    "risk_output_level_status": "rates_indicative",
+    "risk_output_rationale": "Changed 2026-10: joint quantities are displayed as percentages alongside their ranking, on the same footing as the singleton rates. Showing the parts as percentages while withholding the aggregate was the inconsistency, not a safeguard. The evidence is unchanged: a pair probability multiplies two singleton estimates, so the gap between expected and observed events on hospital-ascertained conditions (D6.2 Table 7b) compounds roughly as its square for pairs and its cube for triplets, and that gap is incomplete hospital-record ascertainment in the Scotland/Wales test partition rather than model miscalibration. Calibration slope is ~1.0 throughout, so the ordering is sound and the level is biased relative to observed counts. Display the level with the indicative flag attached and read the ranking with confidence; the caveat is strongest for triplets. Formal calibration evaluation is D6.3 (Task 6.4).",
+      "pair_evidence": {
+      "definition": "A pair is reported as 'evaluated' only where that specific pair cleared a 30 co-event minimum in the D6.2 test-set evaluation for the patient's stratum, so that joint discrimination could be measured. Everything else is 'not evaluated': the arithmetic is identical but no empirical discrimination was measurable, and a consumer must not present it with the same confidence. Every pair is returned either way; nothing is filtered on evidence. Evaluated pairs also carry the gain in AUC over an age-only ranking and a beats_age_baseline flag. An evaluated pair that ranks no better than age alone is still returned, marked as such. Each pair also carries an evidence_tier: 'evaluated' (30 or more co-events: count, prevalence, observed-to-expected ratio with bootstrap interval, and AUC), 'low_n' (5 to 29 co-events: count, prevalence and observed-to-expected ratio with an exact Poisson interval, but no AUC), 'suppressed' (fewer than 5 co-events: no counts are released, following UK Biobank output rules) or 'not_evaluated'.",
+      "coverage": "Uneven by design, following the incident-event counts of the underlying strata: 23 evaluated pairs in Male 60+, 11 in Female 60+, 6 in Male under 60, 1 in Female under 60. For triplets: 1 evaluated (Coronary Heart Disease, Heart Failure and Atrial Fibrillation in Male 60+).",
       "source": "deploy/multimorbidity/{stratum}/pair_evaluation.csv"
     },
+    "triplet_evidence": {
+      "definition": "Same rule as pairs. Every triplet is returned, labelled 'evaluated' only where that specific triplet cleared the 30 co-event minimum in the D6.2 test-set evaluation for the patient's stratum, and 'not evaluated' otherwise. Evaluated triplets carry the same age-only comparison as pairs, and every triplet carries the same evidence_tier as pairs, so low_n triplets still report their observed count and observed-to-expected ratio. Because the calibration error compounds across three conditions, a not-evaluated triplet score carries even less meaning than a not-evaluated pair and should be presented with corresponding caution.",
+      "coverage": "Minimal: in D6.2 only Coronary Heart Disease with Heart Failure and Atrial Fibrillation clears the minimum, and only in Male 60+. All triplets in the other deployed strata are not evaluated.",
+      "source": "deploy/multimorbidity/{stratum}/triplet_evaluation.csv"
+    },
     "conditions_withheld": {
-      "diseases": ["Cancer Breast", "Cancer Colorectal", "Cancer Prostate", "Cancer Other"],
-      "rationale": "Detection of these is governed by a national screening programme with defined eligibility. A lifestyle-derived score shown alongside a screening invitation invites both false reassurance and unwarranted anxiety and has no independent pathway to act on. Including them in a count compounds that: the patient sees a number they cannot act on, attached to conditions they are already screened for. This judgement rests on a UK screening context; where local screening coverage differs it should be revisited with the clinical lead. The list is explicit in deploy/multimorbidity.py rather than inherited from this card."
+      "diseases": [],
+      "note": "No condition is withheld by the shipped module. Every condition deployed in the stratum enters the count, pairs and triplets. The screening-programme rationale below is retained as guidance for deployment sites, which can filter conditions out of the probabilities before calling deploy/multimorbidity.py.",
+      "rationale": "No condition is withheld by the shipped module; the deployment rule decides the deployed set"
     },
     "causal_sequence_pairs": {
       "note": "Some pairs are directional cascades rather than co-occurrence, and a 10-year binary window collapses that distinction. These carry a sequence note so a clinical interface can phrase them as progression: Stroke to Dementia, Atrial Fibrillation to Heart Failure, Diabetes to Chronic Kidney Disease, Hypertension to Chronic Kidney Disease, Coronary Heart Disease to Heart Failure. The list is not exhaustive and should be extended after clinical review."
@@ -327,9 +352,9 @@
       "imdrf_risk_classification",
       "cautioned_out_of_scope_uses",
       "intended_use.human_oversight_required",
-      "deployment_policy.risk_output_validated",
+      "deployment_policy.risk_output_level_status",
       "deployment_policy.risk_output_rationale",
-      "multimorbidity.risk_output_validated",
+      "multimorbidity.risk_output_level_status",
       "multimorbidity.risk_output_rationale",
       "header.version",
       "header.version_date"
@@ -352,6 +377,7 @@
       "validation_status",
       "multimorbidity.approach",
       "multimorbidity.pair_evidence",
+      "multimorbidity.triplet_evidence",
       "multimorbidity.conditions_withheld",
       "multimorbidity.limitations"
     ],
