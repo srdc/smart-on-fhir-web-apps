@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { configureAppTestingModule } from '../testing';
 import { ResultsComponent } from './results.component';
 
 describe('ResultsComponent', () => {
@@ -7,10 +8,7 @@ describe('ResultsComponent', () => {
   let fixture: ComponentFixture<ResultsComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ResultsComponent]
-    })
-    .compileComponents();
+    await configureAppTestingModule();
     
     fixture = TestBed.createComponent(ResultsComponent);
     component = fixture.componentInstance;

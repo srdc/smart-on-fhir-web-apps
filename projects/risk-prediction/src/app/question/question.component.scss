@@ -1,0 +1,5 @@
+// Mandatory question (used by a selected disease's model) not answered, after a save attempt
+.missing-field {
+  border-left: 3px solid var(--bs-danger);
+  padding-left: 0.5rem;
+}

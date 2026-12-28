@@ -4,7 +4,7 @@
     @if (loadingRiskFactors) {
       <div class="spinner-border me-2"></div> Detecting risk factors...
     } @else {
-      @if (modifiableRiskFactors?.length) {
+      @if (modifiableRiskFactors.length) {
         @for (mrf of modifiableRiskFactors; track $index) {
           <div class="col-12 col-xl-6 mb-2">
             <div class="card bg-white">
@@ -33,7 +33,7 @@
     @if (loadingInterventions) {
       <div class="spinner-border me-2"></div> Suggesting interventions...
     } @else {
-      @if (interventions?.length) {
+      @if (interventions.length) {
         @for (intervention of interventions; track $index) {
           <div class="col-12 col-lg-6 col-xl-4 mb-2">
             <div class="card bg-white h-100"

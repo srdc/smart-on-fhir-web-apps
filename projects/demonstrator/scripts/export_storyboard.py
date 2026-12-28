@@ -20,13 +20,13 @@ SB = STAGE_ROOT / "fhir-path-feature-extraction" / "storyboard_patients"
 DOC = STAGE_ROOT / "Documents" / "WP7" / "Storyboards" / "_build"
 OUT = APP / "src" / "assets" / "storyboard"
 
-sys.path.insert(0, str(SB)); sys.path.insert(0, str(SB.parent / "generators_v3")); sys.path.insert(0, str(DOC))
+sys.path.insert(0, str(SB)); sys.path.insert(0, str(SB.parent / "generator")); sys.path.insert(0, str(DOC))
 import openpyxl
 import generate_stage_wp6_v3 as G
 from load_patients import load_patients
 import content as C
 
-wb = openpyxl.load_workbook(SB.parent / "fhir-feature-mapping-v3.xlsx")
+wb = openpyxl.load_workbook(SB.parent / "fhir-feature-mapping.xlsx")
 features = {str(r["UKBB Code"]): r for r in G.parse_features(wb["Features"]) if r.get("Include") == "yes"}
 patients = load_patients(SB / "storyboard_patients.xlsx", features)
 baseline = json.load(open(SB / "baseline" / "storyboard-patients.json", encoding="utf-8"))
@@ -72,7 +72,7 @@ def model_inputs():
         elif isinstance(o, list):
             for v in o:
                 walk(v)
-    walk(json.load(open(SB.parent / "generators_v3" / "generated_output" / "featureset" / "stage-wp6-model-features.json",
+    walk(json.load(open(SB.parent / "generated_output" / "featureset" / "stage-wp6-model-features.json",
                         encoding="utf-8")))
     strata = {}
     for stratum in meta["strata"]:
