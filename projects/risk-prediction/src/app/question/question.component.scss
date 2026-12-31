@@ -3,3 +3,37 @@
   border-left: 3px solid var(--bs-danger);
   padding-left: 0.5rem;
 }
+
+.priority-tooltip-trigger {
+  position: relative;
+  align-self: start;
+  cursor: help;
+
+  .priority-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1080;
+
+    width: max-content;
+    max-width: min(280px, 75vw);
+    padding: 6px 10px;
+    border-radius: 5px;
+
+    background-color: var(--bs-dark);
+    color: var(--bs-white);
+    font-size: 0.8rem;
+    font-weight: normal;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: left;
+    pointer-events: none;
+  }
+
+  &:hover .priority-tooltip,
+  &:focus-visible .priority-tooltip {
+    display: block;
+  }
+}

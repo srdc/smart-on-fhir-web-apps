@@ -11,7 +11,7 @@ import {
   numericAnswerError
 } from '../questionnaire-validation';
 
-/** sessionStorage key of the response saved last; the disease selection page sends it to risk_prediction */
+/** sessionStorage key of the last saved questionnaire response */
 export const SAVED_RESPONSE_KEY = 'risk_prediction_qr';
 
 @Component({
@@ -44,11 +44,11 @@ export class FormComponent implements OnInit, OnDestroy {
 
   /** The questions the risk models use (undefined while loading or if the ML service does not describe them) */
   modelInfo?: RiskModelInfo;
-  /** Names of the selected diseases (the last selection, or all), by disease id */
+  /** Names of the selected diseases, by disease id */
   selectedDiseaseNames: { [id: string]: string } = {};
   /** Selected diseases' names per mandatory question linkId */
   requiredBy: { [linkId: string]: string[] | undefined } = {};
-  /** Selected diseases' names per suggested question linkId (lab results: used by the models, not required) */
+  /** Selected diseases' names per suggested question linkId */
   suggestedBy: { [linkId: string]: string[] | undefined } = {};
   /** Set by a save with mandatory questions unanswered: they are highlighted, a second save continues anyway */
   missingWarning = false;
@@ -72,8 +72,13 @@ export class FormComponent implements OnInit, OnDestroy {
     try {
       this.patient = await this.sof.getPatient();
 
-      // The questions the risk models use (in parallel; the form works without them)
-      this.loadModelInputs();
+      // Load priorities for the diseases selected before opening the form.
+      await this.loadModelInputs();
+
+      if (!this.selectedDiseaseCount) {
+        await this.router.navigate(['/diseases']);
+        return;
+      }
 
       // Load questionnaire
       await this.loadQuestionnaire();
@@ -140,20 +145,28 @@ export class FormComponent implements OnInit, OnDestroy {
 
   /**
    * Which questions the models of the selected diseases use (mandatory) and the models' accepted ranges, from
-   * risk_prediction_diseases. The selection is the one made last on the disease page (all diseases the first time).
+   * risk_prediction_diseases. The selection is made on the disease page before opening the form.
    */
   private async loadModelInputs(): Promise<void> {
     if (!this.patient) return;
     try {
       const info = await this.modelInputs.load(this.patient);
       const previous = ModelInputsService.loadSelection();
-      const selected = info.diseases.filter(d => !previous || previous.includes(d.id));
+      const selected = info.diseases.filter(d => previous?.includes(d.id));
       this.selectedDiseaseNames = Object.fromEntries(selected.map(d => [d.id, d.name]));
       this.requiredBy = {};
       this.suggestedBy = {};
       for (const [linkId, input] of Object.entries(info.questions)) {
-        const names = input.diseases.filter(id => id in this.selectedDiseaseNames).map(id => this.selectedDiseaseNames[id]);
-        if (names.length) (input.level === 'suggested' ? this.suggestedBy : this.requiredBy)[linkId] = names;
+        const requiredNames = input.requiredBy
+          .filter(id => id in this.selectedDiseaseNames)
+          .map(id => this.selectedDiseaseNames[id]);
+
+        const suggestedNames = input.suggestedBy
+          .filter(id => id in this.selectedDiseaseNames)
+          .map(id => this.selectedDiseaseNames[id]);
+
+        if (requiredNames.length) this.requiredBy[linkId] = requiredNames;
+        if (suggestedNames.length) this.suggestedBy[linkId] = suggestedNames;
       }
       this.modelInfo = info;
     } catch (e) {
@@ -567,7 +580,43 @@ export class FormComponent implements OnInit, OnDestroy {
     };
   }
 
+  changeDiseases(): void {
+    this.router.navigate(['/diseases']);
+  }
+
+  private async calculateRisks(qr: fhir4.QuestionnaireResponse): Promise<void> {
+    const selected = Object.keys(this.selectedDiseaseNames);
+    const client = await this.sof.getClient();
+
+    const response = await this.cdsHooksService.callService({
+      serviceId: 'risk_prediction',
+      language: 'en',
+      fhirServer: client?.state?.serverUrl,
+      fhirAuthorization: client?.state?.tokenResponse,
+      context: {
+        patientId: this.patient?.id,
+        qrId: qr.id,
+        diseases: selected
+      },
+      prefetch: {
+        patient: this.patient,
+        qr,
+        observations: {resourceType: 'Bundle', entry: []}
+      }
+    });
+
+    localStorage.setItem(
+      'questionnaire_results',
+      JSON.stringify(response?.cards ?? [])
+    );
+
+    await this.router.navigate(['/results']);
+  }
+
   async save() {
+    if (this.loading || this.saving || this.prefillLoading ||
+        !this.selectedDiseaseCount || !this.modelInfo) return;
+
     if (this.invalidNumericQuestions.length > 0) {
       document.getElementById('numeric-validation-warning')
         ?.scrollIntoView({ behavior: 'smooth' });
@@ -592,13 +641,13 @@ export class FormComponent implements OnInit, OnDestroy {
 
       await this.sof.create<fhir4.QuestionnaireResponse>(qr, qr.id);
       this.savedResponse = qr;
-      // The risks are calculated on the next page, for the diseases the user selects there
       sessionStorage.setItem(SAVED_RESPONSE_KEY, JSON.stringify(qr));
-      this.router.navigate(['/diseases']);
+
+      await this.calculateRisks(qr);
 
     } catch (error) {
       console.error('Error in save:', error);
-      alert('Error saving the questionnaire. Check console for details.');
+      alert('The questionnaire could not be saved or the risks could not be calculated. Please try again.');
     } finally {
       this.saving = false;
     }

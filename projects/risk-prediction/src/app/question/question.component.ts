@@ -18,7 +18,7 @@ export class QuestionComponent {
   @Input() modelInput?: QuestionModelInput;
   /** Names of the selected diseases whose model uses this question: it is mandatory if any */
   @Input() requiredBy: string[] = [];
-  /** Names of the selected diseases whose model uses this question as a suggested input (lab result) */
+  /** Names of the selected diseases for which this input is suggested */
   @Input() suggestedBy: string[] = [];
   /** Highlight the question if mandatory and not answered (after a save attempt) */
   @Input() showMissing = false;
@@ -37,18 +37,17 @@ export class QuestionComponent {
   }
 
   get requiredByTitle(): string {
-    return this.requiredBy.length ? 'Used by the risk model of: ' + this.requiredBy.join(', ') : '';
+    return this.requiredBy.length ? 'Required for: ' + this.requiredBy.join(', ') : '';
   }
 
-  /** A lab result the selected models use: suggested, not required */
+  /** An input suggested for at least one selected disease */
   get suggested(): boolean {
-    return !this.mandatory && this.suggestedBy.length > 0;
+    return this.suggestedBy.length > 0;
   }
 
   get suggestedByTitle(): string {
-    return 'Lab result used by the risk model of ' + this.suggestedBy.length + ' selected disease' +
-      (this.suggestedBy.length === 1 ? '' : 's') + ': ' + this.suggestedBy.join(', ') +
-      '. Fill it in if available; otherwise the model uses a population value.';
+    return 'Suggested for: ' + this.suggestedBy.join(', ') +
+      '. Fill it in if available.';
   }
 
   get minValue(): number | undefined {
