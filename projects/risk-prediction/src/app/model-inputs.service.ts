@@ -20,11 +20,10 @@ export interface QuestionModelInput {
   unit?: string;
   /** UB feature category (blood_marker, urinalysis, anthropometry, ...) */
   category?: string;
-  /**
-   * 'suggested' for lab results (often not at hand at the visit; the model imputes them): marked, but not counted as
-   * missing. 'required' (or absent) for the rest.
-   */
-  level?: 'required' | 'suggested';
+  /** Disease ids for which this model input is required. */
+  requiredBy: string[];
+  /** Disease ids for which this model input is suggested. */
+  suggestedBy: string[];
 }
 
 export interface RiskModelInfo {
@@ -69,9 +68,23 @@ export class ModelInputsService {
     });
     const detail = response?.cards?.[0]?.detail;
     const json = detail ? JSON.parse(decodeHtml(detail)) : {};
+
+    const questions: Record<string, QuestionModelInput> | undefined =
+      json.inputs?.questions;
+
+    if (!questions ||
+        Object.keys(questions).length === 0 ||
+        Object.values(questions).some(input =>
+          !input ||
+          !Array.isArray(input.requiredBy) ||
+          !Array.isArray(input.suggestedBy)
+        )) {
+      throw new Error('Model input priorities are unavailable.');
+    }
+
     return {
       diseases: json.diseases ?? [],
-      questions: json.inputs?.questions ?? {},
+      questions,
       rangeSource: json.inputs?.rangeSource
     };
   }

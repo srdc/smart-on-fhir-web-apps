@@ -1,8 +1,9 @@
 <div class="card shadow-sm bg-white">
   <div class="card-body">
     <h4 class="card-title">Select the diseases to calculate the risk for</h4>
-    <p class="text-muted mb-3" *ngIf="questionnaireResponse?.authored">
-      Using the questionnaire responses saved on {{ questionnaireResponse?.authored | date:'medium' }}.
+    <p class="text-muted mb-3">
+      Select the diseases to assess. The questionnaire will highlight
+      the required and suggested inputs for your selection.
     </p>
 
     <!-- Loading the disease list -->
@@ -15,8 +16,8 @@
 
     <ng-container *ngIf="!loading && diseases.length">
       <div class="d-flex flex-wrap gap-2 mb-3">
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setAll(true)" [disabled]="calculating">Select all</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setAll(false)" [disabled]="calculating">Clear selection</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setAll(true)">Select all</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="setAll(false)">Clear selection</button>
         <span class="ms-auto align-self-center text-muted">{{ selectedCount }} of {{ diseases.length }} selected</span>
       </div>
 
@@ -26,43 +27,34 @@
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="mb-0">{{ group.name }}</h6>
               <div class="btn-group btn-group-sm">
-                <button type="button" class="btn btn-link btn-sm p-0 me-2" (click)="setGroup(group, true)" [disabled]="calculating">All</button>
-                <button type="button" class="btn btn-link btn-sm p-0" (click)="setGroup(group, false)" [disabled]="calculating">None</button>
+                <button type="button" class="btn btn-link btn-sm p-0 me-2" (click)="setGroup(group, true)">All</button>
+                <button type="button" class="btn btn-link btn-sm p-0" (click)="setGroup(group, false)">None</button>
               </div>
             </div>
             <div class="form-check" *ngFor="let disease of group.diseases">
               <input class="form-check-input" type="checkbox" [id]="'disease-' + disease.id"
-                     [checked]="disease.selected" [disabled]="calculating"
+                     [checked]="disease.selected"
                      (change)="toggle(disease, $any($event.target).checked)">
               <label class="form-check-label" [for]="'disease-' + disease.id">{{ disease.name }}</label>
-              <span *ngIf="disease.missingInputs.length" class="badge text-bg-warning ms-1"
-                    [title]="disease.missingInputs.length + ' of the ' + disease.inputCount + ' required questions this model uses are not answered (suggested lab results not counted): the model uses population values for them'">
-                {{ disease.missingInputs.length }}/{{ disease.inputCount }} missing
-              </span>
+
             </div>
           </div>
         </div>
       </div>
 
-      <div *ngIf="selectedWithMissing.length" class="alert alert-warning mb-0">
-        <i class="bi bi-exclamation-triangle me-1"></i>
-        For {{ selectedWithMissing.length }} of the selected diseases, questions their model uses are not answered
-        (marked <span class="badge text-bg-warning">missing</span>). The model then uses population values for them,
-        so the risk is less specific to the patient. Go back to the questionnaire to complete them: the questions of the
-        selected diseases are marked there with <span class="text-danger">*</span>.
-      </div>
+
     </ng-container>
 
     <div class="d-flex flex-wrap gap-2 mt-3">
-      <button type="button" class="btn btn-outline-secondary" (click)="backToQuestionnaire()" [disabled]="calculating">
-        <i class="bi bi-arrow-left me-1"></i>Back to questionnaire
+      <button type="button" class="btn btn-outline-secondary"
+              (click)="backToSummary()">
+        <i class="bi bi-arrow-left me-1"></i>Back to patient summary
       </button>
-      <button type="button" class="btn text-white ms-auto" style="background-color:#e26d35;"
-              (click)="calculate()" [disabled]="loading || calculating || !selectedCount || !questionnaireResponse">
-        <span *ngIf="!calculating">Calculate risks</span>
-        <span *ngIf="calculating">
-          <span class="spinner-border spinner-border-sm me-2" role="status"></span>Calculating risks...
-        </span>
+      <button type="button" class="btn text-white ms-auto"
+              style="background-color:#e26d35;"
+              (click)="continueToQuestionnaire()"
+              [disabled]="loading || !selectedCount">
+        Continue to questionnaire
       </button>
     </div>
   </div>

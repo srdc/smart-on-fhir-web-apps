@@ -24,7 +24,7 @@ const routes: Routes = [
       component: FormComponent
     },
     {
-      // between the saved questionnaire and the results: choose the diseases to calculate the risk for
+      // choose the diseases before completing the risk questionnaire
       path: 'diseases',
       component: DiseaseSelectionComponent
     },

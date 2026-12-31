@@ -11,7 +11,7 @@ describe('QuestionComponent', () => {
       declarations: [QuestionComponent]
     })
     .compileComponents();
-    
+
     fixture = TestBed.createComponent(QuestionComponent);
     component = fixture.componentInstance;
     component.q = { linkId: '1180', text: 'Chronotype', type: 'choice', answerOption: [
@@ -73,5 +73,28 @@ describe('QuestionComponent', () => {
     expect(check(80)).toEqual([undefined, 70]);
     expect(check(0)).toEqual([undefined, 40]);
     expect(check(55)).toEqual([undefined, undefined]);
+  });
+
+  it('should preserve different priorities across selected diseases', () => {
+    component.requiredBy = ['Diabetes Mellitus'];
+    component.suggestedBy = ['Hypertension'];
+
+    expect(component.mandatory).toBeTrue();
+    expect(component.suggested).toBeTrue();
+
+    expect(component.requiredByTitle)
+      .toBe('Required for: Diabetes Mellitus');
+
+    expect(component.suggestedByTitle)
+      .toContain('Suggested for: Hypertension');
+  });
+
+  it('should not treat a suggested-only input as mandatory', () => {
+    component.requiredBy = [];
+    component.suggestedBy = ['Hypertension'];
+
+    expect(component.mandatory).toBeFalse();
+    expect(component.suggested).toBeTrue();
+    expect(component.missing).toBeFalse();
   });
 });

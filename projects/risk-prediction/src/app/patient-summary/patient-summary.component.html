@@ -7,7 +7,7 @@
   <button *ngIf="healthCardProfiles.length" class="btn btn-outline-dark btn-sm mb-2" (click)="shareDialogOpen = true" [disabled]="!patient">
     <i class="bi bi-qr-code"></i> Create Smart Health Card
   </button>
-  <button class="btn btn-dark btn-sm mb-2" routerLink="/form"><i class="bi bi-clipboard2-pulse"></i> Calculate Multi-morbidity Risks</button>
+  <button class="btn btn-dark btn-sm mb-2" routerLink="/diseases"><i class="bi bi-clipboard2-pulse"></i> Calculate Multi-morbidity Risks</button>
 </div>
 
 <div *ngIf="sharingError" class="alert alert-danger alert-dismissible small py-2" role="alert">

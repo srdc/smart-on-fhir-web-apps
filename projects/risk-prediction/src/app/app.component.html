@@ -11,7 +11,7 @@
       { label: 'Summary', link: '/summary' },
       { label: 'Interventions', link: '/intervention-plan' },
       { label: 'Shared Links', link: '/shared-links' },
-      { label: 'Risks', link: '/form', active: true }
+      { label: 'Risks', link: '/diseases', active: true }
     ].slice(0, $any(user | async)?.resourceType === 'Patient' ? -1 : undefined)
      .concat(canSelectPatient ? [{ label: 'Patients', link: '/import' }] : [])">
   </ui-header>

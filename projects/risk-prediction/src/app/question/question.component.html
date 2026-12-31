@@ -4,8 +4,29 @@
   <div class="d-flex align-items-start">
     <label class="form-label fw-semibold d-flex flex-grow-1">
       {{ q.text }}
-      <span class="text-danger ms-1" *ngIf="mandatory" [title]="requiredByTitle">*</span>
-      <span *ngIf="suggested" class="badge text-bg-light border fw-normal ms-2 align-self-start" [title]="suggestedByTitle">suggested</span>
+      <span *ngIf="mandatory"
+            class="text-danger ms-1 priority-tooltip-trigger"
+            tabindex="0"
+            [attr.aria-describedby]="'required-' + q.linkId">
+        *
+        <span class="priority-tooltip"
+              role="tooltip"
+              [id]="'required-' + q.linkId">
+          {{ requiredByTitle || 'Required questionnaire field.' }}
+        </span>
+      </span>
+
+      <span *ngIf="suggested"
+            class="badge text-bg-light border fw-normal ms-2 priority-tooltip-trigger"
+            tabindex="0"
+            [attr.aria-describedby]="'suggested-' + q.linkId">
+        suggested
+        <span class="priority-tooltip"
+              role="tooltip"
+              [id]="'suggested-' + q.linkId">
+          {{ suggestedByTitle }}
+        </span>
+      </span>
       <!-- Pre-filled indicator badge -->
       <span *ngIf="isPrefilled"
             class="badge bg-secondary ms-2"
@@ -72,7 +93,7 @@
     {{ modelInput?.unit }}): the model uses {{ clippedTo | number:'1.0-2' }}. Please check the value and its unit.
   </small>
   <small *ngIf="showMissing && missing" class="form-text text-danger">
-    Needed by the risk model of {{ requiredBy.length }} selected disease{{ requiredBy.length === 1 ? '' : 's' }}.
+    {{ requiredBy.length ? requiredByTitle : 'Required questionnaire field.' }}
   </small>
 
   <!-- YES / NO QUESTIONS -->

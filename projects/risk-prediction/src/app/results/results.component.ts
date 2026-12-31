@@ -694,7 +694,7 @@ export class ResultsComponent implements OnInit, OnDestroy, AfterViewInit {
     return value > 0 ? 'shap-positive' : 'shap-negative';
   }
 
-  /** Back to the disease selection (same saved questionnaire response) */
+  /** Back to disease selection before reviewing the questionnaire */
   changeDiseases() {
     this.router.navigate(['/diseases']);
   }
